@@ -33,7 +33,6 @@ const TimeguessrDebug = lazy(() => import('./pages/TimeguessrDebug'))
 export default function App() {
   const location = useLocation()
   const { user } = useAuth()
-  // The Timeguessr debug page is a dev/admin tool only.
   const showDebugRoute = import.meta.env.DEV || !!user?.isAdmin
 
   return (
@@ -66,6 +65,7 @@ export default function App() {
               <Route path="/leagues/:id" element={<LeagueDetail />} />
               <Route path="/leagues/join/:token" element={<LeagueJoin />} />
               <Route path="/extension" element={<Extension />} />
+              <Route path="*" element={<NotFound message="Page not found." />} />
             </Routes>
           </Container>
         } />
