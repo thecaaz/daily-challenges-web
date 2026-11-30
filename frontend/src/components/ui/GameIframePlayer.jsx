@@ -59,7 +59,6 @@ export default function GameIframePlayer({ src, title, iframeRef, isMaximized, o
       )}
 
       <iframe
-        allowFullScreen
         allow="fullscreen"
         sandbox={IFRAME_SANDBOX}
         referrerPolicy={ORIGIN_ONLY_REFERRER}
