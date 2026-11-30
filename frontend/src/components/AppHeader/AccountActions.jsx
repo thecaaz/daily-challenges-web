@@ -3,10 +3,17 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Box, Typography, IconButton } from '@mui/material'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
+import LogoutIcon from '@mui/icons-material/Logout'
 import AppButton from '../ui/AppButton'
 import NotificationBell from '../NotificationBell'
 import { useAuth } from '../../contexts/AuthContext'
 import { useThemeMode } from '../../contexts/ThemeContext'
+
+const profileLinkSx = { textDecoration: 'none', color: 'inherit', mx: 1, display: { xs: 'none', md: 'block' } }
+/** Phones get an icon-only logout button so the header fits. */
+const logoutButtonSx = { minWidth: { xs: 0, sm: 64 }, px: { xs: 1, sm: 1.25 } }
+const logoutIconSx = { display: { xs: 'block', sm: 'none' } }
+const logoutLabelSx = { display: { xs: 'none', sm: 'inline' } }
 
 export function GuestActions() {
   return (
@@ -42,13 +49,14 @@ export default function AccountActions({ user }) {
         {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
       </IconButton>
       <NotificationBell />
-      <Box component={Link} to={`/users/${user.id}`} sx={{ textDecoration: 'none', color: 'inherit', mx: 1, display: { xs: 'none', sm: 'block' } }}>
+      <Box component={Link} to={`/users/${user.id}`} sx={profileLinkSx}>
         <Typography variant="body2" color="text.secondary">
           {user.username}
         </Typography>
       </Box>
-      <AppButton variant="contained" color="primary" size="small" onClick={handleLogout}>
-        Logout
+      <AppButton variant="contained" color="primary" size="small" onClick={handleLogout} aria-label="Logout" sx={logoutButtonSx}>
+        <LogoutIcon fontSize="small" sx={logoutIconSx} />
+        <Box component="span" sx={logoutLabelSx}>Logout</Box>
       </AppButton>
     </Box>
   )

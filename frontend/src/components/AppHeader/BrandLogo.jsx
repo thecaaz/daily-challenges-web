@@ -10,8 +10,11 @@ const logoLinkSx = {
   textDecoration: 'none',
   color: 'inherit',
   flexShrink: 0,
-  mr: 2,
+  mr: { xs: 0, md: 2 },
 }
+
+/** Only the icon fits next to the account actions below `md`. */
+const wordmarkSx = { display: { xs: 'none', md: 'block' } }
 
 const logoIconSx = {
   fontSize: '1.6rem',
@@ -25,9 +28,9 @@ const logoIconSx = {
 /** App icon, name and tagline, linking home. */
 export default function BrandLogo() {
   return (
-    <Box component={Link} to="/" sx={logoLinkSx}>
-      <Box sx={logoIconSx}>🎮</Box>
-      <Box>
+    <Box component={Link} to="/" aria-label="Daily Challenges home" sx={logoLinkSx}>
+      <Box sx={logoIconSx} aria-hidden="true">🎮</Box>
+      <Box sx={wordmarkSx}>
         <Typography variant="subtitle1" sx={{ fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, lineHeight: 1.1 }}>
           Daily Challenges
         </Typography>

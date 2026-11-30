@@ -9,6 +9,12 @@ import XpStatus from './AppHeader/XpStatus'
 import AccountActions, { GuestActions } from './AppHeader/AccountActions'
 import { useAuth } from '../contexts/AuthContext'
 
+const toolbarSx = { gap: { xs: 0.5, sm: 1 }, minHeight: { xs: 56, sm: 64 } }
+const menuButtonSx = { mr: { xs: 0, sm: 1 } }
+const versionSlotSx = { flexGrow: 1, display: 'flex', justifyContent: 'center' }
+/** Phones need the room for the XP bar and account actions. */
+const versionBadgeSx = { display: { xs: 'none', sm: 'flex' } }
+
 const isFocusNavigationKey = event => event?.type === 'keydown' && (event.key === 'Tab' || event.key === 'Shift')
 
 export default function GameBar() {
@@ -22,14 +28,16 @@ export default function GameBar() {
 
   return (
     <AppBar position="sticky" elevation={0}>
-      <Toolbar sx={{ gap: 1, minHeight: { xs: 56, sm: 64 } }}>
-        <IconButton edge="start" color="inherit" aria-label="open navigation" onClick={() => setIsDrawerOpen(true)} sx={{ mr: 1 }}>
+      <Toolbar sx={toolbarSx}>
+        <IconButton edge="start" color="inherit" aria-label="open navigation" onClick={() => setIsDrawerOpen(true)} sx={menuButtonSx}>
           <MenuIcon />
         </IconButton>
         <NavDrawer open={isDrawerOpen} onClose={closeDrawer} user={user} />
         <BrandLogo />
-        <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center' }}>
-          <VersionBadge />
+        <Box sx={versionSlotSx}>
+          <Box sx={versionBadgeSx}>
+            <VersionBadge />
+          </Box>
         </Box>
         {user && <XpStatus user={user} />}
         {user ? <AccountActions user={user} /> : <GuestActions />}

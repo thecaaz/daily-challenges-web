@@ -37,7 +37,7 @@ export default function XpStatus({ user }) {
   const hasStreak = streak > 1
 
   return (
-    <Box className="xp" sx={{ minWidth: { xs: 140, sm: 220 }, mr: 1 }}>
+    <Box className="xp" sx={{ minWidth: { xs: 56, sm: 140, md: 220 }, mr: { xs: 0, sm: 1 } }}>
       <Box className="xp-bar-wrapper">
         <Tooltip title={`${formatNumber(xpIntoLevel)} / ${formatNumber(xpForLevel)} XP`} placement="bottom">
           <LinearProgress

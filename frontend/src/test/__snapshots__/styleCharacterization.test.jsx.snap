@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`style characterization > keeps the brand logo styles 1`] = `"<a class="MuiBox-root css-1jpsfi7" href="/"><div class="MuiBox-root css-1h9tefk">🎮</div><div class="MuiBox-root css-0"><h6 class="MuiTypography-root MuiTypography-subtitle1 css-1obvzpu-MuiTypography-root">Daily Challenges</h6><span class="MuiTypography-root MuiTypography-caption css-1aem2zl-MuiTypography-root">Play, compete, repeat</span></div></a>"`;
+exports[`style characterization > keeps the brand logo styles 1`] = `"<a class="MuiBox-root css-1ewtjju" aria-label="Daily Challenges home" href="/"><div class="MuiBox-root css-1h9tefk" aria-hidden="true">🎮</div><div class="MuiBox-root css-13tqxrv"><h6 class="MuiTypography-root MuiTypography-subtitle1 css-1obvzpu-MuiTypography-root">Daily Challenges</h6><span class="MuiTypography-root MuiTypography-caption css-1aem2zl-MuiTypography-root">Play, compete, repeat</span></div></a>"`;
 
 exports[`style characterization > keeps the changelog code block background in dark mode 1`] = `"MuiBox-root css-koos12"`;
 

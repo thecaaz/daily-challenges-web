@@ -91,6 +91,12 @@ describe('GameBar', () => {
     expect(mockLogout).toHaveBeenCalled()
   })
 
+  it('names the logo link even when only its icon is shown', () => {
+    renderBar()
+
+    expect(screen.getByRole('link', { name: 'Daily Challenges home' })).toHaveAttribute('href', '/')
+  })
+
   it('opens the navigation drawer', async () => {
     renderBar()
 
