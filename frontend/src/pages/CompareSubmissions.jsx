@@ -14,6 +14,7 @@ import NotFound from '../components/ui/NotFound'
 import { isScoreHidden } from '../components/SubmissionCard'
 import { winnerGold } from '../styles/tokens'
 import OptionalUserLink from '../components/ui/OptionalUserLink'
+import SeriesRecordBanner from '../components/Compare/SeriesRecordBanner'
 
 const winnerIconSx = { color: winnerGold, fontSize: '1.2rem' }
 
@@ -78,6 +79,8 @@ export default function CompareSubmissions() {
         <Typography variant="h5">Compare Submissions</Typography>
         <AppButton onClick={goBack}>Back</AppButton>
       </Box>
+
+      <SeriesRecordBanner first={first} second={second} />
 
       <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
         <SubmissionPanel submission={first} />

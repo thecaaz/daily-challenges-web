@@ -83,6 +83,8 @@ public static class FeatureServiceCollectionExtensions
         services.AddScoped<IUserRepository, EfUserRepository>();
         services.AddScoped<IUserProfileRepository, EfUserProfileRepository>();
         services.AddScoped<IUserProfileService, UserProfileService>();
+        services.AddScoped<IHeadToHeadRepository, EfHeadToHeadRepository>();
+        services.AddScoped<IHeadToHeadService, HeadToHeadService>();
         services.AddScoped<INotificationRepository, EfNotificationRepository>();
         services.AddScoped<INotificationService, NotificationService>();
         return services;
