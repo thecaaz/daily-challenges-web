@@ -61,30 +61,63 @@ describe('HeadToHeadSection', () => {
     expect(mockGet).toHaveBeenCalledWith('/users/1/head-to-head/7')
   })
 
-  it('shows the overall record, the current run and the last meeting', async () => {
+  it('shows the overall record against the opponent', async () => {
     respondWith(headToHead)
 
     inRouter(<HeadToHeadSection viewerId={1} opponentId={7} />)
 
     expect(await screen.findByLabelText('5 wins, 2 losses')).toHaveTextContent('5–2')
     expect(screen.getByText('W–L vs carol')).toBeInTheDocument()
-    expect(screen.getByText('carol has won the last 4')).toBeInTheDocument()
-    expect(screen.getByText('Last met on 2026-06-14')).toBeInTheDocument()
   })
 
-  it('lists each game with its record and run, marking lowest-wins games', async () => {
+  it('shows who is on the overall current run', async () => {
     respondWith(headToHead)
 
     inRouter(<HeadToHeadSection viewerId={1} opponentId={7} />)
 
+    expect(await screen.findByText('carol has won the last 4')).toBeInTheDocument()
+  })
+
+  it('shows the last meeting day', async () => {
+    respondWith(headToHead)
+
+    inRouter(<HeadToHeadSection viewerId={1} opponentId={7} />)
+
+    expect(await screen.findByText('Last met on 2026-06-14')).toBeInTheDocument()
+  })
+
+  async function renderGameRows() {
+    respondWith(headToHead)
+    inRouter(<HeadToHeadSection viewerId={1} opponentId={7} />)
     const list = await screen.findByRole('list', { name: 'Head-to-head by game' })
-    const [wordle, tetris] = within(list).getAllByRole('listitem')
+    return within(list).getAllByRole('listitem')
+  }
+
+  it('links each game to its page', async () => {
+    const [wordle] = await renderGameRows()
+
     expect(within(wordle).getByRole('link', { name: 'Wordle' })).toHaveAttribute('href', '/games/10')
-    expect(within(wordle).getByText('lowest score wins')).toBeInTheDocument()
+  })
+
+  it('shows each game\'s record', async () => {
+    const [wordle, tetris] = await renderGameRows()
+
+    expect(within(wordle).getByLabelText('4 wins, 1 loss')).toHaveTextContent('4–1')
+    expect(within(tetris).getByLabelText('1 win, 1 loss')).toHaveTextContent('1–1')
+  })
+
+  it('shows each game\'s current run', async () => {
+    const [wordle, tetris] = await renderGameRows()
+
     expect(within(wordle).getByText('You have won the last 2')).toBeInTheDocument()
-    expect(within(wordle).getByText('4–1')).toBeInTheDocument()
-    expect(within(tetris).queryByText('lowest score wins')).toBeNull()
     expect(within(tetris).getByText('carol won the last meeting')).toBeInTheDocument()
+  })
+
+  it('marks only lowest-score games', async () => {
+    const [wordle, tetris] = await renderGameRows()
+
+    expect(within(wordle).getByText('lowest score wins')).toBeInTheDocument()
+    expect(within(tetris).queryByText('lowest score wins')).toBeNull()
   })
 
   it('shows a quiet empty state when the users have never met', async () => {
@@ -120,16 +153,34 @@ describe('SeriesRecordBanner', () => {
 
   const submission = (userId, gameId = 10) => ({ id: userId * 100, userId, gameId })
 
-  it('shows the series in the compared game and overall', async () => {
+  async function renderBanner() {
     respondWith(headToHead)
-
     inRouter(<SeriesRecordBanner first={submission(1)} second={submission(7)} />)
+    return screen.findByRole('region', { name: 'Series record' })
+  }
 
-    const banner = await screen.findByRole('region', { name: 'Series record' })
+  it('loads the first submitter\'s record against the second', async () => {
+    await renderBanner()
+
     expect(mockGet).toHaveBeenCalledWith('/users/1/head-to-head/7')
+  })
+
+  it('shows the series in the compared game', async () => {
+    const banner = await renderBanner()
+
     expect(within(banner).getByText('Series in Wordle')).toBeInTheDocument()
     expect(within(banner).getByText('me 4–1 carol')).toBeInTheDocument()
+  })
+
+  it('shows the current run in the compared game', async () => {
+    const banner = await renderBanner()
+
     expect(within(banner).getByText('me has won the last 2')).toBeInTheDocument()
+  })
+
+  it('shows the overall series', async () => {
+    const banner = await renderBanner()
+
     expect(within(banner).getByText('Overall: me 5–2 carol')).toBeInTheDocument()
   })
 
@@ -143,13 +194,15 @@ describe('SeriesRecordBanner', () => {
     expect(within(banner).getByText('Overall: me 5–2 carol')).toBeInTheDocument()
   })
 
-  it('renders nothing for two submissions of the same user or an anonymous one', () => {
-    const { container } = inRouter(
-      <>
-        <SeriesRecordBanner first={submission(1)} second={submission(1)} />
-        <SeriesRecordBanner first={submission(1)} second={{ id: 5, userId: null, gameId: 10 }} />
-      </>,
-    )
+  it('renders nothing for two submissions of the same user', () => {
+    const { container } = inRouter(<SeriesRecordBanner first={submission(1)} second={submission(1)} />)
+
+    expect(container).toBeEmptyDOMElement()
+    expect(mockGet).not.toHaveBeenCalled()
+  })
+
+  it('renders nothing when one submission is anonymous', () => {
+    const { container } = inRouter(<SeriesRecordBanner first={submission(1)} second={{ id: 5, userId: null, gameId: 10 }} />)
 
     expect(container).toBeEmptyDOMElement()
     expect(mockGet).not.toHaveBeenCalled()
@@ -205,15 +258,35 @@ describe('UserProfile head-to-head', () => {
 })
 
 describe('head-to-head wording', () => {
-  it('formats records as wins–losses', () => {
+  const carolsRun = length => ({ winnerUserId: 7, winnerUsername: 'carol', length })
+  const viewersRun = length => ({ winnerUserId: 1, winnerUsername: 'me', length })
+
+  it('formats a record as wins–losses', () => {
     expect(formatRecord(record(24, 23))).toBe('24–23')
+  })
+
+  it('spells a record out with singular and plural counts', () => {
     expect(describeRecord(record(1, 2))).toBe('1 win, 2 losses')
+  })
+
+  it('formats a series between both names', () => {
     expect(formatSeries(record(3, 2), 'alice', 'bob')).toBe('alice 3–2 bob')
   })
 
-  it('describes single-meeting runs and the viewer\'s own runs', () => {
-    expect(describeRun({ winnerUserId: 7, winnerUsername: 'carol', length: 1 }, 1)).toBe('carol won the last meeting')
-    expect(describeRun({ winnerUserId: 1, winnerUsername: 'me', length: 1 }, 1)).toBe('You won the last meeting')
+  it('names the other user on a single-meeting run', () => {
+    expect(describeRun(carolsRun(1), 1)).toBe('carol won the last meeting')
+  })
+
+  it('counts the meetings of a longer run', () => {
+    expect(describeRun(carolsRun(4), 1)).toBe('carol has won the last 4')
+  })
+
+  it('addresses the viewer on their own run', () => {
+    expect(describeRun(viewersRun(1), 1)).toBe('You won the last meeting')
+    expect(describeRun(viewersRun(2), 1)).toBe('You have won the last 2')
+  })
+
+  it('says nothing without a run', () => {
     expect(describeRun(undefined, 1)).toBe('')
   })
 })

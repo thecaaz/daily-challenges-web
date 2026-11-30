@@ -17,6 +17,7 @@ public class HeadToHeadServiceTests
     private const int UnknownUserId = 404;
     private const int HighestGameId = 10;
     private const int LowestGameId = 20;
+    private const int UnknownGameId = 30;
     private static readonly DateTime Day1 = new(2026, 6, 1);
     private static readonly DateTime Day2 = Day1.AddDays(1);
     private static readonly DateTime Day3 = Day1.AddDays(2);
@@ -77,7 +78,6 @@ public class HeadToHeadServiceTests
         var result = await GetAsync(sut);
 
         Assert.Equal((2, 1, 3), Tally(result.Record));
-        Assert.Equal("lowest", Assert.Single(result.Games).RankingMode);
     }
 
     [Fact]
@@ -156,31 +156,76 @@ public class HeadToHeadServiceTests
         Assert.Equal((UserId, 1), (result.CurrentRun.WinnerUserId, result.CurrentRun.Length));
     }
 
+    /// <summary>Lower Wins: one meeting the user won. Higher Wins: three later meetings the opponent won.</summary>
+    private static Sut BuildTwoGameHistory() => Build([
+        .. Meeting(LowestGameId, Day1, 1, 2),
+        .. Meeting(HighestGameId, Day1, 1, 2),
+        .. Meeting(HighestGameId, Day2, 1, 2),
+        .. Meeting(HighestGameId, Day3, 1, 2)]);
+
     [Fact]
-    public async Task GetHeadToHead_PerGame_HasOwnRecordAndRunAndIsSortedByMeetings()
+    public async Task GetHeadToHead_Games_AreSortedByMostMeetingsFirst()
     {
-        var sut = Build([
-            .. Meeting(LowestGameId, Day1, 1, 2),
-            .. Meeting(HighestGameId, Day1, 1, 2),
-            .. Meeting(HighestGameId, Day2, 1, 2),
-            .. Meeting(HighestGameId, Day3, 3, 3)]);
+        var sut = BuildTwoGameHistory();
 
         var result = await GetAsync(sut);
 
-        Assert.Collection(result.Games,
-            highest =>
-            {
-                Assert.Equal((HighestGameId, "Higher Wins", "highest"), (highest.GameId, highest.GameName, highest.RankingMode));
-                Assert.Equal((1, 2, 3), Tally(highest.Record));
-                Assert.Equal((UserId, 1), (highest.CurrentRun!.WinnerUserId, highest.CurrentRun.Length));
-                Assert.Equal("2026-06-03", highest.LastMeetingDay);
-            },
-            lowest =>
-            {
-                Assert.Equal((1, 0, 1), Tally(lowest.Record));
-                Assert.Equal((UserId, 1), (lowest.CurrentRun!.WinnerUserId, lowest.CurrentRun.Length));
-                Assert.Equal("2026-06-01", lowest.LastMeetingDay);
-            });
+        Assert.Equal([HighestGameId, LowestGameId], result.Games.Select(game => game.GameId));
+    }
+
+    [Fact]
+    public async Task GetHeadToHead_PerGame_DescribesTheGame()
+    {
+        var sut = BuildTwoGameHistory();
+
+        var result = await GetAsync(sut);
+
+        Assert.Equal(
+            [("Higher Wins", "highest"), ("Lower Wins", "lowest")],
+            result.Games.Select(game => (game.GameName, game.RankingMode)));
+    }
+
+    [Fact]
+    public async Task GetHeadToHead_PerGame_HasItsOwnRecord()
+    {
+        var sut = BuildTwoGameHistory();
+
+        var result = await GetAsync(sut);
+
+        Assert.Equal([(0, 3, 3), (1, 0, 1)], result.Games.Select(game => Tally(game.Record)));
+    }
+
+    [Fact]
+    public async Task GetHeadToHead_PerGame_HasItsOwnCurrentRun()
+    {
+        var sut = BuildTwoGameHistory();
+
+        var result = await GetAsync(sut);
+
+        Assert.Equal(
+            [(OpponentId, 3), (UserId, 1)],
+            result.Games.Select(game => (game.CurrentRun!.WinnerUserId, game.CurrentRun.Length)));
+    }
+
+    [Fact]
+    public async Task GetHeadToHead_PerGame_HasItsOwnLastMeetingDay()
+    {
+        var sut = BuildTwoGameHistory();
+
+        var result = await GetAsync(sut);
+
+        Assert.Equal(["2026-06-03", "2026-06-01"], result.Games.Select(game => game.LastMeetingDay));
+    }
+
+    [Fact]
+    public async Task GetHeadToHead_RowsOfAnUnknownGame_AreIgnored()
+    {
+        var sut = Build([.. Meeting(HighestGameId, Day1, 90, 10), .. Meeting(UnknownGameId, Day1, 90, 10)]);
+
+        var result = await GetAsync(sut);
+
+        Assert.Equal((1, 0, 1), Tally(result.Record));
+        Assert.Equal(HighestGameId, Assert.Single(result.Games).GameId);
     }
 
     [Fact]
