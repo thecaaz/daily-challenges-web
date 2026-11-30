@@ -65,6 +65,7 @@ export default function App() {
               <Route path="/leagues/:id" element={<LeagueDetail />} />
               <Route path="/leagues/join/:token" element={<LeagueJoin />} />
               <Route path="/extension" element={<Extension />} />
+              <Route path="*" element={<NotFound message="Page not found." />} />
             </Routes>
           </Container>
         } />
