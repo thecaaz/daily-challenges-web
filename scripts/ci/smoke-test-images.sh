@@ -22,13 +22,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Captured before matching: piping straight into `grep -q` would break the pipe on an early match,
+# which pipefail then reports as a failure.
 headers_of() {
-  curl -s -o /dev/null -D - "$@" | tr -d '\r'
+  local headers
+  headers=$(curl -s -o /dev/null -D - "$@")
+  printf '%s\n' "${headers//$'\r'/}"
+}
+
+has_header() {
+  local pattern=$1 headers; shift
+  headers=$(headers_of "$@")
+  grep -qiE "$pattern" <<< "$headers"
 }
 
 expect() {
   local description=$1 pattern=$2; shift 2
-  if headers_of "$@" | grep -qiE "$pattern"; then
+  if has_header "$pattern" "$@"; then
     echo "ok   - $description"
   else
     echo "FAIL - $description"
@@ -38,7 +48,7 @@ expect() {
 
 expect_not() {
   local description=$1 pattern=$2; shift 2
-  if headers_of "$@" | grep -qiE "$pattern"; then
+  if has_header "$pattern" "$@"; then
     echo "FAIL - $description"
     FAILURES=$((FAILURES + 1))
   else
@@ -57,7 +67,8 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 
-ENTRY_SCRIPT=$(curl -sf "$BASE_URL/" | grep -oE '/assets/index-[^"]+\.js' | head -1)
+INDEX_HTML=$(curl -sf "$BASE_URL/")
+ENTRY_SCRIPT=$(grep -m1 -oE '/assets/index-[^"]+\.js' <<< "$INDEX_HTML")
 GZIP=(-H 'Accept-Encoding: gzip')
 
 expect "index.html is revalidated" '^cache-control: no-cache' "$BASE_URL/"
