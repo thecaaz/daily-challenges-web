@@ -9,7 +9,7 @@ const mockSetAccessToken = vi.fn()
 
 vi.mock('../api', () => ({
   default: { get: (...a) => mockGet(...a), post: (...a) => mockPost(...a) },
-  refreshSession: (...a) => mockRefresh(...a),
+  refreshSessionWithUser: (...a) => mockRefresh(...a),
   setAccessToken: (...a) => mockSetAccessToken(...a),
   AUTH_EXPIRED_EVENT: 'auth:expired',
 }))
@@ -59,6 +59,40 @@ describe('AuthProvider', () => {
     await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('hello alice'))
     expect(firstRenderUsers).toEqual([{ user: { id: 1, username: 'alice' }, loading: false }])
     expect(mockGet).toHaveBeenCalledWith('/auth/me')
+  })
+
+  it('takes the user from the refresh response without asking /auth/me', async () => {
+    mockRefresh.mockResolvedValue({ accessToken: 'token', user: { id: 1, username: 'alice' } })
+
+    render(<AuthProvider><Child /></AuthProvider>)
+
+    await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('hello alice'))
+    expect(firstRenderUsers).toEqual([{ user: { id: 1, username: 'alice' }, loading: false }])
+    expect(mockGet).not.toHaveBeenCalled()
+  })
+
+  it('asks /auth/me when the refresh response has no user', async () => {
+    mockRefresh.mockResolvedValue({ accessToken: 'token', user: null })
+    mockGet.mockResolvedValue({ data: { id: 1, username: 'alice' } })
+
+    render(<AuthProvider><Child /></AuthProvider>)
+
+    await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('hello alice'))
+    expect(mockGet).toHaveBeenCalledWith('/auth/me')
+  })
+
+  it('takes the user from the login response without asking /auth/me', async () => {
+    mockRefresh.mockRejectedValue(new Error('no session'))
+    let ctx
+    function Grab() { ctx = useAuth(); return null }
+    render(<AuthProvider><Child /><Grab /></AuthProvider>)
+    await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('anonymous'))
+    mockPost.mockResolvedValueOnce({ data: { user: { id: 2, username: 'bob' }, accessToken: 'TOK', expiresInSeconds: 1800 } })
+
+    await act(async () => { await ctx.login('bob', 'pw') })
+
+    expect(screen.getByTestId('child')).toHaveTextContent('hello bob')
+    expect(mockGet).not.toHaveBeenCalled()
   })
 
   it('renders anonymously when there is no session, without calling /auth/me', async () => {

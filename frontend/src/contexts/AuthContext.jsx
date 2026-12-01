@@ -1,22 +1,27 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import api, { refreshSession, setAccessToken, AUTH_EXPIRED_EVENT } from '../api'
+import api, { refreshSessionWithUser, setAccessToken, AUTH_EXPIRED_EVENT } from '../api'
 import { extractAccessToken } from '../api/accessToken'
 import { isUnauthorizedError } from '../api/httpStatus'
 import Loading from '../components/ui/Loading'
 
 const AuthContext = createContext()
 
-/** Resolves to whether the refresh cookie still holds a session (never rejects). */
-const restoreSessionToken = () => refreshSession().then(() => true, () => false)
+/**
+ * Resolves to the restored session (`{ user }`, user null when the response had none), or null when the
+ * refresh cookie holds no session. Never rejects.
+ */
+const restoreSession = () => refreshSessionWithUser().then(session => ({ user: session?.user ?? null }), () => null)
 
 /**
  * Provides `{ user, loading, login, register, logout, fetchMe }`.
  *
  * Children render only after the session was restored from the refresh
- * cookie, so the first requests are already authenticated. `fetchMe` treats
- * only a 401 as "not logged in": any other failure (network blip, 5xx) keeps
- * the current user so a transient error doesn't log anyone out. `logout`
- * always drops the local session, even if the server call failed.
+ * cookie, so the first requests are already authenticated. The refresh and
+ * login responses carry the user, so /auth/me is only asked when one does
+ * not (`adoptUser`). `fetchMe` treats only a 401 as "not logged in": any
+ * other failure (network blip, 5xx) keeps the current user so a transient
+ * error doesn't log anyone out. `logout` always drops the local session,
+ * even if the server call failed.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -37,16 +42,22 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const loading = useRestoredSession(fetchMe)
+  const adoptUser = useCallback(async (sessionUser) => {
+    if (!sessionUser) return fetchMe()
+    setUser(sessionUser)
+    return sessionUser
+  }, [fetchMe])
+
+  const loading = useRestoredSession(adoptUser)
   useAuthExpiredListener(clearSession)
 
   const login = useCallback(async (username, password) => {
     const response = await api.post('/auth/login', { username, password })
     const token = extractAccessToken(response.data)
     if (token) setAccessToken(token)
-    await fetchMe()
+    await adoptUser(response.data?.user)
     return response.data
-  }, [fetchMe])
+  }, [adoptUser])
 
   const register = useCallback(async (username, password) => {
     const response = await api.post('/auth/register', { username, password })
@@ -74,19 +85,19 @@ export function AuthProvider({ children }) {
 }
 
 /** Restores the session once on mount; returns true until that finished. */
-function useRestoredSession(fetchMe) {
+function useRestoredSession(adoptUser) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
     const restore = async () => {
-      const hasSession = await restoreSessionToken()
-      if (hasSession && !cancelled) await fetchMe()
+      const session = await restoreSession()
+      if (session && !cancelled) await adoptUser(session.user)
       if (!cancelled) setLoading(false)
     }
     restore()
     return () => { cancelled = true }
-  }, [fetchMe])
+  }, [adoptUser])
 
   return loading
 }
