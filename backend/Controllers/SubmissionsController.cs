@@ -72,7 +72,7 @@ public sealed class SubmissionsController(
         if (screenshot == null) return NotFound();
 
         Response.Headers.CacheControl = ImageResponseHeaders.CacheControlFor(screenshot.Caching);
-        return new FileContentResult(screenshot.Data, screenshot.ContentType ?? ContentTypes.OctetStream)
+        return new FileStreamResult(screenshot.Content, screenshot.ContentType ?? ContentTypes.OctetStream)
         {
             LastModified = ImageResponseHeaders.LastModifiedOf(screenshot.CreatedAt)
         };

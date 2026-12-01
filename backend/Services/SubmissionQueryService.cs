@@ -220,21 +220,22 @@ public sealed class SubmissionQueryService(
         if (isSignatureRequired && !screenshotSigner.IsValid(id, exp, sig))
             throw new ForbiddenException("Screenshot is hidden until you submit for this day.");
 
-        var (data, contentType) = await GetImageAsync(request, ct);
-        if (data is not { Length: > 0 }) return null;
+        var (content, contentType) = await OpenImageAsync(request, submission, ct);
+        if (content == null) return null;
 
         var caching = isSignatureRequired ? ScreenshotCaching.WhileSigned(screenshotSigner.RemainingValidity(exp!.Value)) : ScreenshotCaching.PastDay;
-        return new ScreenshotFile(data, contentType, submission.CreatedAt, caching);
+        return new ScreenshotFile(content, contentType, submission.CreatedAt, caching);
     }
 
-    private async Task<(byte[]? Data, string? ContentType)> GetImageAsync(ScreenshotRequest request, CancellationToken ct)
+    /// <summary>Thumbnails are small and read whole; the full screenshot is streamed from the database.</summary>
+    private async Task<(Stream? Content, string? ContentType)> OpenImageAsync(ScreenshotRequest request, Submission submission, CancellationToken ct)
     {
         if (request.IsThumbnail)
         {
             var thumbnail = await submissions.GetThumbnailAsync(request.SubmissionId, ct);
-            if (thumbnail.Data is { Length: > 0 }) return thumbnail;
+            if (thumbnail.Data is { Length: > 0 }) return (new MemoryStream(thumbnail.Data, writable: false), thumbnail.ContentType);
         }
-        return await submissions.GetBlobAsync(request.SubmissionId, ct);
+        return (await submissions.OpenScreenshotAsync(request.SubmissionId, ct), submission.ScreenshotContentType);
     }
 
     /// <summary>Current-day screenshots need a signed URL (the screenshot endpoint checks it); past days do not.</summary>

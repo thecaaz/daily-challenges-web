@@ -87,6 +87,42 @@ public class BlobFreeQueryTests
     }
 
     [Fact]
+    public async Task Submission_screenshot_stream_reads_the_exact_bytes()
+    {
+        await using var db = new TestDb();
+        var (_, seeded) = Seed(db.Ctx);
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        await using var stream = await repo.OpenScreenshotAsync(seeded.Id, CancellationToken.None);
+        using var copy = new MemoryStream();
+        await stream!.CopyToAsync(copy);
+
+        Assert.Equal(Png, copy.ToArray());
+    }
+
+    [Fact]
+    public async Task Submission_screenshot_stream_is_null_for_a_missing_row()
+    {
+        await using var db = new TestDb();
+        Seed(db.Ctx);
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        Assert.Null(await repo.OpenScreenshotAsync(MissingId, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Submission_screenshot_stream_is_null_for_an_empty_screenshot()
+    {
+        await using var db = new TestDb();
+        var (_, seeded) = Seed(db.Ctx);
+        await db.Ctx.SubmissionScreenshots.Where(s => s.SubmissionId == seeded.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(s => s.Data, Array.Empty<byte>()));
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        Assert.Null(await repo.OpenScreenshotAsync(seeded.Id, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Submission_blob_read_returns_null_for_a_missing_row()
     {
         await using var db = new TestDb();

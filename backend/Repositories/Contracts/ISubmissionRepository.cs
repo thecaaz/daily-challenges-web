@@ -51,6 +51,8 @@ public interface ISubmissionRepository
     Task<Submission?> GetByIdWithoutBlobAsync(int id, CancellationToken ct);
     /// <summary>Only the screenshot bytes and content type; (null, null) when the submission does not exist.</summary>
     Task<(byte[]? Data, string? ContentType)> GetBlobAsync(int id, CancellationToken ct);
+    /// <summary>The screenshot as a read-only stream from the database, or null when there is none; the caller disposes it.</summary>
+    Task<Stream?> OpenScreenshotAsync(int id, CancellationToken ct);
     /// <summary>(null, null) when the submission has no thumbnail (all submissions from before thumbnails existed).</summary>
     Task<(byte[]? Data, string? ContentType)> GetThumbnailAsync(int id, CancellationToken ct);
     Task<Submission> UpdateAsync(Submission submission, CancellationToken ct);

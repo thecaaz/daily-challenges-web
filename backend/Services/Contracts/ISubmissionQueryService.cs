@@ -34,8 +34,8 @@ public sealed record ScreenshotRequest(int SubmissionId, long? Exp, string? Sig)
     public bool IsThumbnail { get; init; }
 }
 
-/// <summary>A screenshot to serve: its bytes, when it was submitted, and how long a browser may keep it.</summary>
-public sealed record ScreenshotFile(byte[] Data, string? ContentType, DateTime CreatedAt, ScreenshotCaching Caching);
+/// <summary>A screenshot to serve: its content (the receiver disposes it), when it was submitted, and how long a browser may keep it.</summary>
+public sealed record ScreenshotFile(Stream Content, string? ContentType, DateTime CreatedAt, ScreenshotCaching Caching);
 
 /// <summary>How long a browser may reuse a served screenshot without asking again.</summary>
 public sealed record ScreenshotCaching(TimeSpan MaxAge, bool IsImmutable)
