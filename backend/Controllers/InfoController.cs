@@ -1,33 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using DailyChallenges.Services.Contracts;
 
-namespace DailyChallenges.Controllers
+namespace DailyChallenges.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public sealed class InfoController(IInfoService info) : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class InfoController : ControllerBase
-    {
-        private readonly IInfoService _info;
-
-        public InfoController(IInfoService info)
-        {
-            _info = info;
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Get()
-        {
-            var release = await _info.ReadReleaseInfoAsync();
-            var changelog = await _info.FetchChangelogAsync();
-
-            return Ok(new
-            {
-                version = release?.Version ?? "dev",
-                rawVersion = release?.RawVersion,
-                commit = release?.Commit,
-                timestamp = release?.Timestamp,
-                changelog
-            });
-        }
-    }
+    /// <summary>
+    /// <paramref name="include"/>: comma-separated parts, "release" and/or "changelog"; omitted means both.
+    /// The version badge asks only for the release, so it never waits for the changelog.
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> Get([FromQuery] string? include) => Ok(await info.GetInfoAsync(InfoInclude.Parse(include)));
 }

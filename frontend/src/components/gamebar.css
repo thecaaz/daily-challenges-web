@@ -1,5 +1,4 @@
 /* XP section in GameBar */
-.xp { min-width: 140px; }
 .xp-bar-wrapper { position: relative; }
 .xp-meta { font-size: 11px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
 
@@ -15,7 +14,7 @@
   top: -4px;
   font-size: 12px;
   font-weight: 700;
-  color: #ff7ab6;
+  color: var(--accent);
   pointer-events: none;
   animation: xpPop 2.5s ease-out forwards;
   white-space: nowrap;
