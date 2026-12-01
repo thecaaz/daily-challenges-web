@@ -11,7 +11,8 @@ function expectPlainProfileLink(name, userId) {
   const link = screen.getByRole('link', { name })
   expect(link.tagName).toBe('A')
   expect(link).toHaveAttribute('href', `/users/${userId}`)
-  expect(link).toHaveStyle({ textDecoration: 'none', color: 'inherit' })
+  expect(link).toHaveStyle({ textDecoration: 'none' })
+  expect(getComputedStyle(link).color).toBe(getComputedStyle(link.parentElement).color)
 }
 
 describe('league user links', () => {
