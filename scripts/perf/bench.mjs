@@ -11,6 +11,11 @@ import { Viewers, createApi } from './lib/api.mjs'
 
 const SEQUENTIAL_SAMPLES = 40
 const WARMUP_REQUESTS = 5
+/**
+ * .NET recompiles hot code after a while (tiered JIT): throughput right after startup is about half the
+ * steady state for ~15 s. Every endpoint is loaded together for this long before anything is measured.
+ */
+const WARMUP_SECONDS = 20
 const LIST_PAGE_SIZE = 50
 
 const [baseUrl, outFile, concurrencyArg = '8', secondsArg = '6'] = process.argv.slice(2)
@@ -39,8 +44,10 @@ const endpoints = [
   '/api/leagues/1/game-summaries?days=31',
 ]
 
-const results = { endpoints: [], images: await measureListImageWeight() }
+await warmUp(endpoints)
+const results = { endpoints: [] }
 for (const path of endpoints) results.endpoints.push({ path, ...await measureSequential(path), ...await measureThroughput(path) })
+results.images = await measureListImageWeight()
 
 writeFileSync(outFile, JSON.stringify(results, null, 2))
 printTable(results)
@@ -50,6 +57,14 @@ async function findBusiestGameId() {
   const counts = await Promise.all(games.map(async ({ id }) =>
     ({ id, total: (await api.json(`/api/submissions/game/${id}?page=1&pageSize=1`)).data.totalCount })))
   return counts.sort((a, b) => b.total - a.total)[0].id
+}
+
+async function warmUp(paths) {
+  const deadline = performance.now() + WARMUP_SECONDS * 1000
+  const worker = async offset => {
+    for (let i = offset; performance.now() < deadline; i++) await api.request(paths[i % paths.length])
+  }
+  await Promise.all(Array.from({ length: concurrency }, (_, offset) => worker(offset)))
 }
 
 async function measureSequential(path) {
