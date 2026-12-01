@@ -68,6 +68,22 @@ public sealed class DatabaseMaintenanceTests : IDisposable
         Assert.Equal(JournalSizeLimitInterceptor.LimitBytes, limit);
     }
 
+    [Fact]
+    public void Pooled_connections_keep_the_wal_limit_when_they_are_opened_again()
+    {
+        using (var first = OpenContext())
+        {
+            first.Database.OpenConnection();
+            first.Database.CloseConnection();
+        }
+        using var second = OpenContext();
+        second.Database.OpenConnection();
+
+        var limit = second.Database.SqlQueryRaw<long>("SELECT journal_size_limit AS Value FROM pragma_journal_size_limit()").AsEnumerable().Single();
+
+        Assert.Equal(JournalSizeLimitInterceptor.LimitBytes, limit);
+    }
+
     private static void FillAndEmptyJunkTable(AppDbContext db)
     {
         db.Database.ExecuteSqlRaw("CREATE TABLE Junk (Data BLOB NOT NULL)");
