@@ -7,6 +7,10 @@ namespace DailyChallenges.Controllers;
 [Route("api/[controller]")]
 public sealed class InfoController(IInfoService info) : ControllerBase
 {
+    /// <summary>
+    /// <paramref name="include"/>: comma-separated parts, "release" and/or "changelog"; omitted means both.
+    /// The version badge asks only for the release, so it never waits for the changelog.
+    /// </summary>
     [HttpGet]
-    public async Task<IActionResult> Get() => Ok(await info.GetInfoAsync());
+    public async Task<IActionResult> Get([FromQuery] string? include) => Ok(await info.GetInfoAsync(InfoInclude.Parse(include)));
 }

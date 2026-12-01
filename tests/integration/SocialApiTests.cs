@@ -465,6 +465,40 @@ public class SocialApiTests
     }
 
     [Fact]
+    public async Task Info_can_leave_out_the_changelog()
+    {
+        using var factory = new OfflineChangelogApiFactory();
+
+        var info = await ReadSuccessJsonAsync(await factory.CreateClient().GetAsync("/api/info?include=release"));
+
+        Assert.Equal(new[] { "commit", "rawVersion", "timestamp", "version" }, Keys(info));
+        Assert.Equal("dev", info.GetProperty("version").GetString());
+    }
+
+    [Fact]
+    public async Task Info_can_report_only_the_changelog()
+    {
+        using var factory = new OfflineChangelogApiFactory();
+
+        var info = await ReadSuccessJsonAsync(await factory.CreateClient().GetAsync("/api/info?include=changelog"));
+
+        Assert.Equal(new[] { "changelog" }, Keys(info));
+        Assert.Equal(OfflineChangelogApiFactory.Changelog, info.GetProperty("changelog").GetString());
+    }
+
+    [Fact]
+    public async Task Info_with_both_parts_matches_the_default()
+    {
+        using var factory = new OfflineChangelogApiFactory();
+        var client = factory.CreateClient();
+
+        var both = await (await client.GetAsync("/api/info?include=release,changelog")).Content.ReadAsStringAsync();
+        var everything = await (await client.GetAsync("/api/info")).Content.ReadAsStringAsync();
+
+        Assert.Equal(everything, both);
+    }
+
+    [Fact]
     public async Task Admin_xp_adjustment_rejects_a_zero_delta()
     {
         using var factory = new FixedClockApiFactory();

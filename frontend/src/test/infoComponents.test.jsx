@@ -25,15 +25,40 @@ describe('VersionBadge', () => {
   })
 
   it('shows the release version and opens its changelog', async () => {
-    mockGet.mockResolvedValue({ data: { version: '1.30.0', rawVersion: '1.30.0+abc', changelog: '## Notes' } })
+    mockGet.mockImplementation(async url => ({
+      data: url.includes('changelog') ? { changelog: '## Notes' } : { version: '1.30.0', rawVersion: '1.30.0+abc' },
+    }))
 
     render(<VersionBadge />)
     fireEvent.click(await screen.findByRole('button', { name: '1.30.0+abc' }))
     expect(screen.getByText('v1.30.0')).toBeInTheDocument()
 
-    expect(mockGet).toHaveBeenCalledWith('/info')
+    expect(mockGet).toHaveBeenCalledWith('/info?include=release')
     expect(await screen.findByText('Changelog — 1.30.0')).toBeInTheDocument()
     expect(screen.getByText('Full: 1.30.0+abc')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Notes' })).toBeInTheDocument()
+    expect(mockGet).toHaveBeenCalledWith('/info?include=changelog')
+  })
+
+  it('loads the changelog only when it is opened', async () => {
+    mockGet.mockResolvedValue({ data: { version: '1.30.0' } })
+
+    render(<VersionBadge />)
+    await screen.findByRole('button', { name: '1.30.0' })
+
+    expect(mockGet.mock.calls).toEqual([['/info?include=release']])
+  })
+
+  it('says so when the opened changelog cannot be loaded', async () => {
+    mockGet.mockImplementation(async url => {
+      if (url.includes('changelog')) throw new Error('down')
+      return { data: { version: '1.30.0' } }
+    })
+
+    render(<VersionBadge />)
+    fireEvent.click(await screen.findByRole('button', { name: '1.30.0' }))
+
+    expect(await screen.findByText('No changelog available.')).toBeInTheDocument()
   })
 
   it('keeps a version that already starts with v', async () => {

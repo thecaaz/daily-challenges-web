@@ -4,7 +4,7 @@ import useReleaseInfo from '../hooks/useReleaseInfo'
 import { faintOutline } from '../styles/tokens'
 
 /** The changelog renders markdown, so it (and the markdown parser) loads only when it is opened. */
-const ChangelogModal = lazy(() => import('./ChangelogModal'))
+const ChangelogDialog = lazy(() => import('./ChangelogDialog'))
 
 export default function VersionBadge() {
   const info = useReleaseInfo()
@@ -29,7 +29,7 @@ export default function VersionBadge() {
       </Tooltip>
       {open && (
         <Suspense fallback={null}>
-          <ChangelogModal open onClose={() => setOpen(false)} version={labelBase} rawVersion={raw} changelog={info.changelog} />
+          <ChangelogDialog onClose={() => setOpen(false)} version={labelBase} rawVersion={raw} />
         </Suspense>
       )}
     </>
