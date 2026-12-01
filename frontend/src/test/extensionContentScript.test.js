@@ -11,6 +11,14 @@ const sendToBackground = vi.fn()
 const todayUtc = () => new Date().toISOString().slice(0, 10)
 const flushMessages = () => new Promise(resolve => setTimeout(resolve, 0))
 
+/**
+ * The content script matches the capture iframe by its contentWindow, which happy-dom (21+)
+ * only creates when iframe page loading is enabled. Only about:blank is loaded here.
+ */
+const allowIframePages = enabled => {
+  window.happyDOM.settings.enableIframePageLoading = enabled
+}
+
 function sendMessage(data, { origin = APP_ORIGIN, source = window } = {}) {
   window.dispatchEvent(new MessageEvent('message', { data, origin, source }))
 }
@@ -254,6 +262,14 @@ describe('content script GET_SCORE', () => {
 describe('content script capture', () => {
   let iframe
   let postToApp
+
+  beforeAll(() => {
+    allowIframePages(true)
+  })
+
+  afterAll(() => {
+    allowIframePages(false)
+  })
 
   beforeEach(() => {
     iframe = document.createElement('iframe')
