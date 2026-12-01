@@ -16,7 +16,7 @@ public sealed class DashboardTodaySnapshotLoader(
         var favoriteGameIds = (await favorites.GetFavoriteGameIdsForUserAsync(viewerId, ct)).ToHashSet();
         var allGames = await games.GetAllAsync(ct);
         var scoringDayByGame = GetCurrentScoringDays(allGames, now);
-        var fetched = await submissions.GetByScoringDaysAsync(scoringDayByGame.Values.Distinct().ToList(), ct);
+        var fetched = await submissions.GetByGamesAndDaysAsync(scoringDayByGame.Keys.ToList(), scoringDayByGame.Values.Distinct().ToList(), ct);
 
         var todaySubmissions = fetched
             .Where(s => scoringDayByGame.TryGetValue(s.GameId, out var day) && s.ScoringDay == day)

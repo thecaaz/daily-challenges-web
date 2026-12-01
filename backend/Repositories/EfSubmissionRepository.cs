@@ -124,8 +124,9 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
         return first?.Date;
     }
 
+    /// <summary>Tracked. A submission this scope already tracks (e.g. one it just created) is returned without a query.</summary>
     public Task<Submission?> GetByIdAsync(int id, CancellationToken ct) =>
-        db.Submissions.FirstOrDefaultAsync(s => s.Id == id, ct);
+        db.Submissions.FindAsync([id], ct).AsTask();
 
     public Task<Submission?> GetByIdWithoutBlobAsync(int id, CancellationToken ct) =>
         db.Submissions.Where(s => s.Id == id).SelectWithoutBlob().FirstOrDefaultAsync(ct);
@@ -160,13 +161,14 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<List<Submission>> GetByScoringDaysAsync(List<DateTime> scoringDays, CancellationToken ct)
+    /// <summary>Filtering on the games too lets SQLite use the (GameId, ScoringDay) index instead of scanning the table.</summary>
+    public async Task<List<Submission>> GetByGamesAndDaysAsync(List<int> gameIds, List<DateTime> scoringDays, CancellationToken ct)
     {
-        if (scoringDays == null || scoringDays.Count == 0) return [];
+        if (gameIds == null || gameIds.Count == 0 || scoringDays == null || scoringDays.Count == 0) return [];
 
-        var days = scoringDays.Select(d => d.Date).ToList();
+        var days = scoringDays.Select(d => d.Date).Distinct().ToList();
         return await db.Submissions
-            .Where(s => days.Contains(s.ScoringDay))
+            .Where(s => gameIds.Contains(s.GameId) && days.Contains(s.ScoringDay))
             .SelectWithoutBlob()
             .ToListAsync(ct);
     }

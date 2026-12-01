@@ -33,7 +33,7 @@ public class FavoriteServiceTests
     public async Task AddFavorite_KnownGame_AddsTheUsersFavorite()
     {
         var (service, favorites, games) = Build();
-        games.Setup(r => r.GetByIdAsync(9, It.IsAny<CancellationToken>())).ReturnsAsync(new Game { Id = 9 });
+        games.Setup(r => r.GetByIdWithoutBlobAsync(9, It.IsAny<CancellationToken>())).ReturnsAsync(new Game { Id = 9 });
 
         await service.AddFavoriteAsync(1, 9, CancellationToken.None);
 

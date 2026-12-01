@@ -47,7 +47,7 @@ public class BlobFreeQueryTests
             (await repo.GetTopByScoreValueAsync(new TopScoresQuery(1, 10) { UserId = 1 }, strategy, CancellationToken.None)).Single(),
             (await repo.GetByGameAndDayByScoreValueAsync(1, Day1, strategy, CancellationToken.None)).Single(),
             (await repo.GetByUserAndGamesAndDaysAsync(1, new List<int> { 1 }, new List<DateTime> { Day1 }, CancellationToken.None)).Single(),
-            (await repo.GetByScoringDaysAsync(new List<DateTime> { Day1 }, CancellationToken.None)).Single(),
+            (await repo.GetByGamesAndDaysAsync(new List<int> { 1 }, new List<DateTime> { Day1 }, CancellationToken.None)).Single(),
             (await repo.GetRecentActivityByUsersAsync(new RecentActivityQuery(new[] { 1 }, Day1, 10, 5), CancellationToken.None)).Single(),
             (await repo.GetByGameFilteredAsync(new SubmissionPageQuery(1, 1, 10), CancellationToken.None)).Items.Single(),
             await repo.GetWinnerForGameAndDayAsync(1, Day1, strategy, CancellationToken.None),

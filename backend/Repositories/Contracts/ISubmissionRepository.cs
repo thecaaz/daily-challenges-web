@@ -12,7 +12,8 @@ public interface ISubmissionRepository
     /// <summary>True when the user has a submission for the game on the stored scoring day.</summary>
     Task<bool> ExistsForUserGameDayAsync(int userId, int gameId, DateTime scoringDay, CancellationToken ct);
     Task<List<Submission>> GetByUserAndGamesAndDaysAsync(int userId, List<int> gameIds, List<DateTime> scoringDays, CancellationToken ct);
-    Task<List<Submission>> GetByScoringDaysAsync(List<DateTime> scoringDays, CancellationToken ct);
+    /// <summary>Submissions of these games on any of these days (not paired: a game's rows on another game's day are included).</summary>
+    Task<List<Submission>> GetByGamesAndDaysAsync(List<int> gameIds, List<DateTime> scoringDays, CancellationToken ct);
     /// <summary>
     /// Counts aggregated in SQL over each game's given scoring day: the number of games with at least one
     /// submission on that day, and the total number of those submissions.

@@ -254,6 +254,38 @@ public class EfSubmissionRepositoryTests
     }
 
     [Fact]
+    public async Task GetByGamesAndDays_ReturnsTheGamesRowsOnAnyOfTheDays()
+    {
+        await using var db = new TestDb();
+        db.Ctx.SeedGame(1);
+        db.Ctx.SeedGame(2);
+        db.Ctx.SeedGame(3);
+        var game1Day1 = SeedSub(db.Ctx, 1, 10, Day1);
+        var game2Day2 = SeedSub(db.Ctx, 2, 20, Day2);
+        SeedSub(db.Ctx, 3, 30, Day1);
+        SeedSub(db.Ctx, 1, 40, Day1.AddDays(-5));
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        var rows = await repo.GetByGamesAndDaysAsync(new List<int> { 1, 2 }, new List<DateTime> { Day1, Day2 }, CancellationToken.None);
+
+        Assert.Equal(new[] { game1Day1.Id, game2Day2.Id }, rows.Select(r => r.Id).OrderBy(id => id));
+    }
+
+    [Fact]
+    public async Task GetById_ReturnsTheTrackedSubmission()
+    {
+        await using var db = new TestDb();
+        db.Ctx.SeedGame(1);
+        var created = SeedSub(db.Ctx, 1, 10, Day1);
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        var found = await repo.GetByIdAsync(created.Id, CancellationToken.None);
+
+        Assert.Same(created, found);
+        Assert.Null(await repo.GetByIdAsync(created.Id + 1000, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task GetWinnersForDays_EmptyDayList_ReturnsEmpty()
     {
         await using var db = new TestDb();
