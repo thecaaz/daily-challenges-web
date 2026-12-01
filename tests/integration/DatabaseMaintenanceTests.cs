@@ -1,11 +1,13 @@
 using DailyChallenges.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using DailyChallenges.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace DailyChallenges.IntegrationTests;
 
-/// <summary>Startup compaction and the WAL size limit, on a real database file.</summary>
+/// <summary>Startup compaction and WAL truncation, on a real database file.</summary>
 public sealed class DatabaseMaintenanceTests : IDisposable
 {
     private const int JunkRows = 40;
@@ -13,9 +15,10 @@ public sealed class DatabaseMaintenanceTests : IDisposable
 
     private readonly string _directory = Directory.CreateTempSubdirectory("db-maintenance-").FullName;
 
+    private string DatabasePath => Path.Combine(_directory, "app.db");
+
     private AppDbContext OpenContext() => new(new DbContextOptionsBuilder<AppDbContext>()
-        .UseSqlite($"Data Source={Path.Combine(_directory, "app.db")}")
-        .AddInterceptors(new JournalSizeLimitInterceptor())
+        .UseSqlite($"Data Source={DatabasePath}")
         .Options);
 
     [Fact]
@@ -58,30 +61,38 @@ public sealed class DatabaseMaintenanceTests : IDisposable
     }
 
     [Fact]
-    public void Every_connection_caps_the_wal_file()
+    public void Truncating_empties_the_wal_file()
     {
         using var db = OpenContext();
-        db.Database.OpenConnection();
+        db.Database.Migrate();
+        db.Database.ExecuteSqlRaw("PRAGMA journal_mode = WAL");
+        FillAndEmptyJunkTable(db);
+        var walBefore = new FileInfo($"{DatabasePath}-wal").Length;
 
-        var limit = db.Database.SqlQueryRaw<long>("SELECT journal_size_limit AS Value FROM pragma_journal_size_limit()").AsEnumerable().Single();
+        WalCheckpoint.Truncate(db);
 
-        Assert.Equal(JournalSizeLimitInterceptor.LimitBytes, limit);
+        Assert.True(walBefore > JunkRows * JunkRowBytes / 2);
+        Assert.Equal(0, new FileInfo($"{DatabasePath}-wal").Length);
     }
 
     [Fact]
-    public void Pooled_connections_keep_the_wal_limit_when_they_are_opened_again()
+    public async Task The_hourly_maintenance_empties_the_wal_file()
     {
-        using (var first = OpenContext())
+        using (var db = OpenContext())
         {
-            first.Database.OpenConnection();
-            first.Database.CloseConnection();
+            db.Database.Migrate();
+            db.Database.ExecuteSqlRaw("PRAGMA journal_mode = WAL");
+            FillAndEmptyJunkTable(db);
         }
-        using var second = OpenContext();
-        second.Database.OpenConnection();
+        using var services = new ServiceCollection()
+            .AddDbContext<AppDbContext>(options => options.UseSqlite($"Data Source={DatabasePath}"))
+            .BuildServiceProvider();
+        var maintenance = new ScoringDayBackgroundService(
+            services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScoringDayBackgroundService>.Instance, TimeProvider.System);
 
-        var limit = second.Database.SqlQueryRaw<long>("SELECT journal_size_limit AS Value FROM pragma_journal_size_limit()").AsEnumerable().Single();
+        await maintenance.TruncateWalAsync(CancellationToken.None);
 
-        Assert.Equal(JournalSizeLimitInterceptor.LimitBytes, limit);
+        Assert.Equal(0, new FileInfo($"{DatabasePath}-wal").Length);
     }
 
     private static void FillAndEmptyJunkTable(AppDbContext db)
@@ -90,7 +101,6 @@ public sealed class DatabaseMaintenanceTests : IDisposable
         for (var i = 0; i < JunkRows; i++)
             db.Database.ExecuteSqlRaw($"INSERT INTO Junk (Data) VALUES (randomblob({JunkRowBytes}))");
         db.Database.ExecuteSqlRaw("DROP TABLE Junk");
-        db.Database.ExecuteSqlRaw("PRAGMA wal_checkpoint(TRUNCATE)");
     }
 
     public void Dispose()

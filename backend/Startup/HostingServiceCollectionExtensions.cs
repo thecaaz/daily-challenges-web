@@ -50,9 +50,7 @@ public static class HostingServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<AppDbContext>(options => options
-            .UseSqlite(GetConnectionString(configuration))
-            .AddInterceptors(new JournalSizeLimitInterceptor()));
+        services.AddDbContext<AppDbContext>(options => options.UseSqlite(GetConnectionString(configuration)));
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         return services;
     }
