@@ -88,6 +88,7 @@ jobs:
           file: backend/Dockerfile
           platforms: linux/amd64
           push: false
+          load: true
           tags: caaz/daily-challenge-web-backend:ci
       - name: Build frontend image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -96,4 +97,7 @@ jobs:
           file: frontend/Dockerfile
           platforms: linux/amd64
           push: false
+          load: true
           tags: caaz/daily-challenge-web-frontend:ci
+      - name: Smoke-test the images (startup, compression, cache headers)
+        run: scripts/ci/smoke-test-images.sh caaz/daily-challenge-web-backend:ci caaz/daily-challenge-web-frontend:ci
