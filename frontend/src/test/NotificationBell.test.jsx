@@ -89,6 +89,13 @@ describe('NotificationBell', () => {
     expect(mockPost).toHaveBeenCalledWith('/notifications/3/read')
   })
 
+  it('shows unread notifications in bold', async () => {
+    renderBell()
+    await openBell()
+    expect(screen.getByText('Achievement unlocked')).toHaveStyle({ fontWeight: '600' })
+    expect(screen.getByText('Invited to a league')).toHaveStyle({ fontWeight: '400' })
+  })
+
   it('shows a rank chip only when the notification has a rank', async () => {
     renderBell()
     await openBell()

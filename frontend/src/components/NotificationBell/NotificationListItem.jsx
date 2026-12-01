@@ -45,5 +45,5 @@ function itemSxFor(isRead) {
 }
 
 function primaryTypographyPropsFor(isRead) {
-  return { variant: 'body2', fontWeight: isRead ? READ_FONT_WEIGHT : UNREAD_FONT_WEIGHT, lineHeight: 1.3 }
+  return { variant: 'body2', sx: { fontWeight: isRead ? READ_FONT_WEIGHT : UNREAD_FONT_WEIGHT, lineHeight: 1.3 } }
 }
