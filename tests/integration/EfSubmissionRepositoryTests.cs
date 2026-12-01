@@ -176,6 +176,84 @@ public class EfSubmissionRepositoryTests
     }
 
     [Fact]
+    public async Task GetWinnersForDays_LowestStrategy_PicksTheLowestScorePerDay()
+    {
+        await using var db = new TestDb();
+        db.Ctx.SeedGame(1, RankingMode.Lowest);
+        SeedSub(db.Ctx, 1, 200, Day1);
+        SeedSub(db.Ctx, 1, 100, Day1);
+        SeedSub(db.Ctx, 1, 50, Day2);
+        SeedSub(db.Ctx, 1, 150, Day2);
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        var winners = await repo.GetWinnersForGameAndDaysAsync(1, new List<DateTime> { Day1, Day2 }, new LowestRankingStrategy(), CancellationToken.None);
+
+        Assert.Equal(2, winners.Count);
+        Assert.Contains(winners, w => w.ScoringDay.Date == Day1.Date && w.ScoreValue == 100.0);
+        Assert.Contains(winners, w => w.ScoringDay.Date == Day2.Date && w.ScoreValue == 50.0);
+    }
+
+    [Theory]
+    [InlineData(RankingMode.Highest)]
+    [InlineData(RankingMode.Lowest)]
+    public async Task GetWinnersForDays_EqualScores_TheEarliestSubmissionWins(RankingMode mode)
+    {
+        await using var db = new TestDb();
+        db.Ctx.SeedGame(1, mode);
+        var later = SeedSub(db.Ctx, 1, 100, Day1);
+        later.CreatedAt = Day1.AddHours(5);
+        var earlier = SeedSub(db.Ctx, 1, 100, Day1);
+        earlier.CreatedAt = Day1.AddHours(1);
+        db.Ctx.SaveChanges();
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        var winners = await repo.GetWinnersForGameAndDaysAsync(1, new List<DateTime> { Day1 }, RankingStrategyFactory.GetStrategy(mode), CancellationToken.None);
+
+        Assert.Equal(earlier.Id, Assert.Single(winners).Id);
+    }
+
+    [Fact]
+    public async Task GetWinnersForDays_DayWithoutScoredSubmissions_HasNoWinner()
+    {
+        await using var db = new TestDb();
+        db.Ctx.SeedGame(1);
+        SeedSub(db.Ctx, 1, null, Day1);
+        SeedSub(db.Ctx, 1, 150, Day2);
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        var winners = await repo.GetWinnersForGameAndDaysAsync(1, new List<DateTime> { Day1, Day2 }, new HighestRankingStrategy(), CancellationToken.None);
+
+        Assert.Equal(Day2.Date, Assert.Single(winners).ScoringDay.Date);
+    }
+
+    [Theory]
+    [InlineData(RankingMode.Highest)]
+    [InlineData(RankingMode.Lowest)]
+    public async Task GetWinnersForDays_AgreesWithTheSingleDayWinnerQuery(RankingMode mode)
+    {
+        await using var db = new TestDb();
+        db.Ctx.SeedGame(1, mode);
+        var scores = new double?[] { 30, 10, 20, null, 10, 40 };
+        for (var i = 0; i < scores.Length; i++)
+        {
+            var day = i % 2 == 0 ? Day1 : Day2;
+            var submission = SeedSub(db.Ctx, 1, scores[i], day);
+            submission.CreatedAt = day.AddMinutes(scores.Length - i);
+        }
+        db.Ctx.SaveChanges();
+        var repo = new EfSubmissionRepository(db.Ctx);
+        var strategy = RankingStrategyFactory.GetStrategy(mode);
+
+        var winners = await repo.GetWinnersForGameAndDaysAsync(1, new List<DateTime> { Day1, Day2 }, strategy, CancellationToken.None);
+
+        foreach (var day in new[] { Day1, Day2 })
+        {
+            var expected = await repo.GetWinnerForGameAndDayAsync(1, day, strategy, CancellationToken.None);
+            Assert.Equal(expected!.Id, winners.Single(w => w.ScoringDay.Date == day.Date).Id);
+        }
+    }
+
+    [Fact]
     public async Task GetWinnersForDays_EmptyDayList_ReturnsEmpty()
     {
         await using var db = new TestDb();

@@ -62,7 +62,10 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
         return await strategy.ApplyOrdering(scored).SelectWithoutBlob().FirstOrDefaultAsync(ct);
     }
 
-    /// <summary>Ranks each day in memory over the days' scored rows, which are loaded in one query.</summary>
+    /// <summary>
+    /// Ranks each day in memory over the days' scored rows, which are loaded in one query. The in-memory
+    /// ordering avoids <c>AsQueryable()</c>, which compiles an expression tree for every day.
+    /// </summary>
     public async Task<List<Submission>> GetWinnersForGameAndDaysAsync(int gameId, List<DateTime> days, IRankingStrategy strategy, CancellationToken ct)
     {
         if (days == null || days.Count == 0) return [];
@@ -74,8 +77,7 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
 
         return submissions
             .GroupBy(s => s.ScoringDay)
-            .Select(day => strategy.ApplyOrdering(day.AsQueryable()).FirstOrDefault())
-            .OfType<Submission>()
+            .Select(day => strategy.OrderBestFirst(day).First())
             .ToList();
     }
 

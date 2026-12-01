@@ -1,9 +1,11 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using DailyChallenges.Services.Ranking;
 
 namespace DailyChallenges.Models;
 
-public sealed class Submission
+/// <summary>Rankable in memory, so loaded submissions are ordered by the same strategy as queries.</summary>
+public sealed class Submission : IRankable
 {
     [Key]
     public int Id { get; set; }
