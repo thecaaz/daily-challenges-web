@@ -30,7 +30,7 @@ public class DashboardApiTests
         ScoreValue = 10,
         CreatedAt = createdAt,
         ScoringDay = scoringDay,
-        ScreenshotData = new byte[] { 1, 2, 3 },
+        Screenshot = new SubmissionScreenshot { Data = new byte[] { 1, 2, 3 } },
         ScreenshotContentType = "image/png",
     };
 
@@ -199,7 +199,7 @@ public class DashboardApiTests
             new[] { games[0].Id, games[0].Id, games[1].Id, games[2].Id, games[2].Id },
             rows.Select(r => r.GameId));
         Assert.Equal(new[] { Now, Now.AddMinutes(-1) }, rows.Take(2).Select(r => r.CreatedAt));
-        Assert.All(rows, r => Assert.Empty(r.ScreenshotData));
+        Assert.All(rows, r => Assert.Null(r.Screenshot));
     }
 
     private static Submission Scored(Game game, User? user, double? scoreValue, DateTime createdAt) => new()

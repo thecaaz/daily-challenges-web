@@ -134,9 +134,9 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
     {
         var row = await db.Submissions
             .Where(s => s.Id == id)
-            .Select(s => new { s.ScreenshotData, s.ScreenshotContentType })
+            .Select(s => new { s.Screenshot!.Data, s.ScreenshotContentType })
             .FirstOrDefaultAsync(ct);
-        return row == null ? (null, null) : (row.ScreenshotData, row.ScreenshotContentType);
+        return row == null ? (null, null) : (row.Data, row.ScreenshotContentType);
     }
 
     /// <summary>Changes the score only; the screenshot is never replaced here.</summary>

@@ -194,7 +194,7 @@ public class GameAdminApiTests : IClassFixture<FixedClockApiFactory>
     private static Submission Sub(int gameId, User user, DateTime createdAt) => new()
     {
         GameId = gameId, UserId = user.Id, Username = user.Username, Score = "1", ScoreValue = 1,
-        CreatedAt = createdAt, ScoringDay = createdAt.Date, ScreenshotData = new byte[] { 1 }, ScreenshotContentType = "image/png",
+        CreatedAt = createdAt, ScoringDay = createdAt.Date, Screenshot = new SubmissionScreenshot { Data = new byte[] { 1 } }, ScreenshotContentType = "image/png",
     };
 
     private async Task<DateTime> ScoringDayOf(int subId)

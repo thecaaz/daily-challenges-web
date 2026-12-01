@@ -13,6 +13,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Game> Games => Set<Game>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<Submission> Submissions => Set<Submission>();
+    public DbSet<SubmissionScreenshot> SubmissionScreenshots => Set<SubmissionScreenshot>();
     public DbSet<User> Users => Set<User>();
     public DbSet<XpEvent> XpEvents => Set<XpEvent>();
     public DbSet<Notification> Notifications => Set<Notification>();
@@ -30,6 +31,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             .ApplyConfiguration(new RevokedRefreshTokenConfiguration())
             .ApplyConfiguration(new GameConfiguration())
             .ApplyConfiguration(new SubmissionConfiguration())
+            .ApplyConfiguration(new SubmissionScreenshotConfiguration())
             .ApplyConfiguration(new XpEventConfiguration())
             .ApplyConfiguration(new NotificationConfiguration())
             .ApplyConfiguration(new ScoringDayResultConfiguration())

@@ -28,8 +28,10 @@ public sealed class Submission : IRankable
 
     public string? Username { get; set; }
 
-    /// <summary>The screenshot, stored as a blob.</summary>
-    public byte[] ScreenshotData { get; set; } = Array.Empty<byte>();
+    /// <summary>The screenshot's bytes, in their own table; loaded only when asked for.</summary>
+    public SubmissionScreenshot? Screenshot { get; set; }
+
+    /// <summary>The screenshot's content type; non-empty exactly when there is a screenshot.</summary>
     public string ScreenshotContentType { get; set; } = string.Empty;
 
     /// <summary>The date-only scoring day, fixed at write time from the game's reset time.</summary>

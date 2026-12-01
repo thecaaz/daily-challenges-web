@@ -69,7 +69,7 @@ public sealed class HiddenScoresFixture : IAsyncLifetime
         ScoreValue = value,
         CreatedAt = createdAt,
         ScoringDay = createdAt.Date,
-        ScreenshotData = Png,
+        Screenshot = new SubmissionScreenshot { Data = Png },
         ScreenshotContentType = "image/png",
     };
 

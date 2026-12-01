@@ -71,7 +71,7 @@ public sealed class SubmissionDraftBuilder(
         var (data, contentType) = await files.ReadFileAsync(screenshot);
         if (data is not { Length: > 0 }) throw new ValidationException(ScreenshotRequiredMessage);
 
-        submission.ScreenshotData = data;
+        submission.Screenshot = new SubmissionScreenshot { Data = data };
         submission.ScreenshotContentType = contentType ?? string.Empty;
     }
 }
