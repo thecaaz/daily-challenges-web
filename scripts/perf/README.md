@@ -6,10 +6,10 @@ environment (they sign requests with the dev-only JWT key).
 
 ```bash
 # Measure the current working tree (builds Release, starts it on a fresh prepared copy of the database)
-scripts/perf/run.sh backend/app.db /tmp/perf/before
+scripts/perf/run.sh src/backend/app.db /tmp/perf/before
 
 # ...change code, then measure again
-scripts/perf/run.sh backend/app.db /tmp/perf/after
+scripts/perf/run.sh src/backend/app.db /tmp/perf/after
 
 # Every GET response must be identical
 node scripts/perf/compare-snapshots.mjs /tmp/perf/before/snapshot.json /tmp/perf/after/snapshot.json
@@ -23,4 +23,4 @@ node scripts/perf/compare-snapshots.mjs /tmp/perf/before/snapshot.json /tmp/perf
 | `bench.mjs` | Sequential p50/p95 and throughput at 8 concurrent clients per endpoint, plus the image weight of the busiest game's list page (first and repeat visit, honouring cache headers). |
 | `run.sh` | All of the above for the current working tree, plus the database size after startup. |
 
-The frontend has its own budget check for the JavaScript a first visit downloads: `cd frontend && npm run build && npm run size`.
+The frontend has its own budget check for the JavaScript a first visit downloads: `cd src/frontend && npm run build && npm run size`.

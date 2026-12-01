@@ -22,7 +22,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-dotnet publish "$REPO_ROOT/backend/DailyChallenges.csproj" -c Release -o "$WORK_DIR/app" --nologo -v quiet
+dotnet publish "$REPO_ROOT/src/backend/DailyChallenges.csproj" -c Release -o "$WORK_DIR/app" --nologo -v quiet
 node --no-warnings "$REPO_ROOT/scripts/perf/prepare-db.mjs" "$SOURCE_DB" "$WORK_DIR/app.db"
 
 (cd "$WORK_DIR/app" && exec env SQLITE_PATH="$WORK_DIR/app.db" ASPNETCORE_ENVIRONMENT=Development \

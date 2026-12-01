@@ -51,7 +51,7 @@ When ambiguous, ask the user one concise question clarifying the `scope`, `depth
 
 Example invocations:
 - Quick scan across repo root: `/analyze --depth quick`
-- Thorough C#-only: `/analyze --scope backend --languages C# --depth thorough --producePatches false`
-- Generate low-risk patches for JS: `/analyze --scope frontend/src --languages JS,TS --producePatches true`
+- Thorough C#-only: `/analyze --scope src/backend --languages C# --depth thorough --producePatches false`
+- Generate low-risk patches for JS: `/analyze --scope src/frontend/src --languages JS,TS --producePatches true`
 
 Notes: This prompt is workspace-scoped and intended for recurring use by developers to create actionable PRs or tasks from findings.

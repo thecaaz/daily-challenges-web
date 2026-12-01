@@ -10,10 +10,10 @@
 
 ```bash
 # Backend
-dotnet run --project backend
+dotnet run --project src/backend
 
 # Frontend (separate terminal)
-cd frontend && npm install && npm run dev
+cd src/frontend && npm install && npm run dev
 ```
 
 VS Code "Run Full Stack" compound config launches both.
@@ -31,10 +31,10 @@ dotnet test tests/backend
 dotnet test tests/integration
 
 # Frontend build
-cd frontend && npm run build
+cd src/frontend && npm run build
 
 # Frontend tests
-cd frontend && npm test
+cd src/frontend && npm test
 ```
 
 ## Migrations (EF Core)
@@ -42,11 +42,11 @@ cd frontend && npm test
 Requires the global tool `dotnet-ef` (declared in `dotnet-tools.json`).
 
 ```bash
-dotnet ef migrations add <Name> --project backend/DailyChallenges.csproj --startup-project backend/DailyChallenges.csproj
-dotnet ef database update --project backend/DailyChallenges.csproj --startup-project backend/DailyChallenges.csproj
+dotnet ef migrations add <Name> --project src/backend/DailyChallenges.csproj --startup-project src/backend/DailyChallenges.csproj
+dotnet ef database update --project src/backend/DailyChallenges.csproj --startup-project src/backend/DailyChallenges.csproj
 ```
 
-Migration files live in `backend/Migrations/`. Review generated migration before applying.
+Migration files live in `src/backend/Migrations/`. Review generated migration before applying.
 
 Migration rules:
 - Never edit a migration that has been released (check `git tag --contains <commit>`). Fix data with a new migration instead.
@@ -63,31 +63,31 @@ docker compose up --detach    # start services
 
 Backend listens on `:5000`, sets `SQLITE_PATH` env var to locate the DB. A named volume `sqlite_data` persists the SQLite file.
 
-`JWT_KEY` must be set for `docker compose` (≥ 32 chars, e.g. `openssl rand -base64 48`); the backend refuses to start in Production without it. Development uses the dev-only key in `backend/appsettings.Development.json` (`dotnet run` picks the Development profile from `backend/Properties/launchSettings.json`).
+`JWT_KEY` must be set for `docker compose` (≥ 32 chars, e.g. `openssl rand -base64 48`); the backend refuses to start in Production without it. Development uses the dev-only key in `src/backend/appsettings.Development.json` (`dotnet run` picks the Development profile from `src/backend/Properties/launchSettings.json`).
 
 ## Architecture pointers
 
-- `backend/Program.cs` — composition root; calls the extension methods in `backend/Startup/` (DI registration per feature, auth setup, middleware pipeline, DB migration on startup)
-- `backend/Controllers/` — API endpoints
-- `backend/Services/` — business logic (interfaces in `Services/Contracts/`)
-- `backend/Repositories/` — data access (Ef* implementations)
-- `backend/Data/AppDbContext.cs` — EF context; per-entity model configuration in `backend/Data/Configurations/`
-- `backend/Migrations/` — EF migration files
-- `backend/Middleware/` — custom middleware (e.g., exception handling)
-- `frontend/src/main.jsx` — React entry point
-- `frontend/src/App.jsx` — routing
-- `frontend/src/api/` — HTTP client (axios), one module per concern (`index.js` wires them)
-- `frontend/src/contexts/` — React contexts (Auth, Snackbar, Theme)
-- `frontend/src/hooks/` — custom hooks
-- `frontend/src/pages/` — route components
-- `frontend/src/components/` — shared UI components
-- `frontend/src/styles/tokens.js` — design tokens (colors, spacing)
+- `src/backend/Program.cs` — composition root; calls the extension methods in `src/backend/Startup/` (DI registration per feature, auth setup, middleware pipeline, DB migration on startup)
+- `src/backend/Controllers/` — API endpoints
+- `src/backend/Services/` — business logic (interfaces in `Services/Contracts/`)
+- `src/backend/Repositories/` — data access (Ef* implementations)
+- `src/backend/Data/AppDbContext.cs` — EF context; per-entity model configuration in `src/backend/Data/Configurations/`
+- `src/backend/Migrations/` — EF migration files
+- `src/backend/Middleware/` — custom middleware (e.g., exception handling)
+- `src/frontend/src/main.jsx` — React entry point
+- `src/frontend/src/App.jsx` — routing
+- `src/frontend/src/api/` — HTTP client (axios), one module per concern (`index.js` wires them)
+- `src/frontend/src/contexts/` — React contexts (Auth, Snackbar, Theme)
+- `src/frontend/src/hooks/` — custom hooks
+- `src/frontend/src/pages/` — route components
+- `src/frontend/src/components/` — shared UI components
+- `src/frontend/src/styles/tokens.js` — design tokens (colors, spacing)
 
 ## Testing notes
 
 - Backend unit tests: `tests/backend/` — xUnit, Moq
 - Backend integration tests: `tests/integration/` — xUnit, real SQLite via EF in-memory
-- Frontend tests: Vitest with `happy-dom` (config in `vite.config.js`), setup in `frontend/src/test/setup.js`
+- Frontend tests: Vitest with `happy-dom` (config in `vite.config.js`), setup in `src/frontend/src/test/setup.js`
 
 ## Constraints & conventions
 
@@ -95,6 +95,6 @@ Backend listens on `:5000`, sets `SQLITE_PATH` env var to locate the DB. A named
 - Commits follow conventional commits (enforced by semantic-release on `main`)
 - Releases use semantic-release (`npm run release`), tags `v<major>.<minor>.<patch>`
 - No secrets in repo — JWT key, Docker Hub credentials, etc. come from env/secrets
-- `backend/appsettings.json` may contain dev-only defaults; production config is external
+- `src/backend/appsettings.json` may contain dev-only defaults; production config is external
 - `.github/agents/` contains custom Copilot agent definitions (C# backend, frontend UX)
 - `.github/COPILOT_POLICY.md` — no cloud Copilot runs without explicit approval

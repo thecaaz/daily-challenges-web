@@ -6,7 +6,7 @@ description: |
   This agent deprioritizes test creation (unit/e2e) and instead focuses on
   visual quality, interaction polish, component design, and removing code
   duplication.
-applyTo: "frontend/**"
+applyTo: "src/frontend/**"
 ---
 
 ## Persona
@@ -20,7 +20,7 @@ the dev server and manual interaction checks.
 
 - Tasks that change UI layout, navigation, interactions, styles, assets,
   component structure, or anything that impacts end-user experience in
-  `frontend/`.
+  `src/frontend/`.
 - Refactors to remove duplicated UI code, unify styling and tokens, and improve
   accessibility, responsiveness, and performance.
 
@@ -112,7 +112,7 @@ When the agent acts, return:
 
 ## Clarifying Questions
 
-1. Confirm `applyTo` scope: use `frontend/**`? (default: yes)
+1. Confirm `applyTo` scope: use `src/frontend/**`? (default: yes)
 2. May I run the dev server (`npm run dev`) during verification? (default: ask)
 3. Are new UI dependencies allowed if they improve UX (e.g., an accessibility
    helper), or should we avoid new libs? (yes/no)

@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /**
- * Access tokens signed with the dev-only JWT key from backend/appsettings.Development.json.
+ * Access tokens signed with the dev-only JWT key from src/backend/appsettings.Development.json.
  * They are only accepted by a backend started in the Development environment, so these
  * scripts cannot be pointed at a production deployment.
  */
-const DEV_SETTINGS = fileURLToPath(new URL('../../../backend/appsettings.Development.json', import.meta.url))
+const DEV_SETTINGS = fileURLToPath(new URL('../../../src/backend/appsettings.Development.json', import.meta.url))
 const ISSUER = 'DailyChallenges'
 const AUDIENCE = 'DailyChallengesClient'
 const LIFETIME_SECONDS = 2 * 60 * 60

@@ -1,7 +1,7 @@
 ---
 title: "Analyze Frontend — Deduplicate UI & Unify Styles"
 description: "Use when: analyze and refactor the frontend to deduplicate UI logic, simplify and unify presentation, extract reusable UI elements and hooks while keeping behavior exactly the same. Produce an agent-executable plan emphasizing read-only subagents for exploration and atomic patches for low-risk fixes."
-applyTo: "frontend/**"
+applyTo: "src/frontend/**"
 ---
 
 ## Goal
@@ -45,16 +45,16 @@ Analyze the frontend code and produce a detailed, prioritized plan to deduplicat
    - When extracting components, prefer additive changes: add new component, wire one or two usages, run tests/build, then switch remaining imports in follow-up runs.
 
 5. Implementation conventions for changes:
-   - Place new shared components under `frontend/src/components/ui/` (or existing project component folder). Name folders and files consistently: `Button/Button.tsx` + `Button.module.css` or `Button.tsx` + `button.css` depending on repo style.
-   - Put reusable hooks in `frontend/src/hooks/` and utilities in `frontend/src/lib/` or `frontend/src/utils/`.
-   - Centralize style tokens into `frontend/src/styles/variables.css` or `frontend/src/styles/tokens.ts` and prefer CSS variables or a single source-of-truth for colors, spacing, and typography.
+   - Place new shared components under `src/frontend/src/components/ui/` (or existing project component folder). Name folders and files consistently: `Button/Button.tsx` + `Button.module.css` or `Button.tsx` + `button.css` depending on repo style.
+   - Put reusable hooks in `src/frontend/src/hooks/` and utilities in `src/frontend/src/lib/` or `src/frontend/src/utils/`.
+   - Centralize style tokens into `src/frontend/src/styles/variables.css` or `src/frontend/src/styles/tokens.ts` and prefer CSS variables or a single source-of-truth for colors, spacing, and typography.
    - Use existing mapping and formatting utilities; do not duplicate mapping logic — extract common helpers.
    - Use named exports and small, single-purpose functions/components. Keep components focused and composable.
    - Use the project's test tooling (Vitest/Jest/RTL) for unit/component tests and Playwright for critical e2e/visual checks if configured.
    - Maintain consistent code formatting using the repo's existing tools (`prettier`, `eslint`). If missing, propose adding them as a separate low-risk change.
 
 6. Validate edits:
-   - Run `cd frontend && npm ci && npm run build` (or `npm install` then `npm run build`) when `runBuildAndTests` is true.
+   - Run `cd src/frontend && npm ci && npm run build` (or `npm install` then `npm run build`) when `runBuildAndTests` is true.
    - Run `npm test` or the repo's test command; for UI changes run the Playwright tests if available to detect regressions.
    - If build/tests fail for reasons unrelated to the small refactor, stop and report the failures rather than making broad fixes.
 
@@ -74,7 +74,7 @@ Return an object (or Markdown document) with these sections:
 Include example JSON/Markdown output at the end so the plan is directly machine-parseable by follow-up agents.
 
 ## Clarifying Questions (ask if found during analysis)
-- Do you accept creation of shared UI components under `frontend/src/components/ui/` and new hooks under `frontend/src/hooks/`? (yes/no)
+- Do you accept creation of shared UI components under `src/frontend/src/components/ui/` and new hooks under `src/frontend/src/hooks/`? (yes/no)
 - For refactors affecting component props or public module exports, may I change signatures or must I preserve them exactly?
 - Should I add unit tests only, or also add visual regression tests (Playwright snapshots) for extracted components?
 - Are you open to adding or enforcing a single code-style toolchain (ESLint + Prettier) if missing? (default: propose, do not auto-add)

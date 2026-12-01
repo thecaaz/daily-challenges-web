@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import parseScore, { isNonNumericScore } from '../utils/parseScore'
 // Shared spec, also used by the backend ScoreParserTests and the extension's
 // scoreparse tests. Only tests may import from outside frontend/.
-import spec from '../../../tests/fixtures/score-parsing.json'
+import spec from '../../../../tests/fixtures/score-parsing.json'
 
 describe('parseScore (shared fixture)', () => {
   it('has cases', () => {

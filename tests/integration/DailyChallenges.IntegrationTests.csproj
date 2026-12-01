@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\backend\DailyChallenges.csproj" />
+    <ProjectReference Include="..\..\src\backend\DailyChallenges.csproj" />
   </ItemGroup>
 
   <ItemGroup><Using Include="Xunit"/></ItemGroup>

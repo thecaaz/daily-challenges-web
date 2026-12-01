@@ -11,7 +11,7 @@ updates:
 
   - package-ecosystem: nuget
     directories:
-      - /backend
+      - /src/backend
       - /tests/backend
       - /tests/integration
     schedule:
@@ -19,7 +19,7 @@ updates:
     open-pull-requests-limit: 5
 
   - package-ecosystem: npm
-    directory: /frontend
+    directory: /src/frontend
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

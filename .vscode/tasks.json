@@ -4,7 +4,7 @@
     {
       "label": "build backend",
       "type": "shell",
-      "command": "dotnet build backend",
+      "command": "dotnet build src/backend",
       "group": "build",
       "problemMatcher": []
     }
