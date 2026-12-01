@@ -32,7 +32,10 @@ public sealed class GamesController(
     {
         var (data, contentType) = await gameQueries.GetImageAsync(id, ct);
         if (data == null || data.Length == 0) return NotFound();
-        return File(data, string.IsNullOrWhiteSpace(contentType) ? ContentTypes.OctetStream : contentType);
+
+        Response.Headers.CacheControl = ImageResponseHeaders.RevalidateEveryTime;
+        return File(data, string.IsNullOrWhiteSpace(contentType) ? ContentTypes.OctetStream : contentType,
+            lastModified: null, ImageResponseHeaders.ContentTagOf(data));
     }
 
     [HttpGet("{id}/highscore")]

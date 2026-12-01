@@ -66,9 +66,12 @@ public sealed class SubmissionsController(
     [HttpGet("{id}/screenshot")]
     public async Task<IActionResult> GetScreenshot(int id, [FromQuery] long? exp = null, [FromQuery] string? sig = null, CancellationToken ct = default)
     {
-        var (data, contentType) = await submissionQueries.GetScreenshotAsync(id, exp, sig, ct);
-        if (data == null) return NotFound();
-        return File(data, contentType ?? ContentTypes.OctetStream);
+        var screenshot = await submissionQueries.GetScreenshotAsync(id, exp, sig, ct);
+        if (screenshot == null) return NotFound();
+
+        Response.Headers.CacheControl = ImageResponseHeaders.CacheControlFor(screenshot.Caching);
+        return File(screenshot.Data, screenshot.ContentType ?? ContentTypes.OctetStream,
+            ImageResponseHeaders.LastModifiedOf(screenshot.CreatedAt), entityTag: null);
     }
 
     [HttpGet("{id}")]

@@ -13,4 +13,7 @@ public interface IScreenshotUrlSigner
 
     /// <summary>True when <paramref name="sig"/> signs <c>{id}|{exp}</c> and <paramref name="exp"/> is still in the future.</summary>
     bool IsValid(int submissionId, long? exp, string? sig);
+
+    /// <summary>How long a signature expiring at <paramref name="exp"/> (unix seconds) stays valid; never negative.</summary>
+    TimeSpan RemainingValidity(long exp);
 }
