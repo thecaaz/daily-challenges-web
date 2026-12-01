@@ -1,3 +1,11 @@
+## [1.31.1](https://github.com/thecaaz/daily-challenges-web/compare/v1.31.0...v1.31.1) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update ASP.NET Core and EF Core to 10.0.15 ([89616ec](https://github.com/thecaaz/daily-challenges-web/commit/89616ec6de7426ceff752c7fe8ff312f4f129137))
+* **deps:** update BCrypt.Net-Next to 4.2.0 ([d346d76](https://github.com/thecaaz/daily-challenges-web/commit/d346d764fb59281a0fc009eb4bcdcd5ba09cd6ed))
+* **deps:** update react-markdown to 10 and remark-gfm to 4 ([1a347dc](https://github.com/thecaaz/daily-challenges-web/commit/1a347dc52a634f5f5c097b29c8820057ee20cf70))
+
 ## [1.31.0](https://github.com/thecaaz/daily-challenges-web/compare/v1.30.0...v1.31.0) (2026-12-01)
 
 
