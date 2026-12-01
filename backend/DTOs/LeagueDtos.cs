@@ -1,3 +1,5 @@
+using DailyChallenges.Mapping;
+
 namespace DailyChallenges.DTOs;
 
 public sealed record LeagueDto
@@ -56,6 +58,8 @@ public sealed record LeagueLeaderboardEntryDto
     public double? ScoreValue { get; init; }
     public int? SubmissionId { get; init; }
     public string? ScreenshotUrl { get; init; }
+    /// <summary>Follows <see cref="ScreenshotUrl"/>, so it is null whenever the screenshot is.</summary>
+    public string? ThumbnailUrl => SubmissionScreenshotUrl.ThumbnailOf(ScreenshotUrl);
 }
 
 public sealed record LeagueLeaderboardDto

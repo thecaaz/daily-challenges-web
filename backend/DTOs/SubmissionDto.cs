@@ -1,3 +1,5 @@
+using DailyChallenges.Mapping;
+
 namespace DailyChallenges.DTOs;
 
 public sealed record SubmissionDto
@@ -14,6 +16,8 @@ public sealed record SubmissionDto
     public bool IsDayWinner { get; set; }
     public string? Username { get; set; }
     public string? ScreenshotUrl { get; set; }
+    /// <summary>For list views: follows <see cref="ScreenshotUrl"/>, so masking and signing apply to it as well.</summary>
+    public string? ThumbnailUrl => SubmissionScreenshotUrl.ThumbnailOf(ScreenshotUrl);
     public DateTime CreatedAt { get; set; }
     /// <summary>Server-computed scoring day (YYYY-MM-DD) according to game's reset settings.</summary>
     public string? ScoringDay { get; set; }

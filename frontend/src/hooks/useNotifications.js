@@ -89,9 +89,39 @@ function useUnreadCountPolling(user, setUnreadCount) {
       return
     }
     fetchUnreadCount()
-    const timer = setInterval(fetchUnreadCount, POLL_INTERVAL_MS)
-    return () => clearInterval(timer)
+    return pollWhileVisible(fetchUnreadCount)
   }, [user, fetchUnreadCount, setUnreadCount])
+}
+
+/**
+ * Calls `poll` every POLL_INTERVAL_MS while the tab is visible. A hidden tab
+ * stops polling; when it is shown again it polls at once and resumes.
+ * Returns the cleanup function.
+ */
+function pollWhileVisible(poll) {
+  let timer = null
+  const start = () => {
+    if (!timer) timer = setInterval(poll, POLL_INTERVAL_MS)
+  }
+  const stop = () => {
+    clearInterval(timer)
+    timer = null
+  }
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      stop()
+      return
+    }
+    poll()
+    start()
+  }
+
+  if (document.visibilityState !== 'hidden') start()
+  document.addEventListener('visibilitychange', handleVisibilityChange)
+  return () => {
+    stop()
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }
 }
 
 function reinsertAt(list, item, index) {

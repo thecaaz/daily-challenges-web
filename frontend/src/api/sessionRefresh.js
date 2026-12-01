@@ -22,6 +22,15 @@ let refreshInFlight = null
  * token.
  */
 export function refreshSession() {
+  return refreshSessionWithUser().then(session => session.accessToken)
+}
+
+/**
+ * The same refresh, resolving to `{ accessToken, user }`: the refresh response
+ * already carries the signed-in user, so restoring a session needs no
+ * separate /auth/me request. `user` is null when the response has none.
+ */
+export function refreshSessionWithUser() {
   if (!refreshInFlight) {
     refreshInFlight = Promise.resolve()
       .then(() => withRefreshLock(refreshWithRetry))
@@ -63,7 +72,7 @@ const postRefresh = async () => {
   const token = extractAccessToken(response.data)
   if (!token) throw new Error('Refresh response had no access token')
   setAccessToken(token)
-  return token
+  return { accessToken: token, user: response.data?.user ?? null }
 }
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))

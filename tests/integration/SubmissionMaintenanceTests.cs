@@ -66,7 +66,7 @@ public class SubmissionMaintenanceTests
             ScoreValue = value,
             CreatedAt = Yesterday.AddHours(8),
             ScoringDay = Yesterday,
-            ScreenshotData = Png,
+            Screenshot = new SubmissionScreenshot { Data = Png },
             ScreenshotContentType = "image/png",
             XpAwarded = SubmissionXp,
         };
@@ -347,7 +347,7 @@ public class SubmissionMaintenanceTests
                 var s = new Submission
                 {
                     GameId = gameId, UserId = null, Username = $"anon{i}", Score = StaleScores[i].Score, ScoreValue = StaleScores[i].StoredValue,
-                    CreatedAt = Yesterday.AddHours(i), ScoringDay = Yesterday, ScreenshotData = Png, ScreenshotContentType = "image/png",
+                    CreatedAt = Yesterday.AddHours(i), ScoringDay = Yesterday, Screenshot = new SubmissionScreenshot { Data = Png }, ScreenshotContentType = "image/png",
                 };
                 db.Submissions.Add(s);
                 await db.SaveChangesAsync();

@@ -230,6 +230,15 @@ describe('SubmissionCard', () => {
     expect(screen.getByAltText('screenshot')).toBeInTheDocument()
   })
 
+  it('shows the thumbnail when there is one, else the screenshot', () => {
+    const { unmount } = inRouter(<SubmissionCard submission={{ ...submission, thumbnailUrl: '/uploads/a.png?size=thumb' }} />)
+    expect(screen.getByAltText('screenshot').getAttribute('src')).toMatch(/\/uploads\/a\.png\?size=thumb$/)
+    unmount()
+
+    inRouter(<SubmissionCard submission={submission} />)
+    expect(screen.getByAltText('screenshot').getAttribute('src')).toMatch(/\/uploads\/a\.png$/)
+  })
+
   it('shows a masked submission as hidden, without screenshot or link', () => {
     inRouter(<SubmissionCard submission={{ ...submission, score: null, screenshotUrl: null, rank: null }} />)
 

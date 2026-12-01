@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import api, { authApi, setAccessToken, refreshSession, AUTH_EXPIRED_EVENT, REFRESH_LOCK_NAME } from '../api'
+import api, { authApi, setAccessToken, refreshSession, refreshSessionWithUser, AUTH_EXPIRED_EVENT, REFRESH_LOCK_NAME } from '../api'
 
 function httpError(config, status, data = {}) {
   const err = new Error(`Request failed with status code ${status}`)
@@ -119,6 +119,28 @@ describe('api.js 401 handling', () => {
   it('does not retry a refresh that failed with something other than 401', async () => {
     refreshAdapter.mockImplementation(failWith(500))
     await expect(refreshSession()).rejects.toMatchObject({ response: { status: 500 } })
+    expect(refreshAdapter).toHaveBeenCalledTimes(1)
+  })
+
+  it('hands out the signed-in user of the refresh response', async () => {
+    refreshAdapter.mockImplementation(respondWith({ accessToken: 'tok', user: { id: 7, username: 'eve' } }))
+
+    await expect(refreshSessionWithUser()).resolves.toEqual({ accessToken: 'tok', user: { id: 7, username: 'eve' } })
+  })
+
+  it('reports no user when the refresh response has none', async () => {
+    refreshAdapter.mockImplementation(newAccessToken('tok'))
+
+    await expect(refreshSessionWithUser()).resolves.toEqual({ accessToken: 'tok', user: null })
+  })
+
+  it('shares one refresh between token and user callers', async () => {
+    refreshAdapter.mockImplementation(respondWith({ accessToken: 'shared', user: { id: 7 } }))
+
+    const [token, session] = await Promise.all([refreshSession(), refreshSessionWithUser()])
+
+    expect(token).toBe('shared')
+    expect(session.accessToken).toBe('shared')
     expect(refreshAdapter).toHaveBeenCalledTimes(1)
   })
 

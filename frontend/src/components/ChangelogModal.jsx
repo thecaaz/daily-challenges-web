@@ -1,11 +1,12 @@
 import React from 'react'
 import { Dialog, DialogTitle, DialogContent, DialogActions, Typography, Box } from '@mui/material'
 import AppButton from './ui/AppButton'
+import Loading from './ui/Loading'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import tokens from '../styles/tokens'
 
-export default function ChangelogModal({ open, onClose, version, rawVersion, changelog }) {
+export default function ChangelogModal({ open, onClose, version, rawVersion, changelog, loading = false }) {
   return (
     <Dialog open={!!open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>{version ? `Changelog — ${version}` : 'Changelog'}</DialogTitle>
@@ -15,7 +16,8 @@ export default function ChangelogModal({ open, onClose, version, rawVersion, cha
             <Typography variant="caption" color="text.secondary">Full: {rawVersion}</Typography>
           </Box>
         )}
-        {changelog ? (
+        {loading && <Loading />}
+        {!loading && changelog && (
           <Box
             sx={(theme) => ({
               typography: 'body2',
@@ -38,7 +40,8 @@ export default function ChangelogModal({ open, onClose, version, rawVersion, cha
           >
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{changelog}</ReactMarkdown>
           </Box>
-        ) : (
+        )}
+        {!loading && !changelog && (
           <Typography color="text.secondary">No changelog available.</Typography>
         )}
       </DialogContent>

@@ -50,6 +50,12 @@ public sealed class ScreenshotUrlSigner(IOptions<JwtOptions> jwt, TimeProvider t
             && CryptographicOperations.FixedTimeEquals(provided, Hash(submissionId, exp.Value));
     }
 
+    public TimeSpan RemainingValidity(long exp)
+    {
+        var remaining = TimeSpan.FromSeconds(exp - UnixNow());
+        return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+    }
+
     private long UnixNow() => time.GetUtcNow().ToUnixTimeSeconds();
 
     /// <summary>Accepts upper- or lowercase hex; false for odd lengths or non-hex characters.</summary>

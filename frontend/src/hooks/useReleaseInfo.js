@@ -8,10 +8,11 @@ import useAsyncData from './useAsyncData'
 const NO_RELEASE_INFO = null
 
 /**
- * The running release (`{ version, rawVersion?, changelog? }`) from `/info`,
- * or `null` while loading or when it cannot be loaded.
+ * The running release (`{ version, rawVersion?, commit?, timestamp? }`) from
+ * `/info`, without the changelog (see useChangelog), or `null` while loading
+ * or when it cannot be loaded.
  */
 export default function useReleaseInfo() {
-  const { data, error } = useAsyncData(() => api.get('/info').then(response => response.data), [])
+  const { data, error } = useAsyncData(() => api.get('/info?include=release').then(response => response.data), [])
   return error ? NO_RELEASE_INFO : data
 }

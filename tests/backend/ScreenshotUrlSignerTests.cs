@@ -21,6 +21,19 @@ public class ScreenshotUrlSignerTests
         return (long.Parse(query["exp"]), query["sig"]);
     }
 
+    [Theory]
+    [InlineData(600, 600)]
+    [InlineData(0, 0)]
+    [InlineData(-30, 0)]
+    public void RemainingValidity_counts_down_to_the_expiry_and_never_below_zero(long secondsUntilExpiry, long expectedSeconds)
+    {
+        var (signer, _) = Create();
+
+        var remaining = signer.RemainingValidity(NowUnix + secondsUntilExpiry);
+
+        Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), remaining);
+    }
+
     [Fact]
     public void UnsignedUrl_is_the_plain_screenshot_route()
     {

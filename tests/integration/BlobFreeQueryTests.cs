@@ -24,7 +24,7 @@ public class BlobFreeQueryTests
         var sub = new Submission
         {
             GameId = 1, UserId = 1, Username = "user1", Score = "10", ScoreValue = 10, ScoringDay = Day1,
-            CreatedAt = Day1.AddHours(1), XpAwarded = 50, ScreenshotData = Png, ScreenshotContentType = "image/png"
+            CreatedAt = Day1.AddHours(1), XpAwarded = 50, Screenshot = new SubmissionScreenshot { Data = Png }, ScreenshotContentType = "image/png"
         };
         ctx.Submissions.Add(sub);
         ctx.SaveChanges();
@@ -47,7 +47,7 @@ public class BlobFreeQueryTests
             (await repo.GetTopByScoreValueAsync(new TopScoresQuery(1, 10) { UserId = 1 }, strategy, CancellationToken.None)).Single(),
             (await repo.GetByGameAndDayByScoreValueAsync(1, Day1, strategy, CancellationToken.None)).Single(),
             (await repo.GetByUserAndGamesAndDaysAsync(1, new List<int> { 1 }, new List<DateTime> { Day1 }, CancellationToken.None)).Single(),
-            (await repo.GetByScoringDaysAsync(new List<DateTime> { Day1 }, CancellationToken.None)).Single(),
+            (await repo.GetByGamesAndDaysAsync(new List<int> { 1 }, new List<DateTime> { Day1 }, CancellationToken.None)).Single(),
             (await repo.GetRecentActivityByUsersAsync(new RecentActivityQuery(new[] { 1 }, Day1, 10, 5), CancellationToken.None)).Single(),
             (await repo.GetByGameFilteredAsync(new SubmissionPageQuery(1, 1, 10), CancellationToken.None)).Items.Single(),
             await repo.GetWinnerForGameAndDayAsync(1, Day1, strategy, CancellationToken.None),
@@ -58,7 +58,7 @@ public class BlobFreeQueryTests
         Assert.All(results, s =>
         {
             Assert.NotNull(s);
-            Assert.Empty(s!.ScreenshotData);
+            Assert.Null(s!.Screenshot);
             Assert.Equal("image/png", s.ScreenshotContentType);
             Assert.Equal(seeded.Id, s.Id);
             Assert.Equal(1, s.GameId);
@@ -87,6 +87,42 @@ public class BlobFreeQueryTests
     }
 
     [Fact]
+    public async Task Submission_screenshot_stream_reads_the_exact_bytes()
+    {
+        await using var db = new TestDb();
+        var (_, seeded) = Seed(db.Ctx);
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        await using var stream = await repo.OpenScreenshotAsync(seeded.Id, CancellationToken.None);
+        using var copy = new MemoryStream();
+        await stream!.CopyToAsync(copy);
+
+        Assert.Equal(Png, copy.ToArray());
+    }
+
+    [Fact]
+    public async Task Submission_screenshot_stream_is_null_for_a_missing_row()
+    {
+        await using var db = new TestDb();
+        Seed(db.Ctx);
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        Assert.Null(await repo.OpenScreenshotAsync(MissingId, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Submission_screenshot_stream_is_null_for_an_empty_screenshot()
+    {
+        await using var db = new TestDb();
+        var (_, seeded) = Seed(db.Ctx);
+        await db.Ctx.SubmissionScreenshots.Where(s => s.SubmissionId == seeded.Id)
+            .ExecuteUpdateAsync(set => set.SetProperty(s => s.Data, Array.Empty<byte>()));
+        var repo = new EfSubmissionRepository(db.Ctx);
+
+        Assert.Null(await repo.OpenScreenshotAsync(seeded.Id, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Submission_blob_read_returns_null_for_a_missing_row()
     {
         await using var db = new TestDb();
@@ -105,7 +141,7 @@ public class BlobFreeQueryTests
         var (_, seeded) = Seed(db.Ctx);
         var repo = new EfSubmissionRepository(db.Ctx);
         var tracked = await repo.GetByIdAsync(seeded.Id, CancellationToken.None);
-        Assert.Equal(Png, tracked!.ScreenshotData);
+        Assert.NotNull(tracked);
 
         tracked.Score = "11";
         await repo.UpdateAsync(tracked, CancellationToken.None);
@@ -124,6 +160,7 @@ public class BlobFreeQueryTests
         await repo.DeleteAsync(seeded.Id, CancellationToken.None);
 
         Assert.Null(await repo.GetByIdAsync(seeded.Id, CancellationToken.None));
+        Assert.False(await db.Ctx.SubmissionScreenshots.AnyAsync(s => s.SubmissionId == seeded.Id));
     }
 
     [Fact]

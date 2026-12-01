@@ -53,7 +53,7 @@ public class ScoringDayFinalizationTests
         ScoreValue = value,
         CreatedAt = createdAt,
         ScoringDay = createdAt.Date,
-        ScreenshotData = new byte[] { 1 },
+        Screenshot = new SubmissionScreenshot { Data = new byte[] { 1 } },
         ScreenshotContentType = "image/png",
     };
 

@@ -2,6 +2,7 @@ using DailyChallenges.Data;
 using DailyChallenges.Exceptions;
 using DailyChallenges.Models;
 using DailyChallenges.Services.Ranking;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace DailyChallenges.Repositories;
@@ -9,6 +10,13 @@ namespace DailyChallenges.Repositories;
 public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionRepository
 {
     private const int DefaultTopCount = 10;
+
+    /// <summary>SubmissionScreenshots.SubmissionId is an INTEGER PRIMARY KEY, i.e. the rowid SqliteBlob opens.</summary>
+    private const string ScreenshotTable = "SubmissionScreenshots";
+    private const string ScreenshotColumn = nameof(SubmissionScreenshot.Data);
+
+    /// <summary>SQLITE_ERROR, which sqlite3_blob_open reports for a missing row.</summary>
+    private const int SqliteNoSuchRow = 1;
 
     public Task<List<Submission>> GetByGameAsync(int gameId, CancellationToken ct) =>
         db.Submissions.ForGame(gameId).NewestFirst().SelectWithoutBlob().ToListAsync(ct);
@@ -62,7 +70,10 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
         return await strategy.ApplyOrdering(scored).SelectWithoutBlob().FirstOrDefaultAsync(ct);
     }
 
-    /// <summary>Ranks each day in memory over the days' scored rows, which are loaded in one query.</summary>
+    /// <summary>
+    /// Ranks each day in memory over the days' scored rows, which are loaded in one query. The in-memory
+    /// ordering avoids <c>AsQueryable()</c>, which compiles an expression tree for every day.
+    /// </summary>
     public async Task<List<Submission>> GetWinnersForGameAndDaysAsync(int gameId, List<DateTime> days, IRankingStrategy strategy, CancellationToken ct)
     {
         if (days == null || days.Count == 0) return [];
@@ -74,8 +85,7 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
 
         return submissions
             .GroupBy(s => s.ScoringDay)
-            .Select(day => strategy.ApplyOrdering(day.AsQueryable()).FirstOrDefault())
-            .OfType<Submission>()
+            .Select(day => strategy.OrderBestFirst(day).First())
             .ToList();
     }
 
@@ -122,8 +132,9 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
         return first?.Date;
     }
 
+    /// <summary>Tracked. A submission this scope already tracks (e.g. one it just created) is returned without a query.</summary>
     public Task<Submission?> GetByIdAsync(int id, CancellationToken ct) =>
-        db.Submissions.FirstOrDefaultAsync(s => s.Id == id, ct);
+        db.Submissions.FindAsync([id], ct).AsTask();
 
     public Task<Submission?> GetByIdWithoutBlobAsync(int id, CancellationToken ct) =>
         db.Submissions.Where(s => s.Id == id).SelectWithoutBlob().FirstOrDefaultAsync(ct);
@@ -132,9 +143,40 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
     {
         var row = await db.Submissions
             .Where(s => s.Id == id)
-            .Select(s => new { s.ScreenshotData, s.ScreenshotContentType })
+            .Select(s => new { s.Screenshot!.Data, s.ScreenshotContentType })
             .FirstOrDefaultAsync(ct);
-        return row == null ? (null, null) : (row.ScreenshotData, row.ScreenshotContentType);
+        return row == null ? (null, null) : (row.Data, row.ScreenshotContentType);
+    }
+
+    /// <summary>
+    /// Reads the screenshot straight from its row as a read-only stream, so serving it never copies the whole
+    /// image into memory. Null when the submission has no screenshot. The caller disposes the stream.
+    /// </summary>
+    public async Task<Stream?> OpenScreenshotAsync(int id, CancellationToken ct)
+    {
+        await db.Database.OpenConnectionAsync(ct);
+        var connection = (SqliteConnection)db.Database.GetDbConnection();
+        try
+        {
+            var blob = new SqliteBlob(connection, ScreenshotTable, ScreenshotColumn, id, readOnly: true);
+            if (blob.Length > 0) return blob;
+
+            await blob.DisposeAsync();
+            return null;
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == SqliteNoSuchRow)
+        {
+            return null;
+        }
+    }
+
+    public async Task<(byte[]? Data, string? ContentType)> GetThumbnailAsync(int id, CancellationToken ct)
+    {
+        var row = await db.SubmissionThumbnails
+            .Where(t => t.SubmissionId == id)
+            .Select(t => new { t.Data, t.ContentType })
+            .FirstOrDefaultAsync(ct);
+        return row == null ? (null, null) : (row.Data, row.ContentType);
     }
 
     /// <summary>Changes the score only; the screenshot is never replaced here.</summary>
@@ -158,13 +200,14 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<List<Submission>> GetByScoringDaysAsync(List<DateTime> scoringDays, CancellationToken ct)
+    /// <summary>Filtering on the games too lets SQLite use the (GameId, ScoringDay) index instead of scanning the table.</summary>
+    public async Task<List<Submission>> GetByGamesAndDaysAsync(List<int> gameIds, List<DateTime> scoringDays, CancellationToken ct)
     {
-        if (scoringDays == null || scoringDays.Count == 0) return [];
+        if (gameIds == null || gameIds.Count == 0 || scoringDays == null || scoringDays.Count == 0) return [];
 
-        var days = scoringDays.Select(d => d.Date).ToList();
+        var days = scoringDays.Select(d => d.Date).Distinct().ToList();
         return await db.Submissions
-            .Where(s => days.Contains(s.ScoringDay))
+            .Where(s => gameIds.Contains(s.GameId) && days.Contains(s.ScoringDay))
             .SelectWithoutBlob()
             .ToListAsync(ct);
     }

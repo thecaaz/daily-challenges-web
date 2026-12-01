@@ -3,7 +3,7 @@ import { BASE_API_URL, withoutApiPath } from './backendBase'
 import { attachAccessToken, setAccessToken } from './accessToken'
 import dedupeIdenticalGets from './dedupeIdenticalGets'
 import { refreshOnUnauthorized, AUTH_EXPIRED_EVENT } from './refreshOnUnauthorized'
-import { refreshSession, REFRESH_LOCK_NAME, REFRESH_RETRY_DELAY_MS } from './sessionRefresh'
+import { refreshSession, refreshSessionWithUser, REFRESH_LOCK_NAME, REFRESH_RETRY_DELAY_MS } from './sessionRefresh'
 
 dedupeIdenticalGets(api)
 api.interceptors.request.use(attachAccessToken)
@@ -20,6 +20,7 @@ export {
   authApi,
   setAccessToken,
   refreshSession,
+  refreshSessionWithUser,
   AUTH_EXPIRED_EVENT,
   REFRESH_LOCK_NAME,
   REFRESH_RETRY_DELAY_MS,

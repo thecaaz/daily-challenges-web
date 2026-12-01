@@ -31,6 +31,15 @@ describe('LeagueLeaderboardTable', () => {
     expect(screen.getByRole('link', { name: 'me' })).toHaveAttribute('href', '/users/1')
   })
 
+  it('shows the thumbnail of a screenshot when there is one', () => {
+    renderTable({
+      ...visibleLeaderboard,
+      entries: [{ ...visibleLeaderboard.entries[0], thumbnailUrl: '/shots/a.png?size=thumb' }],
+    })
+
+    expect(screen.getByRole('img', { name: 'boss screenshot' }).getAttribute('src')).toMatch(/\/shots\/a\.png\?size=thumb$/)
+  })
+
   it('masks an entry without a score', () => {
     renderTable(visibleLeaderboard)
 

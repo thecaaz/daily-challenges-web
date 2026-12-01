@@ -1,10 +1,12 @@
+using DailyChallenges.Data;
 using DailyChallenges.Repositories;
 using DailyChallenges.Repositories.Contracts;
 
 namespace DailyChallenges.Services;
 
 /// <summary>
-/// Finalizes ended scoring days every <see cref="TickInterval"/> and, at most hourly, purges expired revoked
+/// Finalizes ended scoring days every <see cref="TickInterval"/>, at most hourly empties the WAL file (see
+/// <see cref="WalCheckpoint"/>) and, at most hourly, purges expired revoked
 /// refresh tokens. This is a boundary: a failure is logged and retried on the next tick instead of
 /// stopping the service. Every game and every day gets its own DI scope (and DbContext), so one failure
 /// cannot poison the others.
@@ -25,7 +27,9 @@ public sealed class ScoringDayBackgroundService(
 
     private static readonly TimeSpan TickInterval = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan RevokedTokenPurgeInterval = TimeSpan.FromHours(1);
+    private static readonly TimeSpan WalTruncationInterval = TimeSpan.FromHours(1);
     private DateTimeOffset _lastRevokedTokenPurge = DateTimeOffset.MinValue;
+    private DateTimeOffset _lastWalTruncation = DateTimeOffset.MinValue;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -35,6 +39,7 @@ public sealed class ScoringDayBackgroundService(
         {
             await RunFinalizationTickAsync(stoppingToken);
             await PurgeRevokedTokensIfDueAsync(stoppingToken);
+            await TruncateWalIfDueAsync(stoppingToken);
             if (!await WaitForNextTickAsync(stoppingToken)) break;
         }
     }
@@ -69,6 +74,28 @@ public sealed class ScoringDayBackgroundService(
         if (purged > 0)
             logger.LogInformation("Purged {Count} expired revoked refresh tokens", purged);
         return purged;
+    }
+
+    /// <summary>Empties the WAL file; the hourly maintenance calls it so no request ever pays for it.</summary>
+    public async Task TruncateWalAsync(CancellationToken ct)
+    {
+        using var scope = scopeFactory.CreateScope();
+        await WalCheckpoint.TruncateAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), ct);
+    }
+
+    private async Task TruncateWalIfDueAsync(CancellationToken stoppingToken)
+    {
+        if (time.GetUtcNow() - _lastWalTruncation < WalTruncationInterval) return;
+
+        try
+        {
+            await TruncateWalAsync(stoppingToken);
+            _lastWalTruncation = time.GetUtcNow();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Error truncating the WAL file");
+        }
     }
 
     private async Task RunFinalizationTickAsync(CancellationToken stoppingToken)

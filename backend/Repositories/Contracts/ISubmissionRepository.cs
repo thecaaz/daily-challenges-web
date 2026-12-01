@@ -12,7 +12,8 @@ public interface ISubmissionRepository
     /// <summary>True when the user has a submission for the game on the stored scoring day.</summary>
     Task<bool> ExistsForUserGameDayAsync(int userId, int gameId, DateTime scoringDay, CancellationToken ct);
     Task<List<Submission>> GetByUserAndGamesAndDaysAsync(int userId, List<int> gameIds, List<DateTime> scoringDays, CancellationToken ct);
-    Task<List<Submission>> GetByScoringDaysAsync(List<DateTime> scoringDays, CancellationToken ct);
+    /// <summary>Submissions of these games on any of these days (not paired: a game's rows on another game's day are included).</summary>
+    Task<List<Submission>> GetByGamesAndDaysAsync(List<int> gameIds, List<DateTime> scoringDays, CancellationToken ct);
     /// <summary>
     /// Counts aggregated in SQL over each game's given scoring day: the number of games with at least one
     /// submission on that day, and the total number of those submissions.
@@ -50,6 +51,10 @@ public interface ISubmissionRepository
     Task<Submission?> GetByIdWithoutBlobAsync(int id, CancellationToken ct);
     /// <summary>Only the screenshot bytes and content type; (null, null) when the submission does not exist.</summary>
     Task<(byte[]? Data, string? ContentType)> GetBlobAsync(int id, CancellationToken ct);
+    /// <summary>The screenshot as a read-only stream from the database, or null when there is none; the caller disposes it.</summary>
+    Task<Stream?> OpenScreenshotAsync(int id, CancellationToken ct);
+    /// <summary>(null, null) when the submission has no thumbnail (all submissions from before thumbnails existed).</summary>
+    Task<(byte[]? Data, string? ContentType)> GetThumbnailAsync(int id, CancellationToken ct);
     Task<Submission> UpdateAsync(Submission submission, CancellationToken ct);
     Task DeleteAsync(int id, CancellationToken ct);
 }

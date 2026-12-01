@@ -15,7 +15,7 @@ namespace DailyChallenges.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "7.0.0");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
             modelBuilder.Entity("DailyChallenges.Models.Favorite", b =>
                 {
@@ -343,10 +343,6 @@ namespace DailyChallenges.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<byte[]>("ScreenshotData")
-                        .IsRequired()
-                        .HasColumnType("BLOB");
-
                     b.Property<int?>("UserId")
                         .HasColumnType("INTEGER");
 
@@ -369,6 +365,38 @@ namespace DailyChallenges.Migrations
                         .HasFilter("[UserId] IS NOT NULL");
 
                     b.ToTable("Submissions");
+                });
+
+            modelBuilder.Entity("DailyChallenges.Models.SubmissionScreenshot", b =>
+                {
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.HasKey("SubmissionId");
+
+                    b.ToTable("SubmissionScreenshots");
+                });
+
+            modelBuilder.Entity("DailyChallenges.Models.SubmissionThumbnail", b =>
+                {
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.HasKey("SubmissionId");
+
+                    b.ToTable("SubmissionThumbnails");
                 });
 
             modelBuilder.Entity("DailyChallenges.Models.User", b =>
@@ -636,6 +664,28 @@ namespace DailyChallenges.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("DailyChallenges.Models.SubmissionScreenshot", b =>
+                {
+                    b.HasOne("DailyChallenges.Models.Submission", "Submission")
+                        .WithOne("Screenshot")
+                        .HasForeignKey("DailyChallenges.Models.SubmissionScreenshot", "SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Submission");
+                });
+
+            modelBuilder.Entity("DailyChallenges.Models.SubmissionThumbnail", b =>
+                {
+                    b.HasOne("DailyChallenges.Models.Submission", "Submission")
+                        .WithOne("Thumbnail")
+                        .HasForeignKey("DailyChallenges.Models.SubmissionThumbnail", "SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Submission");
+                });
+
             modelBuilder.Entity("DailyChallenges.Models.UserAchievement", b =>
                 {
                     b.HasOne("DailyChallenges.Models.User", "User")
@@ -682,6 +732,13 @@ namespace DailyChallenges.Migrations
                     b.Navigation("Invitations");
 
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("DailyChallenges.Models.Submission", b =>
+                {
+                    b.Navigation("Screenshot");
+
+                    b.Navigation("Thumbnail");
                 });
 #pragma warning restore 612, 618
         }

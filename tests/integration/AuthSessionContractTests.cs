@@ -133,6 +133,24 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         Assert.Contains("; samesite=strict", RefreshCookie.SetCookieHeaderFrom(res).ToLowerInvariant());
     }
 
+    /// <summary>The SPA takes the user from the login and refresh responses instead of asking /auth/me, so all three must agree.</summary>
+    [Fact]
+    public async Task Login_and_refresh_return_the_same_user_as_me()
+    {
+        var login = await RegisterAndLoginAsync(_factory, "same-user");
+        var loginBody = await ReadJsonAsync(login);
+        var refreshRequest = new HttpRequestMessage(HttpMethod.Post, "/api/auth/refresh");
+        refreshRequest.Headers.Add("Cookie", $"refresh_token={RefreshCookieValue(login)}");
+        var refreshBody = await ReadJsonAsync(await _factory.CreateCookielessClient().SendAsync(refreshRequest));
+        var meRequest = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        meRequest.Headers.Authorization = new("Bearer", loginBody.GetProperty("accessToken").GetString());
+
+        var me = await (await _factory.CreateCookielessClient().SendAsync(meRequest)).Content.ReadAsStringAsync();
+
+        Assert.Equal(me, loginBody.GetProperty("user").GetRawText());
+        Assert.Equal(me, refreshBody.GetProperty("user").GetRawText());
+    }
+
     [Fact]
     public async Task Logout_expires_the_refresh_cookie_with_the_same_attributes()
     {

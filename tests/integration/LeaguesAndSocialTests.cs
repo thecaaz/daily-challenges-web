@@ -242,7 +242,7 @@ public class LeaguesAndSocialTests
                 db.Submissions.Add(new Submission
                 {
                     GameId = game.Id, UserId = ids[0], Username = "owner", Score = "5", ScoreValue = 5,
-                    ScoringDay = day, CreatedAt = day.AddHours(1), ScreenshotData = new byte[] { 1 }, ScreenshotContentType = "image/png",
+                    ScoringDay = day, CreatedAt = day.AddHours(1), Screenshot = new SubmissionScreenshot { Data = new byte[] { 1 } }, ScreenshotContentType = "image/png",
                 });
             }
             await db.SaveChangesAsync();

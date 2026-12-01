@@ -51,7 +51,8 @@ public static class WebApplicationExtensions
     }
 
     /// <summary>
-    /// Runs the pre-migration data fixups, applies pending migrations and re-syncs stored user levels.
+    /// Runs the pre-migration data fixups, applies pending migrations, re-syncs stored user levels, compacts
+    /// the database file when much of it is free space and empties the WAL file the migrations may have grown.
     /// A database that is not writable is logged with the fix before the startup fails.
     /// </summary>
     public static WebApplication MigrateDatabase(this WebApplication app)
@@ -64,6 +65,8 @@ public static class WebApplicationExtensions
             PreMigrationFixups.Run(db, logger);
             ApplyPendingMigrations(db, logger);
             UserLevelSync.Run(db, scope.ServiceProvider.GetRequiredService<LevelCalculator>(), logger);
+            DatabaseCompaction.RunIfWorthwhile(db, logger);
+            WalCheckpoint.Truncate(db);
         }
         catch (Exception ex) when (DatabaseStartupErrors.IsNotWritable(ex))
         {
