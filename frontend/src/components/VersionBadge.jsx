@@ -1,8 +1,10 @@
-import React, { useState } from 'react'
+import React, { Suspense, lazy, useState } from 'react'
 import { Chip, Tooltip } from '@mui/material'
 import useReleaseInfo from '../hooks/useReleaseInfo'
-import ChangelogModal from './ChangelogModal'
 import { faintOutline } from '../styles/tokens'
+
+/** The changelog renders markdown, so it (and the markdown parser) loads only when it is opened. */
+const ChangelogModal = lazy(() => import('./ChangelogModal'))
 
 export default function VersionBadge() {
   const info = useReleaseInfo()
@@ -25,7 +27,11 @@ export default function VersionBadge() {
           sx={{ ml: 1, bgcolor: 'transparent', border: faintOutline, color: 'inherit' }}
         />
       </Tooltip>
-      <ChangelogModal open={open} onClose={() => setOpen(false)} version={labelBase} rawVersion={raw} changelog={info.changelog} />
+      {open && (
+        <Suspense fallback={null}>
+          <ChangelogModal open onClose={() => setOpen(false)} version={labelBase} rawVersion={raw} changelog={info.changelog} />
+        </Suspense>
+      )}
     </>
   )
 }
