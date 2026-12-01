@@ -93,13 +93,14 @@ describe('GameSubmissions hidden scores', () => {
     mockAuth.user = { id: 5, username: 'me' }
   })
 
-  it("lets an admin see today's list without submitting", async () => {
+  it("hides today's list from an admin who hasn't submitted", async () => {
     mockAuth.user = { id: 5, username: 'me', isAdmin: true }
     setup({ hasSubmittedForLatest: false })
     renderAt('/games/1')
 
-    await waitFor(() => expect(screen.getByText('alice')).toBeInTheDocument())
-    expect(listCalls()).toEqual([`/submissions/game/1?page=1&pageSize=50&scoringDay=${TODAY}`])
+    await waitFor(() => expect(screen.getByText(/scores are hidden/i)).toBeInTheDocument())
+    await letPendingWorkSettle()
+    expect(listCalls()).toEqual([])
   })
 
   it('Load more skips items already shown when a new submission shifted the rows', async () => {

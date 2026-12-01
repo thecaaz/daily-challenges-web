@@ -26,7 +26,7 @@ public sealed class LeagueStandingsService(
 
         var currentDay = visibility.GetCurrentScoringDay(game);
         var day = query.ScoringDay?.Date ?? currentDay;
-        var canSeeScores = await visibility.CanSeeDayAsync(new ScoreViewer(query.RequestingUserId, query.RequesterIsAdmin), game, day, ct);
+        var canSeeScores = await visibility.CanSeeDayAsync(new ScoreViewer(query.RequestingUserId), game, day, ct);
         var rows = await standings.GetLeaderboardAsync(
             new LeagueGameDay(query.LeagueId, query.GameId, day),
             RankingStrategyFactory.GetStrategy(game.RankingMode), ct);

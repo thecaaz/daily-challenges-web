@@ -13,27 +13,24 @@ import useGame from '../hooks/useGame'
 import useSelectedScoringDay from '../hooks/useSelectedScoringDay'
 import useSubmissionPages from '../hooks/useSubmissionPages'
 import useCompareSelection from '../hooks/useCompareSelection'
-import { useAuth } from '../contexts/AuthContext'
 
 const MIN_SCREENSHOTS_TO_COMPARE = 2
 
 /**
  * Today's scores stay hidden until the user has submitted, so today's list is
- * not even requested for them. Admins may always see it (the backend allows it).
+ * not even requested for them, admins included (they moderate today in /admin).
  * "All days" leaves today out for non-submitters; masked lists come back with
  * `scoresHidden`.
  */
 export default function GameSubmissions() {
   const { gameId } = useParams()
   const location = useLocation()
-  const { user } = useAuth() || {}
-  const isAdmin = !!user?.isAdmin
 
   const { game, availableDates, hasSubmittedForLatest, notFound, error: gameError, refresh: refreshGame } = useGame(gameId)
   const currentScoringDay = game?.currentScoringDay ?? ''
   const { selectedDate, selectDate } = useSelectedScoringDay(currentScoringDay)
   const isViewingLatest = !!currentScoringDay && selectedDate === currentScoringDay
-  const isLatestHidden = isViewingLatest && !hasSubmittedForLatest && !isAdmin
+  const isLatestHidden = isViewingLatest && !hasSubmittedForLatest
   const list = useSubmissionPages({ gameId, scoringDay: selectedDate, enabled: !!game && !isLatestHidden })
   const compare = useCompareSelection(list.listKey)
 

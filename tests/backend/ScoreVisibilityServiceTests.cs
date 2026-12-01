@@ -42,12 +42,13 @@ public class ScoreVisibilityServiceTests
     }
 
     [Fact]
-    public async Task CanSeeDay_CurrentDay_IsVisibleToAdminsWithoutASubmission()
+    public async Task CanSeeDay_CurrentDay_IsHiddenFromAdminsWithoutASubmission()
     {
+        _checker.Setup(c => c.HasUserSubmittedForDayAsync(1, Game.Id, Today, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
         var canSee = await Build().CanSeeDayAsync(Principal(1, isAdmin: true), Game, Today, CancellationToken.None);
 
-        Assert.True(canSee);
-        _checker.VerifyNoOtherCalls();
+        Assert.False(canSee);
     }
 
     [Theory]
@@ -74,16 +75,15 @@ public class ScoreVisibilityServiceTests
     }
 
     [Theory]
-    [InlineData(true, false, true)]
-    [InlineData(false, true, true)]
-    [InlineData(false, false, false)]
-    public async Task CanSeeDay_ResolvedViewer_FollowsTheSameRule(bool isAdmin, bool hasSubmitted, bool expected)
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CanSeeDay_ResolvedViewer_FollowsTheSameRule(bool hasSubmitted)
     {
         _checker.Setup(c => c.HasUserSubmittedForDayAsync(3, Game.Id, Today, It.IsAny<CancellationToken>())).ReturnsAsync(hasSubmitted);
 
-        var canSee = await Build().CanSeeDayAsync(new ScoreViewer(3, isAdmin), Game, Today, CancellationToken.None);
+        var canSee = await Build().CanSeeDayAsync(new ScoreViewer(3), Game, Today, CancellationToken.None);
 
-        Assert.Equal(expected, canSee);
+        Assert.Equal(hasSubmitted, canSee);
     }
 }
 

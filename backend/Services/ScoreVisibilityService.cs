@@ -16,7 +16,6 @@ public sealed class ScoreVisibilityService(IUserSubmissionChecker checker, TimeP
     public async Task<bool> CanSeeDayAsync(ScoreViewer viewer, Game game, DateTime scoringDay, CancellationToken ct)
     {
         if (!IsCurrentDay(game, scoringDay)) return true;
-        if (viewer.IsAdmin) return true;
         return await checker.HasUserSubmittedForDayAsync(viewer.UserId, game.Id, scoringDay.Date, ct);
     }
 }

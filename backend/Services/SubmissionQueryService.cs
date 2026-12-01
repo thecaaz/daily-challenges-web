@@ -131,7 +131,7 @@ public sealed class SubmissionQueryService(
 
     /// <summary>
     /// Reports the stored scoring day, as everywhere else (a later reset-time change must not move old
-    /// submissions). Admins may see the current day, so its screenshots get signed URLs.
+    /// submissions). Moderation shows the current day unmasked, so its screenshots get signed URLs.
     /// </summary>
     private SubmissionDto ToAdminDto(Submission submission, DateTime currentDay)
     {
