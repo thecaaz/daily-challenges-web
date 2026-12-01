@@ -92,11 +92,15 @@ public sealed record DatabaseSpace(long PageCount, long FreePageCount, long Page
 
     public double FreeShare => PageCount == 0 ? 0 : (double)FreePageCount / PageCount;
 
-    public static DatabaseSpace Read(AppDbContext db) => new(
-        Pragma(db, "page_count"),
-        Pragma(db, "freelist_count"),
-        Pragma(db, "page_size"));
+    private const string PageCountQuery = "SELECT page_count AS Value FROM pragma_page_count()";
+    private const string FreePageCountQuery = "SELECT freelist_count AS Value FROM pragma_freelist_count()";
+    private const string PageSizeQuery = "SELECT page_size AS Value FROM pragma_page_size()";
 
-    private static long Pragma(AppDbContext db, string name) =>
-        db.Database.SqlQueryRaw<long>($"SELECT {name} AS Value FROM pragma_{name}()").AsEnumerable().Single();
+    public static DatabaseSpace Read(AppDbContext db) => new(
+        ReadNumber(db, PageCountQuery),
+        ReadNumber(db, FreePageCountQuery),
+        ReadNumber(db, PageSizeQuery));
+
+    private static long ReadNumber(AppDbContext db, string query) =>
+        db.Database.SqlQueryRaw<long>(query).AsEnumerable().Single();
 }

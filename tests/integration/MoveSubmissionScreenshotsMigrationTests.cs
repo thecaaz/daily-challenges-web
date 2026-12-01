@@ -84,7 +84,7 @@ public class MoveSubmissionScreenshotsMigrationTests
 
         db.MigrateToLatest();
 
-        Assert.DoesNotContain(Rows(db, "SELECT name FROM pragma_table_info('Submissions')"), row => (string)row[0] == "ScreenshotData");
+        Assert.DoesNotContain(Rows(db, "SELECT name FROM pragma_table_info('Submissions')"), row => (string?)row[0] == "ScreenshotData");
         Assert.Throws<Microsoft.Data.Sqlite.SqliteException>(() => db.ExecuteSql(
             "INSERT INTO Submissions (GameId, UserId, Score, ScreenshotContentType, CreatedAt, ScoringDay) " +
             "VALUES (1, 1, '9', '', '2026-11-01 11:00:00', '2026-11-01 00:00:00')"));
