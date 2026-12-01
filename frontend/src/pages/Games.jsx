@@ -21,7 +21,7 @@ export default function Games() {
     return (
       <Grid container spacing={3}>
         {[1, 2, 3, 4, 5, 6].map(i => (
-          <Grid item xs={12} sm={6} md={4} key={i}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={i}>
             <Card>
               <Skeleton variant="rectangular" height={180} />
               <Box sx={{ p: 2 }}>
@@ -61,7 +61,7 @@ export default function Games() {
 
       <Grid container spacing={3}>
         {games.map(game => (
-          <Grid item xs={12} sm={6} md={4} key={game.id}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={game.id}>
             <GameCard game={game} />
           </Grid>
         ))}

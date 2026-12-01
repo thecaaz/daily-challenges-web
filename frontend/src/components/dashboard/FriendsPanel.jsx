@@ -78,7 +78,7 @@ export default function FriendsPanel({ friends = [] }) {
       ) : (
         <Grid container spacing={0}>
           {friends.map((friend, i) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={friend.userId ?? i}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={friend.userId ?? i}>
               {i > 0 && <Divider />}
               <FriendItem friend={friend} />
             </Grid>

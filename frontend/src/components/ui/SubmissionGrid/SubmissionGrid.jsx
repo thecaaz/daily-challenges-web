@@ -11,7 +11,7 @@ export default function SubmissionGrid({ submissions, cardPropsFor }) {
   return (
     <Grid container spacing={2} sx={gridSx}>
       {submissions.map(submission => (
-        <Grid item xs={12} sm={6} md={4} key={submission.id}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }} key={submission.id}>
           <SubmissionCard submission={submission} {...cardPropsFor?.(submission)} />
         </Grid>
       ))}

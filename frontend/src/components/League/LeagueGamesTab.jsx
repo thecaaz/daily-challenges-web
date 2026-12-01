@@ -66,7 +66,7 @@ function GameSummaries({ summaries, onSelectGame }) {
     <>
       <Grid container spacing={2}>
         {items.map(summary => (
-          <Grid item xs={12} sm={6} md={4} key={summary.gameId}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={summary.gameId}>
             <LeagueGameCard summary={summary} onSelect={onSelectGame} />
           </Grid>
         ))}
@@ -95,7 +95,7 @@ function GameCardSkeletons() {
   return (
     <Grid container spacing={2}>
       {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-        <Grid item xs={12} sm={6} md={4} key={index}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
           <Skeleton variant="rounded" height={200} />
         </Grid>
       ))}

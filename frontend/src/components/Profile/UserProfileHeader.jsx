@@ -21,10 +21,10 @@ export default function UserProfileHeader({ profile }) {
   return (
     <Box>
       <Grid container spacing={2} alignItems="center">
-        <Grid item>
+        <Grid>
           <Avatar sx={{ width: 72, height: 72 }}>{username.charAt(0).toUpperCase()}</Avatar>
         </Grid>
-        <Grid item xs>
+        <Grid size="grow">
           {userId ? (
             <UserLink userId={userId}>
               <Typography variant="h5">{username}</Typography>

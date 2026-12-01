@@ -12,7 +12,7 @@ import Section from './Section'
 const playersTodayLabel = count => `${count} player${count !== 1 ? 's' : ''} today`
 
 function SectionCell({ children }) {
-  return <Grid item xs={12} sm={6} lg={4}>{children}</Grid>
+  return <Grid size={{ xs: 12, sm: 6, lg: 4 }}>{children}</Grid>
 }
 
 /** Responsive grid of dashboard lists: 1 column on mobile, 2 on tablet, 3 on large screens. */
