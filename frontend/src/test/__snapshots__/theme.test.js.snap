@@ -27,46 +27,6 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
         "disableElevation": true,
       },
       "styleOverrides": {
-        "containedPrimary": {
-          "&.Mui-disabled": {
-            "background": "linear-gradient(90deg, rgba(255, 122, 182,0.36), rgba(255, 209, 102,0.36))",
-            "boxShadow": "none",
-            "color": "rgba(255,255,255,0.95)",
-            "textShadow": "none",
-          },
-          "&:hover": {
-            "background": "linear-gradient(90deg, #ff90c4, #ffe080)",
-            "boxShadow": "0 10px 24px rgba(255,122,182,0.30)",
-          },
-          "background": "linear-gradient(90deg, #ff7ab6, #ffd166)",
-          "boxShadow": "0 6px 18px rgba(255,122,182,0.22)",
-          "color": "#fff",
-          "textShadow": "0 1px 0 rgba(0,0,0,0.18)",
-        },
-        "containedSecondary": {
-          "&.Mui-disabled": {
-            "background": "linear-gradient(90deg, rgba(255, 209, 102,0.36), rgba(255, 122, 182,0.18))",
-            "boxShadow": "none",
-            "color": "rgba(0,0,0,0.85)",
-            "textShadow": "none",
-          },
-          "&:hover": {
-            "background": "#ffe080",
-            "boxShadow": "0 10px 24px rgba(255,209,102,0.4)",
-          },
-          "background": "#ffd166",
-          "boxShadow": "0 6px 18px rgba(255,209,102,0.3)",
-          "color": "#222",
-          "textShadow": "0 1px 0 rgba(0,0,0,0.08)",
-        },
-        "outlinedPrimary": {
-          "&:hover": {
-            "background": "rgba(255,122,182,0.06)",
-            "borderColor": "#e05090",
-          },
-          "borderColor": "#ff7ab6",
-          "color": "#ff7ab6",
-        },
         "root": {
           "&:active": {
             "transform": "translateY(1px) scale(0.997)",
@@ -77,6 +37,66 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
           "borderRadius": 999,
           "padding": "9px 22px",
           "transition": "transform 150ms ease, box-shadow 150ms ease",
+          "variants": [
+            {
+              "props": {
+                "color": "primary",
+                "variant": "contained",
+              },
+              "style": {
+                "&.Mui-disabled": {
+                  "background": "linear-gradient(90deg, rgba(255, 122, 182,0.36), rgba(255, 209, 102,0.36))",
+                  "boxShadow": "none",
+                  "color": "rgba(255,255,255,0.95)",
+                  "textShadow": "none",
+                },
+                "&:hover": {
+                  "background": "linear-gradient(90deg, #ff90c4, #ffe080)",
+                  "boxShadow": "0 10px 24px rgba(255,122,182,0.30)",
+                },
+                "background": "linear-gradient(90deg, #ff7ab6, #ffd166)",
+                "boxShadow": "0 6px 18px rgba(255,122,182,0.22)",
+                "color": "#fff",
+                "textShadow": "0 1px 0 rgba(0,0,0,0.18)",
+              },
+            },
+            {
+              "props": {
+                "color": "secondary",
+                "variant": "contained",
+              },
+              "style": {
+                "&.Mui-disabled": {
+                  "background": "linear-gradient(90deg, rgba(255, 209, 102,0.36), rgba(255, 122, 182,0.18))",
+                  "boxShadow": "none",
+                  "color": "rgba(0,0,0,0.85)",
+                  "textShadow": "none",
+                },
+                "&:hover": {
+                  "background": "#ffe080",
+                  "boxShadow": "0 10px 24px rgba(255,209,102,0.4)",
+                },
+                "background": "#ffd166",
+                "boxShadow": "0 6px 18px rgba(255,209,102,0.3)",
+                "color": "#222",
+                "textShadow": "0 1px 0 rgba(0,0,0,0.08)",
+              },
+            },
+            {
+              "props": {
+                "color": "primary",
+                "variant": "outlined",
+              },
+              "style": {
+                "&:hover": {
+                  "background": "rgba(255,122,182,0.06)",
+                  "borderColor": "#e05090",
+                },
+                "borderColor": "#ff7ab6",
+                "color": "#ff7ab6",
+              },
+            },
+          ],
         },
         "text": {
           "&:hover": {
@@ -511,46 +531,6 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
         "disableElevation": true,
       },
       "styleOverrides": {
-        "containedPrimary": {
-          "&.Mui-disabled": {
-            "background": "linear-gradient(90deg, rgba(255, 122, 182,0.36), rgba(255, 209, 102,0.36))",
-            "boxShadow": "none",
-            "color": "rgba(255,255,255,0.95)",
-            "textShadow": "none",
-          },
-          "&:hover": {
-            "background": "linear-gradient(90deg, #ff90c4, #ffe080)",
-            "boxShadow": "0 10px 24px rgba(255,122,182,0.30)",
-          },
-          "background": "linear-gradient(90deg, #ff7ab6, #ffd166)",
-          "boxShadow": "0 6px 18px rgba(255,122,182,0.22)",
-          "color": "#fff",
-          "textShadow": "0 1px 0 rgba(0,0,0,0.18)",
-        },
-        "containedSecondary": {
-          "&.Mui-disabled": {
-            "background": "linear-gradient(90deg, rgba(255, 209, 102,0.36), rgba(255, 122, 182,0.18))",
-            "boxShadow": "none",
-            "color": "rgba(34,34,34,0.9)",
-            "textShadow": "none",
-          },
-          "&:hover": {
-            "background": "#ffe080",
-            "boxShadow": "0 10px 24px rgba(255,209,102,0.4)",
-          },
-          "background": "#ffd166",
-          "boxShadow": "0 6px 18px rgba(255,209,102,0.3)",
-          "color": "#222",
-          "textShadow": "0 1px 0 rgba(0,0,0,0.08)",
-        },
-        "outlinedPrimary": {
-          "&:hover": {
-            "background": "rgba(255,122,182,0.06)",
-            "borderColor": "#e05090",
-          },
-          "borderColor": "#ff7ab6",
-          "color": "#ff7ab6",
-        },
         "root": {
           "&:active": {
             "transform": "translateY(1px) scale(0.997)",
@@ -561,6 +541,66 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
           "borderRadius": 999,
           "padding": "9px 22px",
           "transition": "transform 150ms ease, box-shadow 150ms ease",
+          "variants": [
+            {
+              "props": {
+                "color": "primary",
+                "variant": "contained",
+              },
+              "style": {
+                "&.Mui-disabled": {
+                  "background": "linear-gradient(90deg, rgba(255, 122, 182,0.36), rgba(255, 209, 102,0.36))",
+                  "boxShadow": "none",
+                  "color": "rgba(255,255,255,0.95)",
+                  "textShadow": "none",
+                },
+                "&:hover": {
+                  "background": "linear-gradient(90deg, #ff90c4, #ffe080)",
+                  "boxShadow": "0 10px 24px rgba(255,122,182,0.30)",
+                },
+                "background": "linear-gradient(90deg, #ff7ab6, #ffd166)",
+                "boxShadow": "0 6px 18px rgba(255,122,182,0.22)",
+                "color": "#fff",
+                "textShadow": "0 1px 0 rgba(0,0,0,0.18)",
+              },
+            },
+            {
+              "props": {
+                "color": "secondary",
+                "variant": "contained",
+              },
+              "style": {
+                "&.Mui-disabled": {
+                  "background": "linear-gradient(90deg, rgba(255, 209, 102,0.36), rgba(255, 122, 182,0.18))",
+                  "boxShadow": "none",
+                  "color": "rgba(34,34,34,0.9)",
+                  "textShadow": "none",
+                },
+                "&:hover": {
+                  "background": "#ffe080",
+                  "boxShadow": "0 10px 24px rgba(255,209,102,0.4)",
+                },
+                "background": "#ffd166",
+                "boxShadow": "0 6px 18px rgba(255,209,102,0.3)",
+                "color": "#222",
+                "textShadow": "0 1px 0 rgba(0,0,0,0.08)",
+              },
+            },
+            {
+              "props": {
+                "color": "primary",
+                "variant": "outlined",
+              },
+              "style": {
+                "&:hover": {
+                  "background": "rgba(255,122,182,0.06)",
+                  "borderColor": "#e05090",
+                },
+                "borderColor": "#ff7ab6",
+                "color": "#ff7ab6",
+              },
+            },
+          ],
         },
         "text": {
           "&:hover": {

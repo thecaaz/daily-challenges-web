@@ -34,7 +34,57 @@ function readableDisabledPrimary(tokens) {
   }
 }
 
-function buttonOverrides({ tokens, isDark }) {
+/** MUI 9 has no variant-plus-colour override keys (containedPrimary, …); these match on both props instead. */
+function buttonColorVariants({ tokens, isDark }) {
+  return [
+    {
+      props: { variant: 'contained', color: 'primary' },
+      style: {
+        background: `linear-gradient(90deg, ${tokens.accent}, ${tokens.accent2})`,
+        color: '#fff',
+        boxShadow: '0 6px 18px rgba(255,122,182,0.22)',
+        '&:hover': {
+          background: 'linear-gradient(90deg, #ff90c4, #ffe080)',
+          boxShadow: '0 10px 24px rgba(255,122,182,0.30)',
+        },
+        textShadow: '0 1px 0 rgba(0,0,0,0.18)',
+        '&.Mui-disabled': readableDisabledPrimary(tokens),
+      },
+    },
+    {
+      props: { variant: 'contained', color: 'secondary' },
+      style: {
+        background: tokens.accent2,
+        color: '#222',
+        boxShadow: '0 6px 18px rgba(255,209,102,0.3)',
+        '&:hover': {
+          background: '#ffe080',
+          boxShadow: '0 10px 24px rgba(255,209,102,0.4)',
+        },
+        textShadow: '0 1px 0 rgba(0,0,0,0.08)',
+        '&.Mui-disabled': {
+          background: `linear-gradient(90deg, rgba(${hexToRgb(tokens.accent2)},0.36), rgba(${hexToRgb(tokens.accent)},0.18))`,
+          color: isDark ? 'rgba(0,0,0,0.85)' : 'rgba(34,34,34,0.9)',
+          boxShadow: 'none',
+          textShadow: 'none',
+        },
+      },
+    },
+    {
+      props: { variant: 'outlined', color: 'primary' },
+      style: {
+        borderColor: tokens.accent,
+        color: tokens.accent,
+        '&:hover': {
+          background: 'rgba(255,122,182,0.06)',
+          borderColor: '#e05090',
+        },
+      },
+    },
+  ]
+}
+
+function buttonOverrides(context) {
   return {
     MuiButton: {
       defaultProps: { disableElevation: true },
@@ -49,41 +99,7 @@ function buttonOverrides({ tokens, isDark }) {
           '&:active': {
             transform: 'translateY(1px) scale(0.997)',
           },
-        },
-        containedPrimary: {
-          background: `linear-gradient(90deg, ${tokens.accent}, ${tokens.accent2})`,
-          color: '#fff',
-          boxShadow: '0 6px 18px rgba(255,122,182,0.22)',
-          '&:hover': {
-            background: 'linear-gradient(90deg, #ff90c4, #ffe080)',
-            boxShadow: '0 10px 24px rgba(255,122,182,0.30)',
-          },
-          textShadow: '0 1px 0 rgba(0,0,0,0.18)',
-          '&.Mui-disabled': readableDisabledPrimary(tokens),
-        },
-        containedSecondary: {
-          background: tokens.accent2,
-          color: '#222',
-          boxShadow: '0 6px 18px rgba(255,209,102,0.3)',
-          '&:hover': {
-            background: '#ffe080',
-            boxShadow: '0 10px 24px rgba(255,209,102,0.4)',
-          },
-          textShadow: '0 1px 0 rgba(0,0,0,0.08)',
-          '&.Mui-disabled': {
-            background: `linear-gradient(90deg, rgba(${hexToRgb(tokens.accent2)},0.36), rgba(${hexToRgb(tokens.accent)},0.18))`,
-            color: isDark ? 'rgba(0,0,0,0.85)' : 'rgba(34,34,34,0.9)',
-            boxShadow: 'none',
-            textShadow: 'none',
-          },
-        },
-        outlinedPrimary: {
-          borderColor: tokens.accent,
-          color: tokens.accent,
-          '&:hover': {
-            background: 'rgba(255,122,182,0.06)',
-            borderColor: '#e05090',
-          },
+          variants: buttonColorVariants(context),
         },
         text: {
           '&:hover': {
