@@ -13,7 +13,7 @@ function leagueSummary(league) {
 export default function LeagueList({ leagues, currentUserId }) {
   if (leagues.length === 0) {
     return (
-      <Typography color="text.secondary">
+      <Typography sx={{ color: 'text.secondary' }}>
         You are not in any leagues yet. Create one or ask a friend to invite you.
       </Typography>
     )

@@ -128,7 +128,7 @@ function MyBestScore({ score }) {
 function LastPlayed({ lastPlayedAt }) {
   return (
     <Box sx={{ px: 2, pb: 1.5 }}>
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {lastPlayedAt ? `Last played ${timeAgo(lastPlayedAt)}` : 'Not played recently'}
       </Typography>
     </Box>

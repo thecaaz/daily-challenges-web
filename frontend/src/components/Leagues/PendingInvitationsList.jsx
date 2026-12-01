@@ -5,7 +5,7 @@ import { Typography, Button, List, ListItem, ListItemText, ListItemSecondaryActi
 export default function PendingInvitationsList({ invitations, response }) {
   return (
     <Paper variant="outlined" sx={{ mb: 3, p: 2 }}>
-      <Typography variant="subtitle1" gutterBottom fontWeight={600}>
+      <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
         Pending Invitations
       </Typography>
       <List disablePadding>

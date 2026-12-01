@@ -20,7 +20,7 @@ export default function UserProfileHeader({ profile }) {
 
   return (
     <Box>
-      <Grid container spacing={2} alignItems="center">
+      <Grid container spacing={2} sx={{ alignItems: 'center' }}>
         <Grid>
           <Avatar sx={{ width: 72, height: 72 }}>{username.charAt(0).toUpperCase()}</Avatar>
         </Grid>
@@ -34,14 +34,14 @@ export default function UserProfileHeader({ profile }) {
           )}
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 1 }}>
             <Chip label={`Level ${level}`} size="small" />
-            <Typography variant="body2" color="text.secondary">{formatNumber(totalXp)} XP</Typography>
-            <Typography variant="body2" color="text.secondary">Streak: {streak}</Typography>
-            {lastSubmissionAt ? <Typography variant="body2" color="text.secondary">Last: {timeAgo(lastSubmissionAt)}</Typography> : null}
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>{formatNumber(totalXp)} XP</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Streak: {streak}</Typography>
+            {lastSubmissionAt ? <Typography variant="body2" sx={{ color: 'text.secondary' }}>Last: {timeAgo(lastSubmissionAt)}</Typography> : null}
           </Box>
 
           <Box sx={{ mt: 1 }}>
             <LinearProgress variant="determinate" value={percent} sx={{ height: 8, borderRadius: 1 }} />
-            <Typography variant="caption" color="text.secondary">{formatNumber(xpIntoLevel)}/{formatNumber(totalForLevel)} XP ({formatNumber(xpToNextLevel)} to go) — {percent}%</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{formatNumber(xpIntoLevel)}/{formatNumber(totalForLevel)} XP ({formatNumber(xpToNextLevel)} to go) — {percent}%</Typography>
           </Box>
           {userId && <Box sx={{ mt: 1.5 }}><FriendButton targetUserId={userId} /></Box>}
         </Grid>

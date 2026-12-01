@@ -21,7 +21,7 @@ export default function LeagueGamesTab({ summaries, onSelectGame }) {
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {playedGamesLabel(summaries.totalCount)}
         </Typography>
         <PeriodToggle days={summaries.days} onChange={summaries.setDays} />

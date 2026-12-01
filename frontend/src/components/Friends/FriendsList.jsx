@@ -28,7 +28,7 @@ export default function FriendsList({ friends, actions }) {
           )}
         />
       ) : (
-        <Typography color="text.secondary" sx={{ p: 2 }}>
+        <Typography sx={{ color: 'text.secondary', p: 2 }}>
           No friends yet. Send a request above!
         </Typography>
       )}

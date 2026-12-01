@@ -17,8 +17,8 @@ export default function XpEventFilters({ audit }) {
 
   return (
     <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-      <TextField label="From" type="date" size="small" value={filters.from} onChange={event => setFilter('from', event.target.value)} InputLabelProps={shrunkLabel} />
-      <TextField label="To (inclusive)" type="date" size="small" value={filters.to} onChange={event => setFilter('to', event.target.value)} InputLabelProps={shrunkLabel} />
+      <TextField label="From" type="date" size="small" value={filters.from} onChange={event => setFilter('from', event.target.value)} slotProps={{ inputLabel: shrunkLabel }} />
+      <TextField label="To (inclusive)" type="date" size="small" value={filters.to} onChange={event => setFilter('to', event.target.value)} slotProps={{ inputLabel: shrunkLabel }} />
       <TextField select label="Event Type" size="small" value={filters.eventType} onChange={event => setFilter('eventType', event.target.value)} style={{ minWidth: 160 }}>
         <MenuItem value="">All</MenuItem>
         {XP_EVENT_TYPES.map(type => <MenuItem key={type.value} value={type.value}>{type.label}</MenuItem>)}

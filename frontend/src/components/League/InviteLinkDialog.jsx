@@ -26,7 +26,7 @@ export default function InviteLinkDialog({ inviteLink }) {
         <TextField
           fullWidth
           value={inviteLink.link}
-          InputProps={{ readOnly: true }}
+          slotProps={{ input: { readOnly: true } }}
           onClick={e => e.target.select()}
         />
       </DialogContent>

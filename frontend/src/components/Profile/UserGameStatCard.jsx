@@ -17,13 +17,13 @@ export default function UserGameStatCard({ game }) {
           <MuiLink component={Link} to={`/games/${gameId}`} underline="hover">
             <Typography variant="subtitle1">{name}</Typography>
           </MuiLink>
-          <Typography variant="caption" color="text.secondary">Plays: {formatNumber(plays)}</Typography>
+          <Typography variant="caption" sx={{ color: 'text.secondary' }}>Plays: {formatNumber(plays)}</Typography>
         </Box>
         <Box sx={{ mt: 1 }}>
           <Typography variant="body2">
             Best: <BestScore highestScore={highestScore} bestSubmissionId={bestSubmissionId} />
           </Typography>
-          {lastPlayed ? <Typography variant="body2" color="text.secondary">Last played: {timeAgo(lastPlayed)}</Typography> : null}
+          {lastPlayed ? <Typography variant="body2" sx={{ color: 'text.secondary' }}>Last played: {timeAgo(lastPlayed)}</Typography> : null}
         </Box>
         {scoreHistory && scoreHistory.length > 0 && (
           <Box sx={{ mt: 1 }}>

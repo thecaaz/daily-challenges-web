@@ -36,7 +36,7 @@ function AdminGameRow({ game, onEdit, onDelete, onManageSubmissions }) {
         <div>
           <strong>{game.name}</strong> {hasPlayLink && <PlayButton game={game}><span style={{ textDecoration: 'none' }}>(link)</span></PlayButton>}
           {hasResetTime && (
-            <Typography variant="caption" color="text.secondary" component="div">
+            <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
               Resets at {toLocalResetTime(game.resetTime)} local ({game.resetTime} UTC)
             </Typography>
           )}

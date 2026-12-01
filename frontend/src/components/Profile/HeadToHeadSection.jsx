@@ -33,7 +33,7 @@ export default function HeadToHeadSection({ viewerId, opponentId }) {
 
 function NoMeetings({ opponentUsername }) {
   return (
-    <Typography color="text.secondary">
+    <Typography sx={{ color: 'text.secondary' }}>
       No meetings with {opponentUsername} yet. Play the same game on the same day to start a series.
     </Typography>
   )
@@ -50,13 +50,13 @@ function HeadToHeadSummary({ headToHead, viewerId }) {
           <Typography variant="h4" component="p" sx={{ fontWeight: 800 }} aria-label={describeRecord(record)}>
             {formatRecord(record)}
           </Typography>
-          <Typography variant="body2" color="text.secondary">W–L vs {opponentUsername}</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>W–L vs {opponentUsername}</Typography>
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.5 }}>
           {currentRun && <EmojiEventsIcon sx={runIconSx} aria-hidden />}
           <Typography variant="body2">{runText}</Typography>
         </Box>
-        {lastMeetingDay && <Typography variant="caption" color="text.secondary">Last met on {lastMeetingDay}</Typography>}
+        {lastMeetingDay && <Typography variant="caption" sx={{ color: 'text.secondary' }}>Last met on {lastMeetingDay}</Typography>}
         <HeadToHeadGameList games={games} viewerId={viewerId} />
       </CardContent>
     </Card>

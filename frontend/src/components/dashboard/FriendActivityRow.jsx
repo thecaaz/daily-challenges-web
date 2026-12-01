@@ -25,7 +25,7 @@ export default function FriendActivityRow({ activity }) {
           />
         ))}
         {latest && (
-          <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center', ml: 0.5 }}>
+          <Typography variant="caption" sx={{ color: 'text.secondary', alignSelf: 'center', ml: 0.5 }}>
             {timeAgo(latest.submittedAt)}
           </Typography>
         )}

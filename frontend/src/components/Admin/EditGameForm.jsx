@@ -12,7 +12,7 @@ export default function EditGameForm({ editor }) {
   return (
     <Paper sx={{ p: 1.5, mt: 1.5 }}>
       <Typography variant="h6" sx={{ mb: 1 }}>Edit Game</Typography>
-      <Stack spacing={2} maxWidth={600}>
+      <Stack spacing={2} sx={{ maxWidth: 600 }}>
         <TextField label="Name" value={game.name ?? ''} onChange={e => setField('name', e.target.value)} />
         <TextField label="URL" value={game.url ?? ''} onChange={e => setField('url', e.target.value)} type="url" helperText="Leave empty to remove the URL" />
         <TextField label="Description" value={game.description ?? ''} onChange={e => setField('description', e.target.value)} multiline rows={3} />

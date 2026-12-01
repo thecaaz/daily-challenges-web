@@ -34,7 +34,7 @@ export default function BrandLogo() {
         <Typography variant="subtitle1" sx={{ fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, lineHeight: 1.1 }}>
           Daily Challenges
         </Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1 }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', lineHeight: 1 }}>
           Play, compete, repeat
         </Typography>
       </Box>

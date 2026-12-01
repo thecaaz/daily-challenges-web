@@ -58,7 +58,7 @@ function LeaderboardFilters({ leaderboardState }) {
         label="Date"
         value={displayedDay}
         onChange={e => changeDay(e.target.value)}
-        InputLabelProps={{ shrink: true }}
+        slotProps={{ inputLabel: { shrink: true } }}
       />
     </Box>
   )

@@ -69,7 +69,7 @@ export default function SubmissionForm({ gameId, initialScore = '', initialScree
     <Card sx={{ p: 2 }}>
       <Typography variant="h6">Submit</Typography>
       <form onSubmit={handleSubmit}>
-        <Stack spacing={2} maxWidth={FORM_MAX_WIDTH} sx={{ mt: 2 }}>
+        <Stack spacing={2} sx={{ maxWidth: FORM_MAX_WIDTH, mt: 2 }}>
           <TextField label="Score" value={score} onChange={e => setScore(e.target.value)} required />
           {showNonNumericWarning && (
             <Alert severity="warning" sx={{ py: 0 }}>{NON_NUMERIC_SCORE_WARNING}</Alert>

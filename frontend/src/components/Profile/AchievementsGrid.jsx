@@ -17,7 +17,7 @@ export default function AchievementsGrid({ userId }) {
       <Typography variant="h6" gutterBottom>
         Achievements
         {unlocked.length > 0 && (
-          <Typography component="span" variant="body2" color="text.secondary" sx={{ ml: 1 }}>
+          <Typography component="span" variant="body2" sx={{ color: 'text.secondary', ml: 1 }}>
             {unlocked.length}/{achievements.length}
           </Typography>
         )}

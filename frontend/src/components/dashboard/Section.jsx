@@ -15,12 +15,12 @@ export default function Section({ title, icon, children, empty, emptyText = 'Not
     >
       <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', gap: 1, bgcolor: 'background.default' }}>
         {icon}
-        <Typography variant="subtitle1" fontWeight={700}>{title}</Typography>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{title}</Typography>
       </Box>
       <Divider />
       {empty
         ? <Box sx={{ px: 2, py: 3, textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary">{emptyText}</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>{emptyText}</Typography>
           </Box>
         : <List dense disablePadding sx={{ px: 0.5, py: 0.5 }}>{children}</List>
       }

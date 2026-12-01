@@ -49,7 +49,7 @@ export default function SubmissionCard({ submission, compareMode, selected, onTo
       <CardContent>
         <SubmissionBadges submission={submission} />
         <ScoreValue submission={submission} masked={masked} />
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {formatDateTime(submission.createdAt)}
         </Typography>
       </CardContent>

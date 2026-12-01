@@ -45,7 +45,7 @@ export default function AdminUsers() {
           label="Search username"
           value={userList.searchInput}
           onChange={event => userList.setSearchInput(event.target.value)}
-          InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> }}
+          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
         />
         {userList.loading && <CircularProgress size={20} />}
       </Box>

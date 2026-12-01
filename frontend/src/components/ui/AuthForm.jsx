@@ -36,7 +36,7 @@ export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS
               autoFocus
               error={Boolean(errors.username)}
               helperText={errors.username || credentials.username.hint}
-              inputProps={credentials.username.inputProps}
+              slotProps={{ htmlInput: credentials.username.inputProps }}
             />
             <TextField
               label="Password"
@@ -47,7 +47,7 @@ export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS
               autoComplete={credentials.password.autoComplete}
               error={Boolean(errors.password)}
               helperText={errors.password || credentials.password.hint}
-              inputProps={credentials.password.inputProps}
+              slotProps={{ htmlInput: credentials.password.inputProps }}
             />
             <AppButton
               type="submit"
@@ -73,14 +73,14 @@ function AuthHeading({ icon, title, subtitle }) {
     <Box sx={{ textAlign: 'center', mb: 3 }}>
       <Typography variant="h1" sx={{ fontSize: '2.8rem', mb: 0.5 }}>{icon}</Typography>
       <Typography variant="h5" component="h1">{title}</Typography>
-      {subtitle && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}
+      {subtitle && <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>{subtitle}</Typography>}
     </Box>
   )
 }
 
 function AlternativeLink({ prefix, text, to }) {
   return (
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
+    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 3, textAlign: 'center' }}>
       {prefix && <span>{prefix} </span>}
       <AccentLink to={to}>{text}</AccentLink>
     </Typography>

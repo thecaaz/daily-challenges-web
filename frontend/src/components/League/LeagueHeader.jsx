@@ -16,7 +16,7 @@ export default function LeagueHeader({ league, children }) {
           {children}
         </Box>
       </Box>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
         {memberCount} members · Owner: {league.ownerUsername}
       </Typography>
     </>

@@ -3,7 +3,7 @@ import { Grid, Typography } from '@mui/material'
 import UserGameStatCard from './UserGameStatCard'
 
 export default function TopGamesList({ games = [] }) {
-  if (!games || games.length === 0) return <Typography color="text.secondary">No top games yet.</Typography>
+  if (!games || games.length === 0) return <Typography sx={{ color: 'text.secondary' }}>No top games yet.</Typography>
 
   return (
     <Grid container spacing={2}>

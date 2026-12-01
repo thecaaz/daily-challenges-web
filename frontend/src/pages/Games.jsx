@@ -11,7 +11,7 @@ export default function Games() {
     return (
       <Box sx={{ textAlign: 'center', py: 10 }}>
         <Typography variant="h5" gutterBottom>Couldn't load the games</Typography>
-        <Typography color="text.secondary" sx={{ mb: 2 }}>Please check your connection and try again.</Typography>
+        <Typography sx={{ color: 'text.secondary', mb: 2 }}>Please check your connection and try again.</Typography>
         <AppButton onClick={retry}>Retry</AppButton>
       </Box>
     )
@@ -40,7 +40,7 @@ export default function Games() {
       <Box sx={{ textAlign: 'center', py: 10 }}>
         <Typography variant="h1" sx={{ fontSize: '3rem', mb: 1 }}>🎮</Typography>
         <Typography variant="h5" gutterBottom>No games yet</Typography>
-        <Typography color="text.secondary">Check back soon — challenges are coming!</Typography>
+        <Typography sx={{ color: 'text.secondary' }}>Check back soon — challenges are coming!</Typography>
       </Box>
     )
   }

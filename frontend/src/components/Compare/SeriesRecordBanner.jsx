@@ -22,14 +22,14 @@ export default function SeriesRecordBanner({ first, second }) {
     <Card variant="outlined" component="section" aria-label="Series record" sx={{ p: 2, mb: 2, background: BANNER_BACKGROUND }}>
       {gameRecord && (
         <Box sx={{ mb: 1 }}>
-          <Typography variant="overline" color="text.secondary">Series in {gameRecord.gameName}</Typography>
+          <Typography variant="overline" sx={{ color: 'text.secondary' }}>Series in {gameRecord.gameName}</Typography>
           <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
             {formatSeries(gameRecord.record, username, opponentUsername)}
           </Typography>
           <Typography variant="body2">{describeRun(gameRecord.currentRun, viewerId)}</Typography>
         </Box>
       )}
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         Overall: {formatSeries(headToHead.record, username, opponentUsername)}
       </Typography>
     </Card>

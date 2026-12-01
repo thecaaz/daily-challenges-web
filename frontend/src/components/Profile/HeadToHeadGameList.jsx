@@ -28,7 +28,7 @@ function HeadToHeadGameRow({ game, viewerId }) {
         primary={(
           <Box component="span" sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
             <MuiLink component={Link} to={`/games/${gameId}`} underline="hover">{gameName}</MuiLink>
-            {isLowestWins && <Typography component="span" variant="caption" color="text.secondary">lowest score wins</Typography>}
+            {isLowestWins && <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>lowest score wins</Typography>}
           </Box>
         )}
         secondary={describeRun(currentRun, viewerId)}
