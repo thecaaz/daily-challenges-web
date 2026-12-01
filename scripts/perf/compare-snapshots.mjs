@@ -16,8 +16,8 @@ if (!beforeFile || !afterFile) {
   process.exit(2)
 }
 
-const before = JSON.parse(readFileSync(beforeFile, 'utf8'))
-const after = JSON.parse(readFileSync(afterFile, 'utf8'))
+const before = readSnapshot(beforeFile)
+const after = readSnapshot(afterFile)
 const differences = [...new Set([...Object.keys(before), ...Object.keys(after)])]
   .filter(key => !isDeepStrictEqual(before[key], after[key]))
 
@@ -32,3 +32,9 @@ console.log(differences.length === 0
   ? `Identical: ${total} responses`
   : `${differences.length} of ${total} responses differ`)
 process.exit(differences.length === 0 ? 0 : 1)
+
+/** Keys of signed screenshot URLs are masked, as snapshot.mjs does for bodies, so snapshots from different 15-minute buckets compare. */
+function readSnapshot(file) {
+  const entries = Object.entries(JSON.parse(readFileSync(file, 'utf8')))
+  return Object.fromEntries(entries.map(([key, value]) => [key.replace(/\?exp=\d+&sig=[0-9a-f]+/, '?exp=<exp>&sig=<sig>'), value]))
+}

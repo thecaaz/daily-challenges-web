@@ -27,7 +27,7 @@ for (const [viewerName, viewer] of Object.entries(Viewers)) {
   const api = createApi(baseUrl, viewer)
   const paths = await pathsFor(api, viewer)
   for (const path of paths) snapshot[`${viewerName} GET ${path}`] = await recordJson(api, path)
-  for (const path of await imagePathsFor(api)) snapshot[`${viewerName} IMAGE ${path}`] = await recordImage(api, path)
+  for (const path of await imagePathsFor(api)) snapshot[`${viewerName} IMAGE ${maskSignature(path)}`] = await recordImage(api, path)
 }
 
 writeFileSync(outFile, JSON.stringify(snapshot, null, 2))
@@ -116,9 +116,14 @@ async function imagePathsFor(api) {
   return [...paths]
 }
 
+/** Signed URLs change every 15 minutes; only whether a URL is signed is stable. */
+function maskSignature(text) {
+  return text.replace(SIGNED_URL_QUERY, '?exp=<exp>&sig=<sig>')
+}
+
 async function recordJson(api, path) {
   const response = await api.request(path)
-  const text = response.body.toString('utf8').replace(SIGNED_URL_QUERY, '?exp=<exp>&sig=<sig>')
+  const text = maskSignature(response.body.toString('utf8'))
   return { status: response.status, body: text ? JSON.parse(text) : null }
 }
 
