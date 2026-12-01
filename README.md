@@ -69,6 +69,15 @@ docker compose up --detach --build
 docker run --rm -v daily-challenges-web_sqlite_data:/data alpine chown -R 1654:1654 /data
 ```
 
+- **Back up the database before upgrading to a release that changes its schema.** The screenshot-storage release moves every screenshot into its own table (two migrations, the second rebuilds the `Submissions` table outside a transaction) and then compacts the file once with `VACUUM`, which needs free disk space of about twice the database size (it is skipped, with a log warning, when the space is missing). Stop the backend and copy the volume's files first:
+
+```bash
+docker compose stop backend
+docker run --rm -v daily-challenges-web_sqlite_data:/data -v "$PWD":/backup alpine sh -c 'cp /data/app.db* /backup/'
+```
+
+  To roll back, stop the backend, copy the files back into the volume and start the previous image.
+
 - The frontend container now listens on port 8080 inside the container (compose maps it to 5173), and the SPA calls the API on the same origin through nginx (`BACKEND_URL` empty). The backend port 5000 is only published on `127.0.0.1`; put your public reverse proxy in front of the frontend container, not the backend.
 
 - **Client IPs (rate limiting):** the request chain is `client → optional TLS proxy (on a private network) → frontend nginx → backend`. The frontend nginx trusts `X-Forwarded-For` only from private/loopback addresses (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.1`, see `set_real_ip_from` in [frontend/nginx.conf](frontend/nginx.conf)), resolves the real client IP from it, and forwards that single address to the backend as `X-Forwarded-For`. The backend trusts exactly one hop (`ForwardLimit=1`, the nginx container) and uses that IP for its per-IP auth rate limiter. Your TLS proxy must therefore reach the frontend container from a private address and append the client IP to `X-Forwarded-For` (most proxies do by default). If it connects from a public address, add that address as another `set_real_ip_from`; without it, every request appears to come from the proxy and all clients share one rate-limit bucket.
