@@ -68,10 +68,10 @@ jobs:
         with:
           node-version: '22'
       - name: Install dependencies
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm ci
       - name: Test
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm test
 
   build-and-push:

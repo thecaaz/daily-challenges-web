@@ -56,19 +56,19 @@ jobs:
           restore-keys: |
             npm-cache-${{ runner.os }}-
       - name: Install dependencies
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm ci
       - name: Lint
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm run lint
       - name: Test
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm test
       - name: Build
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm run build
       - name: Check bundle size budget
-        working-directory: frontend
+        working-directory: src/frontend
         run: npm run size
 
   docker:
