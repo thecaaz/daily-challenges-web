@@ -140,6 +140,15 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
         return row == null ? (null, null) : (row.Data, row.ScreenshotContentType);
     }
 
+    public async Task<(byte[]? Data, string? ContentType)> GetThumbnailAsync(int id, CancellationToken ct)
+    {
+        var row = await db.SubmissionThumbnails
+            .Where(t => t.SubmissionId == id)
+            .Select(t => new { t.Data, t.ContentType })
+            .FirstOrDefaultAsync(ct);
+        return row == null ? (null, null) : (row.Data, row.ContentType);
+    }
+
     /// <summary>Changes the score only; the screenshot is never replaced here.</summary>
     public async Task<Submission> UpdateAsync(Submission submission, CancellationToken ct)
     {

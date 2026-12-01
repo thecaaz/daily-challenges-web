@@ -209,8 +209,9 @@ public sealed class SubmissionQueryService(
     /// &lt;img&gt; requests carry no Bearer token, so a current-day screenshot is served only with a valid
     /// signature (handed out with the DTO to callers allowed to see it). Past days are public.
     /// </summary>
-    public async Task<ScreenshotFile?> GetScreenshotAsync(int id, long? exp, string? sig, CancellationToken ct)
+    public async Task<ScreenshotFile?> GetScreenshotAsync(ScreenshotRequest request, CancellationToken ct)
     {
+        var (id, exp, sig) = request;
         var submission = await submissions.GetByIdWithoutBlobAsync(id, ct);
         if (submission == null) return null;
 
@@ -219,11 +220,21 @@ public sealed class SubmissionQueryService(
         if (isSignatureRequired && !screenshotSigner.IsValid(id, exp, sig))
             throw new ForbiddenException("Screenshot is hidden until you submit for this day.");
 
-        var (data, contentType) = await submissions.GetBlobAsync(id, ct);
+        var (data, contentType) = await GetImageAsync(request, ct);
         if (data is not { Length: > 0 }) return null;
 
         var caching = isSignatureRequired ? ScreenshotCaching.WhileSigned(screenshotSigner.RemainingValidity(exp!.Value)) : ScreenshotCaching.PastDay;
         return new ScreenshotFile(data, contentType, submission.CreatedAt, caching);
+    }
+
+    private async Task<(byte[]? Data, string? ContentType)> GetImageAsync(ScreenshotRequest request, CancellationToken ct)
+    {
+        if (request.IsThumbnail)
+        {
+            var thumbnail = await submissions.GetThumbnailAsync(request.SubmissionId, ct);
+            if (thumbnail.Data is { Length: > 0 }) return thumbnail;
+        }
+        return await submissions.GetBlobAsync(request.SubmissionId, ct);
     }
 
     /// <summary>Current-day screenshots need a signed URL (the screenshot endpoint checks it); past days do not.</summary>

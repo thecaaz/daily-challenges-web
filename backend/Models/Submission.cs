@@ -31,6 +31,9 @@ public sealed class Submission : IRankable
     /// <summary>The screenshot's bytes, in their own table; loaded only when asked for.</summary>
     public SubmissionScreenshot? Screenshot { get; set; }
 
+    /// <summary>A small copy of the screenshot for list views; null for older submissions.</summary>
+    public SubmissionThumbnail? Thumbnail { get; set; }
+
     /// <summary>The screenshot's content type; non-empty exactly when there is a screenshot.</summary>
     public string ScreenshotContentType { get; set; } = string.Empty;
 

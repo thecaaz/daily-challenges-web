@@ -15,4 +15,8 @@ public interface ISubmissionCreationService
 }
 
 /// <summary>A new submission as entered; <see cref="Username"/> is only used for anonymous submitters.</summary>
-public sealed record SubmissionDraftRequest(int GameId, string Score, string? Username, IFormFile? Screenshot);
+public sealed record SubmissionDraftRequest(int GameId, string Score, string? Username, IFormFile? Screenshot)
+{
+    /// <summary>Optional; see <see cref="SubmissionDraftBuilder"/> for when it is kept.</summary>
+    public IFormFile? Thumbnail { get; init; }
+}

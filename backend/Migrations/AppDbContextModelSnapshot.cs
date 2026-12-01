@@ -381,6 +381,24 @@ namespace DailyChallenges.Migrations
                     b.ToTable("SubmissionScreenshots");
                 });
 
+            modelBuilder.Entity("DailyChallenges.Models.SubmissionThumbnail", b =>
+                {
+                    b.Property<int>("SubmissionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.HasKey("SubmissionId");
+
+                    b.ToTable("SubmissionThumbnails");
+                });
+
             modelBuilder.Entity("DailyChallenges.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -657,6 +675,17 @@ namespace DailyChallenges.Migrations
                     b.Navigation("Submission");
                 });
 
+            modelBuilder.Entity("DailyChallenges.Models.SubmissionThumbnail", b =>
+                {
+                    b.HasOne("DailyChallenges.Models.Submission", "Submission")
+                        .WithOne("Thumbnail")
+                        .HasForeignKey("DailyChallenges.Models.SubmissionThumbnail", "SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Submission");
+                });
+
             modelBuilder.Entity("DailyChallenges.Models.UserAchievement", b =>
                 {
                     b.HasOne("DailyChallenges.Models.User", "User")
@@ -708,6 +737,8 @@ namespace DailyChallenges.Migrations
             modelBuilder.Entity("DailyChallenges.Models.Submission", b =>
                 {
                     b.Navigation("Screenshot");
+
+                    b.Navigation("Thumbnail");
                 });
 #pragma warning restore 612, 618
         }

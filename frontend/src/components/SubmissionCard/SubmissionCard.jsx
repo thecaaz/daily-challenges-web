@@ -39,7 +39,7 @@ export default function SubmissionCard({ submission, compareMode, selected, onTo
       {hasVisibleScreenshot && (
         <CardMedia
           component="img"
-          image={imageUrl(submission.screenshotUrl)}
+          image={imageUrl(submission.thumbnailUrl ?? submission.screenshotUrl)}
           alt="screenshot"
           height={SCREENSHOT_HEIGHT}
           loading="lazy"

@@ -18,6 +18,9 @@ public sealed class SubmissionDraftBuilder(
     public const string AlreadySubmittedMessage = "User has already submitted for this game";
     private const string ScreenshotRequiredMessage = "screenshot is required";
 
+    /// <summary>Thumbnails are about 20 KB; anything far larger is not a thumbnail.</summary>
+    public const long MaxThumbnailBytes = 256 * 1024;
+
     public async Task<Submission> BuildAsync(SubmissionDraftRequest request, ClaimsPrincipal user, CancellationToken ct)
     {
         var game = await games.GetByIdWithoutBlobAsync(request.GameId, ct) ?? throw new ValidationException("invalid gameId");
@@ -26,6 +29,7 @@ public sealed class SubmissionDraftBuilder(
         await EnsureFirstSubmissionOfDayAsync(user.GetUserId(), game, ct);
         var submission = NewSubmission(game, request, user);
         await AttachScreenshotAsync(submission, request.Screenshot);
+        await AttachThumbnailIfValidAsync(submission, request.Thumbnail);
         return submission;
     }
 
@@ -73,5 +77,25 @@ public sealed class SubmissionDraftBuilder(
 
         submission.Screenshot = new SubmissionScreenshot { Data = data };
         submission.ScreenshotContentType = contentType ?? string.Empty;
+    }
+
+    /// <summary>
+    /// The thumbnail only saves bandwidth, so a missing, oversized or invalid one never fails the submission:
+    /// it is dropped and list views show the full screenshot, as before thumbnails existed.
+    /// </summary>
+    private async Task AttachThumbnailIfValidAsync(Submission submission, IFormFile? thumbnail)
+    {
+        if (thumbnail is not { Length: > 0 } || thumbnail.Length > MaxThumbnailBytes) return;
+
+        try
+        {
+            var (data, contentType) = await files.ReadFileAsync(thumbnail);
+            if (data is { Length: > 0 } && contentType != null)
+                submission.Thumbnail = new SubmissionThumbnail { Data = data, ContentType = contentType };
+        }
+        catch (ValidationException)
+        {
+            submission.Thumbnail = null;
+        }
     }
 }

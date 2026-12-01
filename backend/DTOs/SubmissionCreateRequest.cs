@@ -17,4 +17,7 @@ public sealed record SubmissionCreateRequest
 
     [Required]
     public IFormFile? Screenshot { get; set; }
+
+    /// <summary>Optional small copy of the screenshot for list views; ignored when it is not a valid, small image.</summary>
+    public IFormFile? Thumbnail { get; set; }
 }

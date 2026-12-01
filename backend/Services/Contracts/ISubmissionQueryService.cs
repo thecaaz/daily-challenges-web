@@ -16,16 +16,22 @@ public interface ISubmissionQueryService
     Task<List<SubmissionDto>> GetUnfilteredByGameAsync(int gameId, CancellationToken ct);
     Task<List<string>> GetAvailableDatesAsync(int gameId, CancellationToken ct);
     /// <summary>
-    /// Null when there is no screenshot. Current-day screenshots need a valid <paramref name="exp"/>/<paramref name="sig"/>
-    /// pair (ForbiddenException otherwise).
+    /// Null when there is no screenshot. Current-day screenshots need a valid signature (ForbiddenException
+    /// otherwise). A requested thumbnail falls back to the full screenshot when the submission has none.
     /// </summary>
-    Task<ScreenshotFile?> GetScreenshotAsync(int id, long? exp, string? sig, CancellationToken ct);
+    Task<ScreenshotFile?> GetScreenshotAsync(ScreenshotRequest request, CancellationToken ct);
     /// <summary>Masked when the submission is on the current scoring day and the caller (not the owner) may not see it.</summary>
     Task<SubmissionDto?> GetByIdAsync(int id, ClaimsPrincipal? user, CancellationToken ct);
     Task<bool> HasUserSubmittedForLatestAsync(int gameId, ClaimsPrincipal? user, CancellationToken ct);
     /// <summary>Without a day: the previous scoring day's winner. Null when there is none or the day is hidden.</summary>
     Task<SubmissionDto?> GetWinnerAsync(int gameId, DateTime? scoringDay, ClaimsPrincipal? user, CancellationToken ct);
     Task<TodaySubmittersDto> GetTodaySubmittersAsync(int gameId, CancellationToken ct);
+}
+
+/// <summary>A screenshot (or its thumbnail) request with the signature that current-day screenshots need.</summary>
+public sealed record ScreenshotRequest(int SubmissionId, long? Exp, string? Sig)
+{
+    public bool IsThumbnail { get; init; }
 }
 
 /// <summary>A screenshot to serve: its bytes, when it was submitted, and how long a browser may keep it.</summary>

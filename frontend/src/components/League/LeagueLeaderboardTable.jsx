@@ -73,7 +73,7 @@ function ScreenshotThumbnail({ entry }) {
     <Link to={`/submission/${entry.submissionId}`}>
       <Box
         component="img"
-        src={imageUrl(entry.screenshotUrl)}
+        src={imageUrl(entry.thumbnailUrl ?? entry.screenshotUrl)}
         alt={`${entry.username} screenshot`}
         loading="lazy"
         sx={{

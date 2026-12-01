@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using DailyChallenges.Services;
 using DailyChallenges.DTOs;
+using DailyChallenges.Mapping;
 
 namespace DailyChallenges.Controllers;
 
@@ -57,16 +58,17 @@ public sealed class SubmissionsController(
     [Authorize]
     public async Task<IActionResult> Create([FromForm] SubmissionCreateRequest request, CancellationToken ct)
     {
-        var draft = new SubmissionDraftRequest(request.GameId, request.Score, request.Username, request.Screenshot);
+        var draft = new SubmissionDraftRequest(request.GameId, request.Score, request.Username, request.Screenshot) { Thumbnail = request.Thumbnail };
         var (submissionDto, xpGain) = await submissionCreation.CreateAsync(draft, User, ct);
         var response = new { submission = submissionDto, xpGain };
         return CreatedAtAction(nameof(GetByGame), new { gameId = request.GameId }, response);
     }
 
     [HttpGet("{id}/screenshot")]
-    public async Task<IActionResult> GetScreenshot(int id, [FromQuery] long? exp = null, [FromQuery] string? sig = null, CancellationToken ct = default)
+    public async Task<IActionResult> GetScreenshot(int id, [FromQuery] long? exp = null, [FromQuery] string? sig = null, [FromQuery] string? size = null, CancellationToken ct = default)
     {
-        var screenshot = await submissionQueries.GetScreenshotAsync(id, exp, sig, ct);
+        var request = new ScreenshotRequest(id, exp, sig) { IsThumbnail = size == SubmissionScreenshotUrl.ThumbnailSize };
+        var screenshot = await submissionQueries.GetScreenshotAsync(request, ct);
         if (screenshot == null) return NotFound();
 
         Response.Headers.CacheControl = ImageResponseHeaders.CacheControlFor(screenshot.Caching);
