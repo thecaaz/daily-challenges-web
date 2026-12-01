@@ -7,7 +7,7 @@ public interface ILeagueStandingsService
 {
     /// <summary>
     /// <see cref="LeagueLeaderboardQuery.ScoringDay"/> defaults to the game's current scoring day. Entries are masked
-    /// (ScoresHidden) on the current day unless the requester submitted for it or is an admin.
+    /// (ScoresHidden) on the current day unless the requester submitted for it.
     /// </summary>
     Task<LeagueLeaderboardDto> GetLeaderboardAsync(LeagueLeaderboardQuery query, CancellationToken ct);
 

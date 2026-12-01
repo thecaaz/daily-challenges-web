@@ -27,11 +27,11 @@ public sealed class UserProfileService(
 
     /// <summary>
     /// Hidden-scores rule, simplified so the cache still works: each game's current scoring day is
-    /// left out unless the viewer is the profile owner or an admin (stricter than the full rule).
+    /// left out unless the viewer is the profile owner (stricter than the full rule).
     /// </summary>
     public async Task<UserProfileDto?> GetProfileAsync(int userId, int topGames, ClaimsPrincipal? viewer, CancellationToken ct)
     {
-        var canSeeCurrentDay = viewer.GetUserId() == userId || viewer.IsAdmin();
+        var canSeeCurrentDay = viewer.GetUserId() == userId;
         var cacheKey = CacheKey(userId, topGames, canSeeCurrentDay);
         if (cache.TryGetValue<UserProfileDto?>(cacheKey, out var cached)) return cached;
 

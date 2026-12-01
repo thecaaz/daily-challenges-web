@@ -4,8 +4,8 @@ using DailyChallenges.Models;
 namespace DailyChallenges.Services;
 
 /// <summary>
-/// The hidden-scores rule: scores of a game's current scoring day are visible only to admins
-/// and to users who have submitted for that day. Past days are always visible.
+/// The hidden-scores rule: scores of a game's current scoring day are visible only to users who
+/// have submitted for that day, admins included. Past days are always visible.
 /// </summary>
 public interface IScoreVisibilityService
 {

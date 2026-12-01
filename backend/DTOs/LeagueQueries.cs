@@ -1,15 +1,13 @@
 namespace DailyChallenges.DTOs;
 
 /// <summary>
-/// A league leaderboard request. <see cref="ScoringDay"/> null means the game's current scoring day;
-/// <see cref="RequesterIsAdmin"/> lets the requester see hidden current-day scores.
+/// A league leaderboard request. <see cref="ScoringDay"/> null means the game's current scoring day.
 /// </summary>
 public sealed record LeagueLeaderboardQuery(
     int LeagueId,
     int GameId,
     DateTime? ScoringDay,
-    int RequestingUserId,
-    bool RequesterIsAdmin);
+    int RequestingUserId);
 
 /// <summary>A page of per-game summaries for the last <see cref="Days"/> scoring days of a league.</summary>
 public sealed record LeagueGameSummaryQuery(

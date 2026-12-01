@@ -115,7 +115,7 @@ public class HeadToHeadApiTests : IClassFixture<FixedClockApiFactory>
         var seed = await SeedAsync("h2h-hidden");
         var url = HeadToHeadUrl(seed.Player.Id, seed.Opponent.Id);
 
-        foreach (var client in new[] { _factory.CreateClient(), As(seed.Bystander) })
+        foreach (var client in new[] { _factory.CreateClient(), As(seed.Bystander), As(seed.Bystander, isAdmin: true) })
         {
             var result = await ReadSuccessJsonAsync(await client.GetAsync(url));
 
@@ -123,17 +123,6 @@ public class HeadToHeadApiTests : IClassFixture<FixedClockApiFactory>
             Assert.Equal((seed.Opponent.Id, 1), Run(result));
             Assert.Equal(Yesterday.ToString("yyyy-MM-dd"), result.GetProperty("lastMeetingDay").GetString());
         }
-    }
-
-    [Fact]
-    public async Task Admins_see_todays_meeting()
-    {
-        var seed = await SeedAsync("h2h-admin");
-
-        var result = await ReadSuccessJsonAsync(
-            await As(seed.Bystander, isAdmin: true).GetAsync(HeadToHeadUrl(seed.Player.Id, seed.Opponent.Id)));
-
-        Assert.Equal(4, result.GetProperty("record").GetProperty("meetings").GetInt32());
     }
 
     [Fact]

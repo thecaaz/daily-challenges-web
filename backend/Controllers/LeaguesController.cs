@@ -103,7 +103,7 @@ public sealed class LeaguesController(
         [FromQuery] int gameId,
         [FromQuery] string? scoringDay = null, CancellationToken ct = default)
     {
-        var query = new LeagueLeaderboardQuery(id, gameId, ParseDateOrNull(scoringDay), userId, User.IsAdmin());
+        var query = new LeagueLeaderboardQuery(id, gameId, ParseDateOrNull(scoringDay), userId);
         return Ok(await standings.GetLeaderboardAsync(query, ct));
     }
 

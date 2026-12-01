@@ -42,7 +42,7 @@ public sealed class SubmissionScoreEditService(
         submission.ScoreValue = ScoreParser.TryParseDouble(score, out var scoreValue) ? scoreValue : null;
     }
 
-    /// <summary>Admin-only endpoint: admins may see the current day, so its screenshot gets a signed URL.</summary>
+    /// <summary>Admin-only moderation endpoint: the current day is shown unmasked, so its screenshot gets a signed URL.</summary>
     private async Task<SubmissionDto> ToAdminDtoAsync(Submission updated, CancellationToken ct)
     {
         var game = await games.GetByIdWithoutBlobAsync(updated.GameId, ct);

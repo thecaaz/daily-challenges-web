@@ -84,7 +84,8 @@ public enum Viewer { Anonymous, NonSubmitter, Submitter, Admin, Owner }
 
 /// <summary>
 /// The hidden-scores rule (H2) on every read path: scores of the current scoring day are visible only
-/// to admins and to users who submitted for that day; past days are visible to everyone.
+/// to users who submitted for that day, admins included; past days are visible to everyone. Admins
+/// moderate the current day through the unfiltered admin list instead.
 /// </summary>
 public class HiddenScoresTests : IClassFixture<HiddenScoresFixture>
 {
@@ -104,8 +105,8 @@ public class HiddenScoresTests : IClassFixture<HiddenScoresFixture>
         _ => throw new ArgumentOutOfRangeException(nameof(viewer)),
     };
 
-    /// <summary>Viewers who may see the current day: they submitted for it, or they are an admin.</summary>
-    private static bool CanSeeToday(Viewer v) => v is Viewer.Submitter or Viewer.Admin or Viewer.Owner;
+    /// <summary>Viewers who may see the current day: they submitted for it. Being an admin does not count.</summary>
+    private static bool CanSeeToday(Viewer v) => v is Viewer.Submitter or Viewer.Owner;
 
     private static async Task<JsonElement> GetJsonAsync(HttpClient client, string url, HttpStatusCode expected = HttpStatusCode.OK)
     {
@@ -181,6 +182,16 @@ public class HiddenScoresTests : IClassFixture<HiddenScoresFixture>
         Assert.Equal(includesToday, ids.Contains(_fx.OtherToday.Id));
         Assert.Equal(includesToday ? 4 : 2, items.Count);
         AssertOnlyCurrentDayScreenshotsAreSigned(items);
+    }
+
+    [Fact]
+    public async Task Admins_who_did_not_submit_moderate_the_current_day_through_the_unfiltered_list()
+    {
+        var list = await GetJsonAsync(Client(Viewer.Admin), $"/api/submissions/game/{_fx.Game.Id}/unfiltered");
+        var top = list.EnumerateArray().Single(i => i.GetProperty("id").GetInt32() == _fx.OtherToday.Id);
+
+        Assert.Equal("100", top.GetProperty("score").GetString());
+        Assert.True(IsSigned(top.GetProperty("screenshotUrl").GetString()!));
     }
 
     /// <summary>Past-day screenshots need no signature; current-day ones are signed.</summary>
@@ -426,16 +437,16 @@ public class HiddenScoresTests : IClassFixture<HiddenScoresFixture>
     [Theory]
     [InlineData(Viewer.Anonymous)]
     [InlineData(Viewer.NonSubmitter)]
-    // Stricter than the full rule (keeps the cache): only the owner and admins see the current day.
+    // Stricter than the full rule (keeps the cache): only the owner sees the current day.
     [InlineData(Viewer.Submitter)]
     [InlineData(Viewer.Admin)]
     [InlineData(Viewer.Owner)]
-    public async Task Profile_leaves_out_the_current_day_unless_the_viewer_is_the_owner_or_an_admin(Viewer viewer)
+    public async Task Profile_leaves_out_the_current_day_unless_the_viewer_is_the_owner(Viewer viewer)
     {
         var profile = await GetJsonAsync(Client(viewer), $"/api/users/{_fx.Other.Id}/profile");
         var game = profile.GetProperty("topGames").EnumerateArray().Single();
         var history = game.GetProperty("scoreHistory").EnumerateArray().Select(h => h.GetProperty("scoringDay").GetString()).ToList();
-        var seesToday = viewer is Viewer.Owner or Viewer.Admin;
+        var seesToday = viewer is Viewer.Owner;
 
         Assert.Equal(!seesToday, profile.GetProperty("scoresHidden").GetBoolean());
         Assert.Equal(seesToday ? 2 : 1, game.GetProperty("plays").GetInt32());
@@ -517,7 +528,7 @@ public class HiddenScoresTests : IClassFixture<HiddenScoresFixture>
 
     [Theory]
     [InlineData(Viewer.NonSubmitter, 80.0, null)]
-    // The repository only knows the member, not the role: admins who did not submit are treated like members.
+    // Admins who did not submit are treated like every other member.
     [InlineData(Viewer.Admin, 80.0, null)]
     [InlineData(Viewer.Submitter, 100.0, 2)]
     public async Task League_game_summaries_leave_out_others_current_day_scores_for_non_submitters(Viewer viewer, double topScore, int? myRank)
