@@ -131,6 +131,36 @@ describe('NotificationBell', () => {
     }
   })
 
+  it('stops polling while the tab is hidden and refreshes as soon as it is shown again', async () => {
+    vi.useFakeTimers()
+    let visibilityState = 'visible'
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibilityState })
+    const showTab = async state => {
+      visibilityState = state
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+    }
+    try {
+      renderBell()
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      const unreadCountCalls = () => mockGet.mock.calls.filter(([url]) => url === '/notifications/unread-count').length
+      const afterMount = unreadCountCalls()
+
+      await showTab('hidden')
+      await act(() => vi.advanceTimersByTimeAsync(90_000))
+      expect(unreadCountCalls()).toBe(afterMount)
+
+      await showTab('visible')
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      expect(unreadCountCalls()).toBe(afterMount + 1)
+
+      await act(() => vi.advanceTimersByTimeAsync(30_000))
+      expect(unreadCountCalls()).toBe(afterMount + 2)
+    } finally {
+      delete document.visibilityState
+      vi.useRealTimers()
+    }
+  })
+
   it('marks all notifications read', async () => {
     renderBell()
     await openBell()
