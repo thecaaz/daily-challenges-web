@@ -2,7 +2,8 @@ import React from 'react'
 import { Grid } from '@mui/material'
 import SubmissionCard from '../../SubmissionCard'
 
-const gridSx = { mt: 1 }
+/** The old Grid (before MUI 7) put 16px of item padding below the container's margin; pt keeps that spacing. */
+const gridSx = { mt: 1, pt: 2 }
 
 /** Responsive grid of submission cards; `cardPropsFor(submission)` adds props to each card. */
 export default function SubmissionGrid({ submissions, cardPropsFor }) {
