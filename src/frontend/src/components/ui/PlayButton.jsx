@@ -1,8 +1,7 @@
 import React from 'react'
 import AppButton from './AppButton'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
-import { useHasAdapter } from '../../hooks/useAdapter'
-import { isSafeHttpUrl } from '../../utils/safeUrl'
+import usePlayTarget from '../../hooks/usePlayTarget'
 
 /**
  * Plays a game: links into the in-app Play flow only when an extension
@@ -11,21 +10,13 @@ import { isSafeHttpUrl } from '../../utils/safeUrl'
  * the extension is asked, and asked again when its adapters change.
  */
 export default function PlayButton({ game, adapter, children, ...buttonProps }) {
-  const safe = isSafeHttpUrl(game?.url)
-  const isAdapterKnown = adapter !== undefined
-  const hasLookedUpAdapter = useHasAdapter(isAdapterKnown || !safe ? null : game.url)
-  const supports = isAdapterKnown ? Boolean(adapter) : hasLookedUpAdapter
+  const target = usePlayTarget(game, adapter)
 
-  if (!safe) return null
-
-  const label = children || 'Play'
-  const target = supports === true
-    ? { to: `/play/${game.id}` }
-    : { href: game.url, target: '_blank', rel: 'noopener noreferrer' }
+  if (!target) return null
 
   return (
-    <AppButton {...target} variant="outlined" size="small" color="primary" endIcon={<OpenInNewIcon />} {...buttonProps}>
-      {label}
+    <AppButton {...target.link} variant="outlined" size="small" color="primary" endIcon={<OpenInNewIcon />} {...buttonProps}>
+      {children || 'Play'}
     </AppButton>
   )
 }
