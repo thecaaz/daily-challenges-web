@@ -1,4 +1,4 @@
-// Turn an axios error into a short, human-readable message.
+// Turn a failed API request (HttpError, see api/httpClient.js) into a short, human-readable message.
 //
 // Order of preference:
 //   1. `{ message }` (the backend's standard error body)
@@ -62,7 +62,7 @@ function messageFromStatus(status) {
 
 /**
  * Without a response at all (network error, CORS failure, timeout, or a
- * non-axios error) the fallback is the only honest message.
+ * non-HTTP error) the fallback is the only honest message.
  */
 export function getApiErrorMessage(err, fallback = DEFAULT_FALLBACK) {
   const response = err?.response

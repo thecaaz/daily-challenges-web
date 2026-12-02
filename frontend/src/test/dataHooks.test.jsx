@@ -176,7 +176,7 @@ describe('useUserProfile', () => {
     expect(mockGet).not.toHaveBeenCalled()
   })
 
-  it('exposes the axios error', async () => {
+  it('exposes the request error', async () => {
     const failure = httpError(404)
     mockGet.mockRejectedValue(failure)
 
