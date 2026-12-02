@@ -65,12 +65,16 @@ public sealed class ScoringDayBackgroundService(
         }
     }
 
-    /// <summary>Deletes revoked refresh tokens that have expired anyway (they can't be replayed any more).</summary>
+    /// <summary>
+    /// Deletes revoked refresh tokens that can't be replayed any more: expired longer ago than the refresh
+    /// reader's clock skew. Purging one still inside the skew would make it acceptable again.
+    /// </summary>
     public async Task<int> PurgeExpiredRevokedTokensAsync(CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
         var sessions = scope.ServiceProvider.GetRequiredService<ISessionRepository>();
-        var purged = await sessions.DeleteExpiredRevocationsAsync(time.GetUtcNow().UtcDateTime, ct);
+        var noLongerAcceptedBefore = time.GetUtcNow().UtcDateTime - RefreshTokenReader.ClockSkew;
+        var purged = await sessions.DeleteExpiredRevocationsAsync(noLongerAcceptedBefore, ct);
         if (purged > 0)
             logger.LogInformation("Purged {Count} expired revoked refresh tokens", purged);
         return purged;

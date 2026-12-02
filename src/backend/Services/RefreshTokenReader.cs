@@ -13,7 +13,8 @@ namespace DailyChallenges.Services;
 public sealed class RefreshTokenReader(IOptions<JwtOptions> options, ILogger<RefreshTokenReader> logger)
 {
     public const int MaxJtiLength = 64;
-    private static readonly TimeSpan ClockSkew = TimeSpan.FromSeconds(30);
+    /// <summary>How long after its exp a refresh token is still accepted.</summary>
+    public static readonly TimeSpan ClockSkew = TimeSpan.FromSeconds(30);
 
     private readonly TokenValidationParameters _parameters = BuildParameters(options.Value);
 

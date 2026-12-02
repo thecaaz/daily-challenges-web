@@ -470,12 +470,13 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Expired_revoked_tokens_are_purged()
+    public async Task Expired_revoked_tokens_are_purged_once_outside_the_refresh_clock_skew()
     {
         await _factory.WithDbAsync(async db =>
         {
             db.RevokedRefreshTokens.AddRange(
                 new RevokedRefreshToken { Jti = "expired-jti", ExpiresAt = DateTime.UtcNow.AddDays(-1) },
+                new RevokedRefreshToken { Jti = "within-skew-jti", ExpiresAt = DateTime.UtcNow.AddSeconds(-5) },
                 new RevokedRefreshToken { Jti = "live-jti", ExpiresAt = DateTime.UtcNow.AddDays(1) });
             await db.SaveChangesAsync();
         });
@@ -487,6 +488,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
         await _factory.WithDbAsync(async db =>
         {
             Assert.False(await db.RevokedRefreshTokens.AnyAsync(t => t.Jti == "expired-jti"));
+            Assert.True(await db.RevokedRefreshTokens.AnyAsync(t => t.Jti == "within-skew-jti"));
             Assert.True(await db.RevokedRefreshTokens.AnyAsync(t => t.Jti == "live-jti"));
         });
     }
