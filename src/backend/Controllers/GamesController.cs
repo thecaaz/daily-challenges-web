@@ -16,6 +16,7 @@ public sealed class GamesController(
     private const string LegacyTimezoneOffsetField = "resetTimezoneOffsetMinutes";
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Get(CancellationToken ct) => Ok(await gameQueries.GetAllAsync(User, ct));
 
     [HttpPost]
@@ -28,6 +29,7 @@ public sealed class GamesController(
     }
 
     [HttpGet("{id}/image")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetImage(int id, CancellationToken ct)
     {
         var (data, contentType) = await gameQueries.GetImageAsync(id, ct);
@@ -39,6 +41,7 @@ public sealed class GamesController(
     }
 
     [HttpGet("{id}/highscore")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetHighscore(int id, CancellationToken ct)
     {
         var result = await highscores.GetHighscoreAsync(id, User, ct);
@@ -70,6 +73,7 @@ public sealed class GamesController(
     }
 
     [HttpGet("{id}")]
+    [AllowAnonymous]
     public async Task<IActionResult> Get(int id, CancellationToken ct)
     {
         var overview = await gameQueries.GetOverviewAsync(id, User, include: null, ct);
@@ -78,6 +82,7 @@ public sealed class GamesController(
     }
 
     [HttpGet("{id}/overview")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetOverview(int id, [FromQuery] string? include, CancellationToken ct) =>
         Ok(await gameQueries.GetOverviewAsync(id, User, include, ct));
 

@@ -19,16 +19,19 @@ public sealed class AuthController(
     private const string SessionExpiredMessage = "Session expired. Please log in again.";
 
     [HttpPost("register")]
+    [AllowAnonymous]
     [EnableRateLimiting(AuthRateLimitOptions.PolicyName)]
     public async Task<IActionResult> Register([FromBody] RegisterDto dto, CancellationToken ct) =>
         Ok(await registration.RegisterAsync(dto.Username, dto.Password, ct));
 
     [HttpPost("login")]
+    [AllowAnonymous]
     [EnableRateLimiting(AuthRateLimitOptions.PolicyName)]
     public async Task<IActionResult> Login([FromBody] LoginDto dto, CancellationToken ct) =>
         Ok(await login.LoginAsync(dto.Username, dto.Password, Response, ct));
 
     [HttpPost("logout")]
+    [AllowAnonymous]
     public async Task<IActionResult> Logout(CancellationToken ct)
     {
         await sessions.LogoutAsync(Request, Response, ct);
@@ -36,6 +39,7 @@ public sealed class AuthController(
     }
 
     [HttpPost("refresh")]
+    [AllowAnonymous]
     public async Task<IActionResult> Refresh(CancellationToken ct)
     {
         var result = await sessions.RefreshAsync(Request, Response, ct);
@@ -51,6 +55,7 @@ public sealed class AuthController(
         Ok(await passwords.ChangePasswordAsync(new PasswordChange(userId, dto?.CurrentPassword, dto?.NewPassword), Response, ct));
 
     [HttpGet("me")]
+    [AllowAnonymous]
     public async Task<IActionResult> Me(CancellationToken ct)
     {
         var user = await currentUser.GetCurrentUserAsync(User, ct);

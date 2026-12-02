@@ -18,6 +18,7 @@ public sealed class SubmissionsController(
     private const string InvalidScoringDayMessage = "Invalid scoringDay format (expected yyyy-MM-dd)";
 
     [HttpGet("game/{gameId}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetByGame(int gameId, [FromQuery] string? scoringDay = null, [FromQuery] int page = Paging.FirstPage, [FromQuery] int pageSize = DefaultPageSize, CancellationToken ct = default)
     {
         if (!ScoringDayCalculator.TryParseScoringDay(scoringDay, out DateTime? parsedDay))
@@ -28,18 +29,22 @@ public sealed class SubmissionsController(
     }
 
     [HttpGet("game/{gameId}/available-dates")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetAvailableDates(int gameId, CancellationToken ct) =>
         Ok(await submissionQueries.GetAvailableDatesAsync(gameId, ct));
 
     [HttpGet("game/{gameId}/has-submitted")]
+    [AllowAnonymous]
     public async Task<IActionResult> HasSubmittedForLatest(int gameId, CancellationToken ct) =>
         Ok(new { hasSubmittedForLatest = await submissionQueries.HasUserSubmittedForLatestAsync(gameId, User, ct) });
 
     [HttpGet("game/{gameId}/today-submitters")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetTodaySubmitters(int gameId, CancellationToken ct) =>
         Ok(await submissionQueries.GetTodaySubmittersAsync(gameId, ct));
 
     [HttpGet("game/{gameId}/winner")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetWinner(int gameId, [FromQuery] string? scoringDay = null, CancellationToken ct = default)
     {
         if (!ScoringDayCalculator.TryParseScoringDay(scoringDay, out DateTime? parsedDay))
@@ -65,6 +70,7 @@ public sealed class SubmissionsController(
     }
 
     [HttpGet("{id}/screenshot")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetScreenshot(int id, [FromQuery] long? exp = null, [FromQuery] string? sig = null, [FromQuery] string? size = null, CancellationToken ct = default)
     {
         var request = new ScreenshotRequest(id, exp, sig) { IsThumbnail = size == SubmissionScreenshotUrl.ThumbnailSize };
@@ -79,6 +85,7 @@ public sealed class SubmissionsController(
     }
 
     [HttpGet("{id}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetById(int id, CancellationToken ct)
     {
         var dto = await submissionQueries.GetByIdAsync(id, User, ct);

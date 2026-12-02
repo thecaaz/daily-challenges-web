@@ -41,7 +41,8 @@ public static class AuthServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Binds <see cref="JwtOptions"/> (the key guard, including the Production fail-fast, lives in
+    /// Endpoints without [Authorize] or [AllowAnonymous] require an authenticated user (fallback policy), so a
+    /// new endpoint is never public by accident. Binds <see cref="JwtOptions"/> (the key guard, including the Production fail-fast, lives in
     /// <see cref="JwtOptionsValidator"/>) and configures the bearer handler from <c>IOptions&lt;JwtOptions&gt;</c>
     /// rather than reading it eagerly, so test hosts can override the Jwt settings.
     /// </summary>
@@ -67,7 +68,7 @@ public static class AuthServiceCollectionExtensions
                 options.Events = new JwtBearerEvents { OnTokenValidated = RejectUnusableTokensAsync };
             });
 
-        services.AddAuthorization();
+        services.AddAuthorization(options => options.FallbackPolicy = options.DefaultPolicy);
         return services;
     }
 
