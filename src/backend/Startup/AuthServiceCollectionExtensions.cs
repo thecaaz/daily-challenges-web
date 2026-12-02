@@ -19,6 +19,7 @@ public static class AuthServiceCollectionExtensions
     private const string UnknownClientIp = "unknown";
     private const string TestingEnvironment = "Testing";
     private const string NotAnAccessTokenMessage = "Not an access token";
+    private const string StaleSessionMessage = "Session ended";
     private const int MinPermitLimit = 1;
     private const int MinWindowSeconds = 1;
 
@@ -30,6 +31,7 @@ public static class AuthServiceCollectionExtensions
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<RefreshTokenRevocations>();
+        services.AddScoped<AccessTokenValidator>();
         services.AddScoped<ISessionRepository, EfSessionRepository>();
         services.AddSingleton<JwtTokenFactory>();
         services.AddSingleton<RefreshTokenReader>();
@@ -60,7 +62,7 @@ public static class AuthServiceCollectionExtensions
             .Configure<IOptions<JwtOptions>>((options, jwt) =>
             {
                 options.TokenValidationParameters = BuildTokenValidationParameters(jwt.Value);
-                options.Events = new JwtBearerEvents { OnTokenValidated = RejectNonAccessTokens };
+                options.Events = new JwtBearerEvents { OnTokenValidated = RejectUnusableTokensAsync };
             });
 
         services.AddAuthorization();
@@ -94,13 +96,20 @@ public static class AuthServiceCollectionExtensions
 
     /// <summary>
     /// Only access tokens authenticate API calls. Refresh tokens (and tokens issued before token_use existed)
-    /// are rejected; the client then refreshes or logs in again.
+    /// are rejected, and so are access tokens of an ended session (see <see cref="AccessTokenValidator"/>);
+    /// the client then refreshes or logs in again.
     /// </summary>
-    private static Task RejectNonAccessTokens(TokenValidatedContext context)
+    private static async Task RejectUnusableTokensAsync(TokenValidatedContext context)
     {
         if (context.Principal?.FindFirst(TokenClaims.TokenUse)?.Value != TokenClaims.Access)
+        {
             context.Fail(NotAnAccessTokenMessage);
-        return Task.CompletedTask;
+            return;
+        }
+
+        var validator = context.HttpContext.RequestServices.GetRequiredService<AccessTokenValidator>();
+        if (!await validator.IsCurrentAsync(context.Principal, context.HttpContext.RequestAborted))
+            context.Fail(StaleSessionMessage);
     }
 
     private static async ValueTask WriteRateLimitedResponseAsync(OnRejectedContext context, CancellationToken ct)

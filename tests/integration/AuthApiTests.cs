@@ -279,6 +279,34 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Admin_password_reset_ends_existing_access_tokens_immediately()
+    {
+        await RegisterAsync("reset-access-user");
+        var (accessToken, _, userId) = await LoginAsync("reset-access-user");
+
+        await ResetPasswordAsAdminAsync(userId);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(accessToken)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Access_token_with_an_admin_role_the_user_no_longer_has_is_rejected()
+    {
+        await RegisterAsync("demoted-admin");
+        var (_, _, userId) = await LoginAsync("demoted-admin");
+        var staleAdminToken = TestAuth.CreateToken(_factory.Services, userId, "demoted-admin", isAdmin: true);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(staleAdminToken)).StatusCode);
+    }
+
+    private Task<HttpResponseMessage> MeAsync(string accessToken)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        request.Headers.Authorization = new("Bearer", accessToken);
+        return Client().SendAsync(request);
+    }
+
+    [Fact]
     public async Task Admin_password_reset_rejects_the_old_password()
     {
         await RegisterAsync("reset-old-user");
@@ -302,6 +330,12 @@ public class AuthApiTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, (await RefreshAsync(fresh)).StatusCode);
     }
 
+    private async Task<HttpClient> SeedAdminClientAsync(string username)
+    {
+        var admin = await SeedUserAsync(username, isAdmin: true);
+        return _factory.CreateAuthenticatedClient(admin.Id, username, isAdmin: true);
+    }
+
     private async Task<User> SeedUserAsync(string username, bool isAdmin = false)
     {
         var user = new User { Username = username, PasswordHash = "x", IsAdmin = isAdmin };
@@ -317,7 +351,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     public async Task Admin_password_reset_of_another_admin_is_forbidden()
     {
         var otherAdmin = await SeedUserAsync("other-admin", isAdmin: true);
-        var admin = _factory.CreateAuthenticatedClient(userId: 900_002, username: "acting-admin", isAdmin: true);
+        var admin = await SeedAdminClientAsync("acting-admin-other");
 
         var forbidden = await admin.PostAsJsonAsync($"/api/admin/users/{otherAdmin.Id}/password", new { newPassword = "long-enough-1" });
 
@@ -329,7 +363,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     public async Task Admin_password_reset_rejects_a_too_short_password()
     {
         var plain = await SeedUserAsync("plain-target");
-        var admin = _factory.CreateAuthenticatedClient(userId: 900_002, username: "acting-admin", isAdmin: true);
+        var admin = await SeedAdminClientAsync("acting-admin-short");
 
         var tooShort = await admin.PostAsJsonAsync($"/api/admin/users/{plain.Id}/password", new { newPassword = "short" });
 
@@ -361,7 +395,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
             db.Users.Add(new User { Username = "MixedCaseSearch", PasswordHash = "x" });
             await db.SaveChangesAsync();
         });
-        var admin = _factory.CreateAuthenticatedClient(userId: 900_003, isAdmin: true);
+        var admin = await SeedAdminClientAsync("search-admin");
 
         var json = await ReadJsonAsync(await admin.GetAsync("/api/admin/users?search=mixedcases"));
 

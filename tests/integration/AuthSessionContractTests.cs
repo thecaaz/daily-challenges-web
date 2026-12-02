@@ -197,7 +197,9 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
 
         var me = await _factory.CreateCookielessClient().SendAsync(request);
         var anonymous = await _factory.CreateCookielessClient().GetAsync("/api/auth/me");
-        var unknown = await _factory.CreateAuthenticatedClient(999_999, "ghost").GetAsync("/api/auth/me");
+        var ghost = _factory.CreateCookielessClient();
+        ghost.DefaultRequestHeaders.Authorization = new("Bearer", TestAuth.CreateToken(_factory.Services, 999_999, "ghost"));
+        var unknown = await ghost.GetAsync("/api/auth/me");
 
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         Assert.Equal("me-user", (await ReadJsonAsync(me)).GetProperty("username").GetString());

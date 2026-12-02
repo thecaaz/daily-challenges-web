@@ -25,6 +25,12 @@ public sealed class EfSessionRepository(AppDbContext db) : ISessionRepository
         return bumped == 1;
     }
 
+    public Task<SessionState?> GetSessionStateAsync(int userId, CancellationToken ct) =>
+        db.Users.AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new SessionState(u.TokenVersion, u.IsAdmin))
+            .FirstOrDefaultAsync(ct);
+
     public Task<int> DeleteExpiredRevocationsAsync(DateTime nowUtc, CancellationToken ct) =>
         db.RevokedRefreshTokens.Where(t => t.ExpiresAt < nowUtc).ExecuteDeleteAsync(ct);
 }
