@@ -152,7 +152,7 @@ jobs:
           ref: refs/tags/${{ steps.tag.outputs.tag }}
           persist-credentials: false
 
-      - name: Create backend/release-info.json
+      - name: Create src/backend/release-info.json
         env:
           TAG: ${{ steps.tag.outputs.tag }}
           VERSION: ${{ steps.tag.outputs.version }}
@@ -168,8 +168,8 @@ jobs:
             --arg commit "$COMMIT" \
             --arg timestamp "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
             '{version: $version, rawVersion: $rawVersion, commit: $commit, timestamp: $timestamp}' \
-            > backend/release-info.json
-          cat backend/release-info.json
+            > src/backend/release-info.json
+          cat src/backend/release-info.json
 
       - name: Log in to Docker Hub
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -184,7 +184,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: backend/Dockerfile
+          file: src/backend/Dockerfile
           platforms: linux/amd64
           push: true
           tags: |
@@ -195,7 +195,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: frontend/Dockerfile
+          file: src/frontend/Dockerfile
           platforms: linux/amd64
           push: true
           tags: |

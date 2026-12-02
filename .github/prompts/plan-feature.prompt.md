@@ -2,8 +2,8 @@
 name: plan-feature
 description: "Create a scoped, project-aware implementation plan for a named feature. Uses subagents to explore the repo, produce file-level change lists, DB/migration notes, API contracts, task estimates, tests, rollout and monitoring guidance. Ask clarifying questions when inputs are incomplete."
 applyTo:
-  - "backend/**"
-  - "frontend/**"
+  - "src/backend/**"
+  - "src/frontend/**"
 tags:
   - planning
   - feature
@@ -29,7 +29,7 @@ Example invocation (JSON):
   "scope": "both",
   "priority": "medium",
   "constraints": "use existing blob storage service; max 5MB images; preserve backwards-compatibility for API v1",
-  "known_files": ["backend/Models/User.cs", "backend/Controllers/AuthController.cs"]
+  "known_files": ["src/backend/Models/User.cs", "src/backend/Controllers/AuthController.cs"]
 }
 ```
 
@@ -61,7 +61,7 @@ Example invocation (JSON):
 
 4. Formatting and links
    - Present the plan as structured Markdown with clear headers and bullet lists.
-   - Where you reference files, use workspace-relative links like `[backend/Controllers/AuthController.cs](backend/Controllers/AuthController.cs#L1)` to help the user jump to the file.
+   - Where you reference files, use workspace-relative links like `[src/backend/Controllers/AuthController.cs](src/backend/Controllers/AuthController.cs#L1)` to help the user jump to the file.
    - Keep the exploration evidence concise; place detailed subagent outputs in an appendix if needed.
 
 5. Follow-up actions
@@ -92,9 +92,9 @@ Return exactly one Markdown document containing the plan with the sections above
 - Uploads stored in existing blob storage and accessible from public profile pages.
 
 **Files Likely To Change**
-- [backend/Models/User.cs](backend/Models/User.cs#L1)
-- [backend/Controllers/AuthController.cs](backend/Controllers/AuthController.cs#L1)
-- [frontend/src/pages/Settings.jsx](frontend/src/pages/Settings.jsx#L1)
+- [src/backend/Models/User.cs](src/backend/Models/User.cs#L1)
+- [src/backend/Controllers/AuthController.cs](src/backend/Controllers/AuthController.cs#L1)
+- [src/frontend/src/pages/Settings.jsx](src/frontend/src/pages/Settings.jsx#L1)
 
 **Next steps**
 1. Confirm image size limit and storage choice.

@@ -127,7 +127,7 @@ not "split mechanically".
 
 ## 7. Error handling
 
-- **Throw domain exceptions** from `backend/Exceptions/DomainExceptions.cs`;
+- **Throw domain exceptions** from `src/backend/Exceptions/DomainExceptions.cs`;
   `ExceptionToHttpResponseMiddleware` maps them to HTTP. Don't build error responses by hand
   in controllers.
 - **Expected absence is not an error:** repositories return `null` (or `TryGet…`); the

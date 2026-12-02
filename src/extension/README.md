@@ -23,12 +23,12 @@ Contents
 
 - `manifest.json` - permissions and content-script injection
 - `app-origins.js` - the app-origin allowlist (`globalThis.ScoreBridgeOrigins`), loaded in the background page and as the first content script
-- `scoreparse.js` - score parsing (`globalThis.ScoreParse`), implementing the shared spec in `tests/fixtures/score-parsing.json`; tested from `frontend/src/test/scoreparse.test.js` (the other scripts from `frontend/src/test/extension*.test.js`)
+- `scoreparse.js` - score parsing (`globalThis.ScoreParse`), implementing the shared spec in `tests/fixtures/score-parsing.json`; tested from `src/frontend/src/test/scoreparse.test.js` (the other scripts from `src/frontend/src/test/extension*.test.js`)
 - `site-adapters.js` - the built-in site adapters (`globalThis.ScoreBridgeAdapters`), loaded before the content script
 - `content-script.js` - the page message protocol and capture arming
 - `background.js` - the capture bridge (`tabs.captureTab`)
 - `build.mjs` - release build and `updates.json` helper (see below)
-- `frontend/test-harness.html` - manual harness that embeds a game page and exercises the message flow
+- `src/frontend/test-harness.html` - manual harness that embeds a game page and exercises the message flow
 
 Install and run (Firefox, development)
 --------------------------------------
@@ -38,7 +38,7 @@ The source directory is the **dev build**: it also trusts `http://localhost:*` a
 Option A - temporary add-on:
 
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and select `extension/manifest.json`.
+2. Click **Load Temporary Add-on** and select `src/extension/manifest.json`.
 3. Reload any already-open app or game pages so the content scripts are injected.
 
 Option B - `web-ext`:
@@ -64,7 +64,7 @@ How the capture flow works
 5. `background.js` refuses unless the request comes from the top frame (`frameId 0`) of a tab that is **active** and whose URL is an **app origin**. It then calls `browser.tabs.captureTab(tab.id, { format: 'png', rect })`, so Firefox renders only the iframe's area of exactly that tab. Without a usable rect it captures the tab's visible viewport instead.
 6. The content script posts `CAPTURE_RESPONSE {nonce, dataUrl, cropped, rect, dpr}` or `{nonce, error}` to its own window only (`targetOrigin = location.origin`). Nothing is posted to the game iframe or to `'*'`.
 
-The app (`frontend/src/hooks/useScoreCapture.js`) accepts `SCORE_RESPONSE` only from the iframe's window at the iframe's origin and `CAPTURE_RESPONSE` only from its own window, each with the nonce it sent; both nonces are single use.
+The app (`src/frontend/src/hooks/useScoreCapture.js`) accepts `SCORE_RESPONSE` only from the iframe's window at the iframe's origin and `CAPTURE_RESPONSE` only from its own window, each with the nonce it sent; both nonces are single use.
 
 Permissions
 -----------
@@ -84,8 +84,8 @@ Release build
 -------------
 
 ```sh
-node extension/build.mjs                # writes extension/dist (gitignored)
-node extension/build.mjs --out <dir>    # or another directory
+node src/extension/build.mjs                # writes src/extension/dist (gitignored)
+node src/extension/build.mjs --out <dir>    # or another directory
 ```
 
 The release build:
@@ -94,23 +94,25 @@ The release build:
 - removes the `// @dev-only-start` ... `// @dev-only-end` blocks from the JS files, which drops `http://localhost:*` from the app-origin allowlist in `app-origins.js`
 - fails if a `//localhost` reference survives
 
-Sign the build directory (for example `npx web-ext sign --source-dir extension/dist --channel unlisted`), not `extension/` itself.
+Sign the build directory (for example `npx web-ext sign --source-dir src/extension/dist --channel unlisted`), not `src/extension/` itself.
 
 Releasing a new version (signing and deploying are manual steps):
 
-1. Bump `version` in `manifest.json` whenever the extension source changes. Leave `updates.json` and `frontend/public/extension.xpi` alone in that commit: the manifest may be ahead of the shipped XPI until the release is deployed.
-2. Build the release copy: `node extension/build.mjs` (writes `extension/dist`).
-3. Sign `extension/dist` (not `extension/`), e.g. `npx web-ext sign --source-dir extension/dist --channel unlisted`.
-4. Replace `frontend/public/extension.xpi` with the signed XPI.
+1. Bump `version` in `manifest.json` whenever the extension source changes. Leave `updates.json` and `src/frontend/public/extension.xpi` alone in that commit: the manifest may be ahead of the shipped XPI until the release is deployed.
+2. Build the release copy: `node src/extension/build.mjs` (writes `src/extension/dist`).
+3. Sign `src/extension/dist` (not `src/extension/`), e.g. `npx web-ext sign --source-dir src/extension/dist --channel unlisted`.
+4. Replace `src/frontend/public/extension.xpi` with the signed XPI.
 5. Deploy the app so `https://challenges.caaz.dev/extension.xpi` serves the new XPI.
-6. **Only after the new XPI is live**, run `node extension/build.mjs --write-updates` and commit `updates.json`. It copies the manifest version into `updates.json`. Firefox installs whatever version `updates.json` advertises from `update_link`, so bumping it before the XPI is live makes clients fetch an old XPI under a new version (the update fails or loops).
+6. **Only after the new XPI is live**, run `node src/extension/build.mjs --write-updates` and commit `updates.json`. It copies the manifest version into `updates.json`. Firefox installs whatever version `updates.json` advertises from `update_link`, so bumping it before the XPI is live makes clients fetch an old XPI under a new version (the update fails or loops).
 
-The app's extension page (`frontend/src/pages/Extension.jsx`) shows the version from `updates.json` (the released one), not from `manifest.json`; the frontend Docker build copies `extension/` for that import.
+The app's extension page (`src/frontend/src/pages/Extension.jsx`) shows the version from `updates.json` (the released one), not from `manifest.json`; the frontend Docker build copies `src/extension/` for that import.
 
 Firefox automatic updates
 -------------------------
 
-`browser_specific_settings.gecko.update_url` points at `extension/updates.json` on the `main` branch (raw GitHub). Its single entry's `update_link` is `https://challenges.caaz.dev/extension.xpi`. Firefox checks for updates on its own schedule (default daily). See https://extensionworkshop.com/documentation/manage/updating-your-extension/
+`browser_specific_settings.gecko.update_url` points at `src/extension/updates.json` on the `main` branch (raw GitHub). Its single entry's `update_link` is `https://challenges.caaz.dev/extension.xpi`. Firefox checks for updates on its own schedule (default daily). See https://extensionworkshop.com/documentation/manage/updating-your-extension/
+
+Versions up to 0.5.0 were released before the sources moved to `src/` and still poll `extension/updates.json` in the repository root. `--write-updates` keeps that copy identical to `src/extension/updates.json`; once no one runs 0.5.0 or older, the root `extension/` folder can be deleted.
 
 Where to look for logs
 ----------------------

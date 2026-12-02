@@ -2,7 +2,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: backend/Dockerfile
+      dockerfile: src/backend/Dockerfile
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       SQLITE_PATH: /data/app.db
@@ -21,7 +21,7 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: frontend/Dockerfile
+      dockerfile: src/frontend/Dockerfile
     environment:
       # Runtime backend URL written to env.js (window.__BACKEND_URL).
       # Empty = same origin: the SPA calls /api and nginx proxies it to the backend service.

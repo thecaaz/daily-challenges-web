@@ -4,14 +4,14 @@ WORKDIR /src
 
 # Restore first, from the project file only, so the restore layer is cached
 # until package references change.
-COPY backend/DailyChallenges.csproj backend/
-RUN dotnet restore backend/DailyChallenges.csproj
+COPY src/backend/DailyChallenges.csproj src/backend/
+RUN dotnet restore src/backend/DailyChallenges.csproj
 
 # Then copy the sources and publish.
-COPY backend/ backend/
-RUN dotnet publish backend/DailyChallenges.csproj -c Release -o /app --no-restore
-# The release pipeline writes backend/release-info.json before building; make sure it ships.
-RUN if [ -f backend/release-info.json ]; then cp backend/release-info.json /app/release-info.json; fi
+COPY src/backend/ src/backend/
+RUN dotnet publish src/backend/DailyChallenges.csproj -c Release -o /app --no-restore
+# The release pipeline writes src/backend/release-info.json before building; make sure it ships.
+RUN if [ -f src/backend/release-info.json ]; then cp src/backend/release-info.json /app/release-info.json; fi
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app

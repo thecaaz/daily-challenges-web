@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createRequire } from 'node:module'
-import fixture from '../../../tests/fixtures/score-parsing.json'
+import fixture from '../../../../tests/fixtures/score-parsing.json'
 
 // extension/scoreparse.js is a classic script with a UMD wrapper, so it is
 // loaded the same way the content script gets it: as plain CommonJS.

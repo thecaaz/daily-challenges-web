@@ -1,23 +1,26 @@
 #!/usr/bin/env node
 // ScoreBridge release build helper. No dependencies; Node 18+.
 //
-//   node extension/build.mjs [--out <dir>]
-//     Writes a release copy of the extension to <dir> (default extension/dist):
+//   node src/extension/build.mjs [--out <dir>]
+//     Writes a release copy of the extension to <dir> (default src/extension/dist):
 //     - manifest.json without any localhost permission / content-script match
 //     - JS files with the `// @dev-only-start` ... `// @dev-only-end` blocks removed
 //       (app-origins.js uses this to drop the localhost app origin)
 //     - icons/
-//     Zip and sign that directory (e.g. `web-ext sign --source-dir extension/dist`).
+//     Zip and sign that directory (e.g. `web-ext sign --source-dir src/extension/dist`).
 //
-//   node extension/build.mjs --write-updates
-//     Writes manifest.json's version into updates.json. Run this only AFTER the
-//     signed XPI for that version is deployed (frontend/public/extension.xpi is
+//   node src/extension/build.mjs --write-updates
+//     Writes manifest.json's version into updates.json (and its legacy copy at
+//     extension/updates.json in the repo root). Run this only AFTER the
+//     signed XPI for that version is deployed (src/frontend/public/extension.xpi is
 //     live), because Firefox installs whatever version updates.json advertises.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SRC = dirname(fileURLToPath(import.meta.url))
+// Extensions released before the move to src/ poll this path for updates; keep it in sync until none are left.
+const LEGACY_UPDATES = resolve(SRC, '../../extension/updates.json')
 const args = process.argv.slice(2)
 
 function argValue(name) {
@@ -91,7 +94,8 @@ function writeUpdates() {
   }
   entry.updates[entry.updates.length - 1].version = version
   writeJson(path, updates)
-  console.log(`updates.json now advertises ${version}`)
+  writeJson(LEGACY_UPDATES, updates)
+  console.log(`updates.json (and the legacy ${LEGACY_UPDATES}) now advertise ${version}`)
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)

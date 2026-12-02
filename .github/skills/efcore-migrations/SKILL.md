@@ -2,7 +2,7 @@
 name: efcore-migrations
 description: "**WORKFLOW SKILL** — EF Core migrations workflow for backend model changes: generate, review, and apply EF Core migrations using the repository's README guidance. Agents MUST NOT hand-edit migration code — migrations must be generated with the `dotnet ef migrations add` tool."
 applyTo:
-  - path: "backend/**"
+  - path: "src/backend/**"
   - language: "csharp"
 tags:
   - efcore
@@ -18,12 +18,12 @@ tags:
 A compact, reproducible workflow for creating and applying EF Core migrations after entity/model changes. This skill codifies repo-specific `dotnet ef` commands (from the repo README) and enforces the rule: do not hand-generate migration code — always use the EF tooling to produce migration files.
 
 **When to use**
-- After model/entity (domain) changes in `backend/Models` or other persisted types.
+- After model/entity (domain) changes in `src/backend/Models` or other persisted types.
 - When adding, renaming, or removing columns or relationships that require schema changes.
 - When preparing data migrations or seed updates tied to a schema change.
 
 **Prerequisites**
-- Project builds: run `dotnet build backend` and fix compile errors first.
+- Project builds: run `dotnet build src/backend` and fix compile errors first.
 - `dotnet-ef` tooling available (global or local). If not available, prompt the user before attempting to install or run it.
 - Local dev DB or test DB available when you plan to run `dotnet ef database update`.
 
@@ -32,25 +32,25 @@ Follow the repository README's "Migrations" section for the canonical commands a
 
 ```
 # create migration
-dotnet ef migrations add <Name> --project backend/DailyChallenges.csproj --startup-project backend/DailyChallenges.csproj
+dotnet ef migrations add <Name> --project src/backend/DailyChallenges.csproj --startup-project src/backend/DailyChallenges.csproj
 
 # apply migration
-dotnet ef database update --project backend/DailyChallenges.csproj --startup-project backend/DailyChallenges.csproj
+dotnet ef database update --project src/backend/DailyChallenges.csproj --startup-project src/backend/DailyChallenges.csproj
 ```
 
-Always review generated migration files under `backend/Migrations` before committing or applying them.
+Always review generated migration files under `src/backend/Migrations` before committing or applying them.
 
 ## Step-by-step Workflow (agent)
 1. Confirm intent
    - Detect model/entity changes, or confirm the user-declared changes.
    - Ask: migration name, target environment (dev/test/staging), and whether to run the DB update now.
 2. Build & tests
-   - Run `dotnet build backend` and `dotnet test` (or ask permission before running tests).
+   - Run `dotnet build src/backend` and `dotnet test` (or ask permission before running tests).
 3. Generate migration (tooling-only)
    - Run the `dotnet ef migrations add <DescriptiveName>` command using the repository flags from the README (project/startup-project).
    - Do NOT hand-author migration files. If tooling cannot run, stop and ask the user for permission to install/run `dotnet-ef` or for instructions to proceed locally.
 4. Review generated migration files
-   - Inspect `backend/Migrations/<timestamp>_<Name>.cs` and `.Designer.cs` for expected schema changes and any surprising operations (drops, data-loss operations).
+   - Inspect `src/backend/Migrations/<timestamp>_<Name>.cs` and `.Designer.cs` for expected schema changes and any surprising operations (drops, data-loss operations).
    - If the migration includes risky operations (column drops, data-moving SQL), ask for a migration plan and confirm backups/test-run strategy.
 5. Apply to local/test DB (optional)
    - If requested and safe, run `dotnet ef database update` against the dev/test DB and verify runtime behavior.
@@ -66,8 +66,8 @@ Always review generated migration files under `backend/Migrations` before commit
 - Tooling missing: do not generate placeholder migration files; ask the user to run the tooling locally or permit the agent to install/run `dotnet-ef`.
 
 ## Quality Criteria / Completion Checks
-- `dotnet build backend` succeeds.
-- Migration files are created under `backend/Migrations` and reviewed.
+- `dotnet build src/backend` succeeds.
+- Migration files are created under `src/backend/Migrations` and reviewed.
 - `dotnet ef database update` (when run) applies without unexpected errors in the dev/test DB.
 - Unit and integration tests that depend on the schema pass locally/CI.
 - Commit contains only the generated migration files and related code (no handcrafted migration content).
@@ -75,14 +75,14 @@ Always review generated migration files under `backend/Migrations` before commit
 ## Quick commands (repo-specific)
 - Create migration:
 
-  dotnet ef migrations add <Name> --project backend/DailyChallenges.csproj --startup-project backend/DailyChallenges.csproj
+  dotnet ef migrations add <Name> --project src/backend/DailyChallenges.csproj --startup-project src/backend/DailyChallenges.csproj
 
 - Apply migration:
 
-  dotnet ef database update --project backend/DailyChallenges.csproj --startup-project backend/DailyChallenges.csproj
+  dotnet ef database update --project src/backend/DailyChallenges.csproj --startup-project src/backend/DailyChallenges.csproj
 
-- Build: `dotnet build backend`
-- Test: `dotnet test backend`
+- Build: `dotnet build src/backend`
+- Test: `dotnet test src/backend`
 
 ## Example prompts (use with this skill)
 - "I've added `IsFeatured` to `Game`. Create an EF Core migration named `AddIsFeaturedToGames` using the README commands, run it against my dev DB, and commit the generated migration files."

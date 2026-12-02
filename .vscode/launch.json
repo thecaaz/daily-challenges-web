@@ -6,8 +6,8 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build backend",
-      "program": "${workspaceFolder}/backend/bin/Debug/net10.0/DailyChallenges.dll",
-      "cwd": "${workspaceFolder}/backend",
+      "program": "${workspaceFolder}/src/backend/bin/Debug/net10.0/DailyChallenges.dll",
+      "cwd": "${workspaceFolder}/src/backend",
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
@@ -20,7 +20,7 @@
       "request": "launch",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
-      "cwd": "${workspaceFolder}/frontend",
+      "cwd": "${workspaceFolder}/src/frontend",
       "console": "integratedTerminal"
     }
   ],
