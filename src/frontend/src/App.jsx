@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { Container, Box } from '@mui/material'
+import { Box } from '@mui/material'
 import Dashboard from './pages/Dashboard'
 import GameBar from './components/GameBar'
 import Login from './pages/Login'
@@ -8,6 +8,9 @@ import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/ui/NotFound'
 import Loading from './components/ui/Loading'
 import { useAuth } from './contexts/AuthContext'
+
+/** Every page shares one width and padding, matching the dashboard. */
+const pageSx = { maxWidth: 1360, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, pt: { xs: 2, sm: 2.5 }, pb: 8 }
 
 /** Pages other than the landing and login pages load on first visit, keeping them out of the initial bundle. */
 const Games = lazy(() => import('./pages/Games'))
@@ -41,12 +44,12 @@ export default function App() {
       <ErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<Loading />}>
       <Routes>
-        <Route path="/compare/:id1/:id2" element={<Box sx={{ mt: 4, mb: 6, px: 3 }}><CompareSubmissions /></Box>} />
-        <Route path="/dashboard/play" element={<Box sx={{ mt: 4, mb: 6, px: { xs: 2, sm: 3, md: 4 } }}><DashboardPlay /></Box>} />
-        <Route path="/dashboard" element={<Box sx={{ mt: 4, mb: 6, px: { xs: 2, sm: 3, md: 4 } }}><Dashboard /></Box>} />
-        <Route path="/" element={<Box sx={{ mt: 4, mb: 6, px: { xs: 2, sm: 3, md: 4 } }}><Dashboard /></Box>} />
+        <Route path="/compare/:id1/:id2" element={<Box sx={pageSx}><CompareSubmissions /></Box>} />
+        <Route path="/dashboard/play" element={<Box sx={pageSx}><DashboardPlay /></Box>} />
+        <Route path="/dashboard" element={<Box sx={pageSx}><Dashboard /></Box>} />
+        <Route path="/" element={<Box sx={pageSx}><Dashboard /></Box>} />
         <Route path="*" element={
-          <Container sx={{ mt: 4, mb: 6 }}>
+          <Box sx={pageSx}>
             <Routes>
               <Route path="/games" element={<Games />} />
               <Route path="/admin" element={<Admin />} />
@@ -68,7 +71,7 @@ export default function App() {
               <Route path="/extension" element={<Extension />} />
               <Route path="*" element={<NotFound message="Page not found." />} />
             </Routes>
-          </Container>
+          </Box>
         } />
       </Routes>
       </Suspense>

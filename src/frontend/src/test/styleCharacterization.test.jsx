@@ -74,7 +74,7 @@ describe('style characterization', () => {
   })
 
   it.each(['light', 'dark'])('gives the coloured buttons their brand styles in %s mode', mode => {
-    const { accent, accent2 } = getTokens(mode)
+    const { accent, accent2, lineStrong } = getTokens(mode)
     inTheme(mode, (
       <>
         <Button variant="contained">Primary</Button>
@@ -83,8 +83,8 @@ describe('style characterization', () => {
       </>
     ))
 
-    expect(getComputedStyle(screen.getByRole('button', { name: 'Primary' })).backgroundImage).toBe(`linear-gradient(90deg, ${accent}, ${accent2})`)
-    expect(getComputedStyle(screen.getByRole('button', { name: 'Secondary' })).boxShadow).toBe('0 6px 18px rgba(255,209,102,0.3)')
-    expect(getComputedStyle(screen.getByRole('button', { name: 'Outlined' })).borderColor).toBe(accent)
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Primary' })).background).toBe(accent)
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Secondary' })).background).toBe(accent2)
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Outlined' })).boxShadow).toBe(`inset 0 0 0 1.5px ${lineStrong}`)
   })
 })

@@ -1,20 +1,14 @@
-/**
- * Theme colours that differ between light and dark mode but aren't design
- * tokens. Dark mode uses a solid paper background to avoid layered
- * translucency artifacts.
- */
+/** Theme colours that differ between light and dark mode but aren't design tokens. */
 export default function getModeColors(tokens, isDark) {
   return {
-    cardBg: isDark
-      ? 'linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))'
-      : 'linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,250,250,0.82))',
-    paperBg: isDark ? tokens.bg1 : 'rgba(255,255,255,0.95)',
-    textPrimary: isDark ? '#edf2f7' : '#222222',
-    appBarBg: isDark ? 'rgba(8,10,12,0.68)' : 'rgba(255,255,255,0.88)',
-    appBarBorder: isDark ? '1px solid rgba(255,255,255,0.06)' : '1px solid rgba(0,0,0,0.04)',
-    appBarColor: isDark ? '#fff' : '#222',
-    inputBorder: isDark ? 'rgba(255,255,255,0.23)' : 'rgba(0,0,0,0.1)',
-    tableHeadColor: isDark ? '#d6dde6' : '#444',
+    cardBg: tokens.surface,
+    paperBg: tokens.surface,
+    textPrimary: tokens.ink,
+    appBarBg: isDark ? 'rgba(33,26,38,0.92)' : 'rgba(255,255,255,0.92)',
+    appBarBorder: `1px solid ${tokens.line}`,
+    appBarColor: tokens.ink,
+    inputBorder: tokens.lineStrong,
+    tableHeadColor: tokens.muted,
   }
 }
 

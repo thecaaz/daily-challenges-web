@@ -45,7 +45,7 @@ export default function Dashboard() {
   }
 
   return (
-    <Box sx={{ maxWidth: 1360, mx: 'auto' }}>
+    <Box>
       <TodayHeader favorites={favorites} />
       <DashboardStats summary={summary} />
       <Box sx={dashboardLayoutSx}>

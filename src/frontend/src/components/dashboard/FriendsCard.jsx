@@ -2,19 +2,19 @@ import React from 'react'
 import { Box, Chip, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import WhatshotIcon from '@mui/icons-material/Whatshot'
-import Section from './Section'
+import SectionCard from '../ui/SectionCard'
 import PlayerAvatar from '../ui/PlayerAvatar'
 import AppButton from '../ui/AppButton'
 import parseUtcDate from '../../utils/parseUtcDate'
 import timeAgo from '../../utils/timeAgo'
-import { dashboardRadius } from '../../styles/tokens'
+import { surfaceRadius } from '../../styles/tokens'
 
 const RECENTLY_ACTIVE_MS = 30 * 60 * 1000
 
 /** The viewer's friends with level, streak and when they last played. */
 export default function FriendsCard({ friends }) {
   return (
-    <Section
+    <SectionCard
       title="Friends"
       action={<AppButton to="/friends" size="small" variant="text">Add friends</AppButton>}
       empty={friends.length === 0}
@@ -24,7 +24,7 @@ export default function FriendsCard({ friends }) {
       <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
         {friends.map(friend => <FriendItem key={friend.userId} friend={friend} />)}
       </Box>
-    </Section>
+    </SectionCard>
   )
 }
 
@@ -35,7 +35,7 @@ function FriendItem({ friend }) {
   return (
     <Box
       component="li"
-      sx={{ display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) auto', gap: 1.25, alignItems: 'center', p: 0.75, borderRadius: dashboardRadius.item, minHeight: 52, '&:hover': { bgcolor: 'action.hover' } }}
+      sx={{ display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) auto', gap: 1.25, alignItems: 'center', p: 0.75, borderRadius: surfaceRadius.item, minHeight: 52, '&:hover': { bgcolor: 'action.hover' } }}
     >
       <PlayerAvatar userId={friend.userId} username={friend.username} size={36} />
       <Box sx={{ minWidth: 0 }}>

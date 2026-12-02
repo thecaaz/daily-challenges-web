@@ -12,10 +12,10 @@ import useNow from '../../../hooks/useNow'
 import useScoringDayTable from '../../../hooks/useScoringDayTable'
 import { defaultDialGame } from '../../../utils/dialGames'
 import { scoringWindowOf } from '../../../utils/scoringWindow'
-import { gameAccentColor, dashboardRadius } from '../../../styles/tokens'
+import { gameAccentColor, surfaceRadius } from '../../../styles/tokens'
 
 const MINUTE_MS = 60 * 1000
-export const dialCardSx = { borderRadius: dashboardRadius.card, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }
+export const dialCardSx = { borderRadius: surfaceRadius.card, border: '1px solid', borderColor: 'divider', overflow: 'hidden' }
 
 const panelSx = {
   display: 'grid',

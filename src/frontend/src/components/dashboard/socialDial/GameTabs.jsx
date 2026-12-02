@@ -4,7 +4,7 @@ import { alpha } from '@mui/material/styles'
 import GamePlate from '../../ui/GamePlate'
 import ProgressRing from './ProgressRing'
 import { formatTimeLeft, msUntilReset, scoringWindowOf } from '../../../utils/scoringWindow'
-import { dashboardRadius } from '../../../styles/tokens'
+import { surfaceRadius } from '../../../styles/tokens'
 
 const hiddenIndicator = { indicator: { sx: { display: 'none' } } }
 
@@ -13,7 +13,7 @@ const tabSx = color => ({
   minWidth: 0,
   p: '6px 12px 6px 6px',
   mr: 1,
-  borderRadius: dashboardRadius.tab,
+  borderRadius: surfaceRadius.tab,
   border: '1.5px solid',
   borderColor: 'divider',
   textTransform: 'none',

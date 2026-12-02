@@ -2,7 +2,7 @@ import React from 'react'
 import { Box, Skeleton } from '@mui/material'
 import { statStripSx } from './DashboardStats'
 import { dashboardLayoutSx, dashboardColumnSx } from './dashboardLayout'
-import { dashboardRadius } from '../../styles/tokens'
+import { surfaceRadius } from '../../styles/tokens'
 
 /** Placeholder with the dashboard's layout while it loads. */
 export default function DashboardSkeleton() {
@@ -23,5 +23,5 @@ export default function DashboardSkeleton() {
 }
 
 export function DialSkeleton() {
-  return <Skeleton variant="rounded" height={560} sx={{ borderRadius: dashboardRadius.card }} />
+  return <Skeleton variant="rounded" height={560} sx={{ borderRadius: surfaceRadius.card }} />
 }

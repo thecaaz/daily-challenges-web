@@ -3,29 +3,63 @@
 // custom properties, injected by ThemeContext via MUI <GlobalStyles>.
 const light = {
   bg1: '#fff7f0',
-  bg2: '#fff0ff',
-  accent: '#ff7ab6',
+  bg2: '#fdf4f8',
+  surface: '#ffffff',
+  surface2: '#fdf4f8',
+  ink: '#24192b',
+  muted: '#6b6070',
+  line: '#f0e4ea',
+  lineStrong: '#e2d2db',
+  dot: '#f3dce8',
+  track: '#f4ebf0',
+  accent: '#c92d75',
+  accentInk: '#b0245f',
+  accentSoft: '#fde3ee',
+  onAccent: '#ffffff',
   accent2: '#ffd166',
-  muted: '#6b6b6b',
+  goldInk: '#8a5a00',
+  goldSoft: '#fff3d0',
+  success: '#0b7a6d',
+  successSoft: '#e2f6f3',
+  danger: '#c62828',
+  focus: '#24192b',
   glass: 'rgba(255,255,255,0.6)',
-  codeBackground: 'rgba(0,0,0,0.04)',
-  radiusCard: '18px',
+  codeBackground: 'rgba(36,25,43,0.05)',
+  radiusCard: '24px',
   radiusBtn: '999px',
-  shadowCard: '0 8px 20px rgba(34,34,34,0.08), inset 0 1px 0 rgba(255,255,255,0.6)'
+  shadowCard: '0 10px 30px rgba(80,20,60,0.07)',
+  shadowPop: '0 18px 50px rgba(60,10,40,0.18)',
 }
 
-/** Dark variant chosen for readable contrast on text and surfaces. */
+/** Dark plum variant of the same palette, tuned for readable contrast. */
 const dark = {
-  bg1: '#0b1220',
-  bg2: '#0f1724',
-  accent: '#ff7ab6',
+  bg1: '#151018',
+  bg2: '#1b1420',
+  surface: '#211a26',
+  surface2: '#2a2130',
+  ink: '#f7eef4',
+  muted: '#bcaeb8',
+  line: '#352a3b',
+  lineStrong: '#4a3c50',
+  dot: '#271d2c',
+  track: '#2f2534',
+  accent: '#ff6aa8',
+  accentInk: '#ff8dbd',
+  accentSoft: '#4a1f36',
+  onAccent: '#1d0f18',
   accent2: '#ffd166',
-  muted: '#aeb3b8',
+  goldInk: '#ffd166',
+  goldSoft: '#3d3018',
+  success: '#4fd1bf',
+  successSoft: '#173832',
+  danger: '#ff6b6b',
+  focus: '#ffd166',
   glass: 'rgba(255,255,255,0.04)',
-  codeBackground: 'rgba(255,255,255,0.04)',
-  radiusCard: '18px',
+  codeBackground: 'rgba(255,255,255,0.05)',
+  radiusCard: '24px',
   radiusBtn: '999px',
-  shadowCard: '0 8px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02)'
+  shadowCard: '0 10px 30px rgba(0,0,0,0.35)',
+  shadowPop: '0 18px 50px rgba(0,0,0,0.6)',
 }
 
 /** Trophy colour of a scoring-day winner; the same in both modes. */
@@ -34,8 +68,8 @@ export const winnerGold = '#FFD700'
 /** Medal colours of the higher achievement tiers; the same in both modes. */
 export const medalColors = { gold: winnerGold, silver: '#C0C0C0' }
 
-/** Corner radii of the dashboard: cards, stat tiles and tabs, list rows. Plain px so they don't scale with the theme's shape.borderRadius. */
-export const dashboardRadius = { card: '24px', tile: '18px', tab: '16px', item: '12px' }
+/** Corner radii: cards, stat tiles, tabs, list rows. Plain px so they don't scale with the theme's shape.borderRadius. */
+export const surfaceRadius = { card: '24px', tile: '18px', tab: '16px', item: '12px' }
 
 /** Podium badges of today's ranks (1st to 3rd) with dark numbers on them; the same in both modes. */
 export const podiumColors = { 1: '#ffd166', 2: '#c9c9d3', 3: '#e9b48f', ink: '#24192b' }
@@ -80,8 +114,6 @@ export const onImageText = {
   caption: 'rgba(255,255,255,0.7)',
 }
 
-/** Hairline outline of the version chip in the app bar; the same in both modes. */
-export const faintOutline = '1px solid rgba(255,255,255,0.08)'
 
 /** Neutral frame around screenshots and image previews; the same in both modes. */
 export const imageFrame = {
@@ -91,8 +123,9 @@ export const imageFrame = {
 
 /** The app icon tile in the header; the same in both modes. */
 export const brandIcon = {
-  background: 'linear-gradient(180deg,#fff,#ffeef8)',
-  shadow: '0 4px 12px rgba(255,122,182,0.15)',
+  background: '#24192b',
+  color: '#ffd166',
+  shadow: '0 4px 12px rgba(36,25,43,0.25)',
 }
 
 /**
@@ -110,13 +143,21 @@ export default function tokens(mode = 'light') {
 const CSS_VAR_NAMES = {
   bg1: '--bg-1',
   bg2: '--bg-2',
+  surface: '--surface',
+  surface2: '--surface-2',
+  ink: '--ink',
+  line: '--line',
+  dot: '--dot',
   accent: '--accent',
+  accentInk: '--accent-ink',
   accent2: '--accent-2',
+  focus: '--focus',
   muted: '--muted',
   glass: '--glass',
   radiusCard: '--radius-card',
   radiusBtn: '--radius-btn',
   shadowCard: '--shadow-card',
+  lineStrong: '--line-strong',
 }
 
 /** CSS custom properties (e.g. { '--bg-1': '#fff7f0' }) for a mode. */

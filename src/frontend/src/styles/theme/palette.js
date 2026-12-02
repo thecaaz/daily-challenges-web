@@ -1,27 +1,29 @@
-export default function createPalette(mode, tokens, colors) {
+export default function createPalette(mode, tokens) {
   return {
     mode,
     primary: {
       main: tokens.accent,
-      light: '#ffaad4',
-      dark: '#e05090',
-      contrastText: '#ffffff',
+      light: tokens.accentSoft,
+      dark: tokens.accentInk,
+      contrastText: tokens.onAccent,
     },
     secondary: {
       main: tokens.accent2,
       light: '#ffe299',
       dark: '#c9a23d',
-      contrastText: '#222222',
+      contrastText: '#24192b',
     },
     background: {
       default: tokens.bg1,
-      paper: colors.paperBg,
+      paper: tokens.surface,
     },
     text: {
-      primary: colors.textPrimary,
+      primary: tokens.ink,
       secondary: tokens.muted,
     },
-    error: { main: '#f44336' },
-    success: { main: '#66bb6a' },
+    divider: tokens.line,
+    error: { main: tokens.danger },
+    success: { main: tokens.success },
+    warning: { main: mode === 'dark' ? '#ffb347' : '#b85c00' },
   }
 }

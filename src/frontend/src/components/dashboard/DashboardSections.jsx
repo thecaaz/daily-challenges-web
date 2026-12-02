@@ -2,7 +2,7 @@ import React from 'react'
 import { Box } from '@mui/material'
 import GameRow from './GameRow'
 import FriendActivityRow from './FriendActivityRow'
-import Section from './Section'
+import SectionCard from '../ui/SectionCard'
 
 const playersTodayLabel = count => `${count} player${count !== 1 ? 's' : ''} today`
 
@@ -15,17 +15,17 @@ export default function DashboardSections({ summary }) {
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
-      <Section title="Active Today" subtitle="games with scores today" empty={recentGames.length === 0} emptyText="No games have submissions today yet.">
+      <SectionCard title="Active Today" subtitle="games with scores today" empty={recentGames.length === 0} emptyText="No games have submissions today yet.">
         {recentGames.map(activity => (
           <GameRow key={activity.game.id} game={activity.game} caption={playersTodayLabel(activity.todayCount)} />
         ))}
-      </Section>
+      </SectionCard>
 
-      <Section title="Friends' Activity" subtitle="who played what" empty={friendActivity.length === 0} emptyText={friendActivityEmptyText}>
+      <SectionCard title="Friends' Activity" subtitle="who played what" empty={friendActivity.length === 0} emptyText={friendActivityEmptyText}>
         {friendActivity.map(activity => (
           <FriendActivityRow key={activity.gameId} activity={activity} />
         ))}
-      </Section>
+      </SectionCard>
     </Box>
   )
 }

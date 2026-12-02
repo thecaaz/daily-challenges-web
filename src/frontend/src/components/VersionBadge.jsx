@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useState } from 'react'
 import { Chip, Tooltip } from '@mui/material'
 import useReleaseInfo from '../hooks/useReleaseInfo'
-import { faintOutline } from '../styles/tokens'
 
 /** The changelog renders markdown, so it (and the markdown parser) loads only when it is opened. */
 const ChangelogDialog = lazy(() => import('./ChangelogDialog'))
@@ -24,7 +23,7 @@ export default function VersionBadge() {
           size="small"
           clickable
           onClick={() => setOpen(true)}
-          sx={{ ml: 1, bgcolor: 'transparent', border: faintOutline, color: 'inherit' }}
+          sx={{ ml: 1, fontSize: 11, color: 'text.secondary' }}
         />
       </Tooltip>
       {open && (

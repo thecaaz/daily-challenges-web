@@ -8,22 +8,15 @@ body {
   font-family: 'Poppins', 'Baloo 2', Roboto, Arial, sans-serif;
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 10% 10%, var(--bg-1), transparent 20%),
-    radial-gradient(circle at 90% 90%, var(--bg-2), transparent 20%),
-    linear-gradient(135deg, #fef6f0 0%, #fffaf3 50%);
-  color: #222;
+  background-color: var(--bg-1);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Dark mode: prefer a single uniform background color and tuned contrast */
-[data-theme="dark"] body {
-  background: var(--bg-1);
-  color: #edf2f7;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 #root { min-height: 100vh; }
 
@@ -38,107 +31,69 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── legacy .card — kept for pages not yet on MUI Card ─────── */
 .card {
-  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,250,250,0.82));
+  background: var(--surface);
   border-radius: var(--radius-card);
   padding: 16px;
   box-shadow: var(--shadow-card);
-  border: 1px solid rgba(0,0,0,0.04);
-  transition: transform 180ms cubic-bezier(.2,.9,.2,1), box-shadow 180ms;
-}
-.card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 16px 32px rgba(34,34,34,0.13);
-}
-
-/* Legacy card adjustments for dark theme */
-[data-theme="dark"] .card {
-  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
-  border-radius: var(--radius-card);
-  padding: 16px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-  border: 1px solid rgba(255,255,255,0.04);
+  border: 1px solid var(--line);
 }
 
 /* Native inputs in dark mode (exclude MUI inputs) */
 [data-theme="dark"] input:not(.MuiInputBase-input):not(.MuiOutlinedInput-input),
 [data-theme="dark"] textarea:not(.MuiInputBase-input):not(.MuiOutlinedInput-input),
 [data-theme="dark"] select:not(.MuiInputBase-input):not(.MuiOutlinedInput-input) {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.06);
-  color: #edf2f7;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 
 /* Native inputs in light mode (exclude MUI inputs) */
 [data-theme="light"] input:not(.MuiInputBase-input):not(.MuiOutlinedInput-input),
 [data-theme="light"] textarea:not(.MuiInputBase-input):not(.MuiOutlinedInput-input),
 [data-theme="light"] select:not(.MuiInputBase-input):not(.MuiOutlinedInput-input) {
-  background: rgba(255,255,255,0.9);
-  border: 1px solid rgba(0,0,0,0.1);
-  color: #222;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
 }
 
 [data-theme="light"] input:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus,
 [data-theme="light"] textarea:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus,
 [data-theme="light"] select:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255,122,182,0.15);
-}
-
-/* Badge contrast in dark mode */
-[data-theme="dark"] .badge {
-  background: rgba(255,255,255,0.04);
-  color: var(--accent);
-  box-shadow: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 /* ── legacy .btn — kept for pages still using the class ─────── */
 .btn {
-  display: inline-block;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--surface);
   border: none;
-  padding: 9px 22px;
+  min-height: 40px;
+  padding: 0 18px;
   border-radius: var(--radius-btn);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(255,122,182,0.22);
-  transition: transform 150ms ease, box-shadow 150ms ease;
   text-decoration: none;
   font-family: inherit;
   font-size: inherit;
-  text-shadow: 0 1px 0 rgba(0,0,0,0.12);
 }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,122,182,0.30); }
-.btn:active { transform: translateY(1px) scale(0.997); }
-
-/* Ensure legacy .btn remains readable when disabled */
+.btn:hover { background: var(--accent-ink); }
 .btn:disabled,
-.btn[disabled] {
-  opacity: 1;
-  filter: grayscale(12%) saturate(85%);
-  cursor: not-allowed;
-  box-shadow: none;
-  background: linear-gradient(90deg, rgba(255,122,182,0.45), rgba(255,209,102,0.45));
-  color: rgba(255,255,255,0.95);
-}
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 
 /* ── Badge / rank pill ─────────────────────────────────────── */
 .badge {
   display: inline-block;
-  background: #fff;
-  color: var(--accent);
+  background: var(--surface-2);
+  color: var(--accent-ink);
   padding: 4px 10px;
   border-radius: var(--radius-btn);
   font-weight: 700;
   font-size: 0.8rem;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.07);
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%   { transform: translateY(0); }
-  50%  { transform: translateY(-5px); }
-  100% { transform: translateY(0); }
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* ── Images ───────────────────────────────────────────────── */
@@ -146,7 +101,7 @@ h1, h2, h3, h4, h5, h6 {
   width: 100%;
   border-radius: 12px;
   object-fit: cover;
-  box-shadow: 0 8px 24px rgba(34,34,34,0.08);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .game-list-image {
@@ -155,7 +110,7 @@ h1, h2, h3, h4, h5, h6 {
   height: 180px;
   border-radius: 12px;
   object-fit: cover;
-  box-shadow: 0 8px 24px rgba(34,34,34,0.08);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 /* ── Native inputs (pages not yet on MUI TextField) ─────────── */
@@ -175,7 +130,7 @@ input:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus,
 textarea:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus,
 select:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255,122,182,0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 /* ── Grid layout helper ────────────────────────────────────── */
@@ -188,9 +143,9 @@ select:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus {
 /* ── Game submissions header ───────────────────────────────── */
 .game-header {
   position: relative;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   overflow: hidden;
-  box-shadow: 0 12px 32px rgba(34,34,34,0.08);
+  box-shadow: var(--shadow-card);
 }
 
 .game-header::after {
@@ -215,7 +170,7 @@ select:not(.MuiInputBase-input):not(.MuiOutlinedInput-input):focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(34,34,34,0.8);
+  color: var(--muted);
 }
 
 /* Background for overlay content to improve contrast */

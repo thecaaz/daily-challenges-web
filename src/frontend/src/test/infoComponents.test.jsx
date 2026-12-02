@@ -4,6 +4,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { ThemeProvider } from '@mui/material/styles'
 import createAppTheme from '../theme'
+import getTokens from '../styles/tokens'
 
 const mockGet = vi.fn()
 vi.mock('../api', () => ({
@@ -194,6 +195,6 @@ describe('AuthForm', () => {
 
     const link = screen.getByRole('link', { name: 'Register' })
     expect(link).toHaveAttribute('href', '/register')
-    expect(link).toHaveStyle({ color: '#ff7ab6', fontWeight: 600 })
+    expect(link).toHaveStyle({ color: getTokens(mode).accent, fontWeight: 600 })
   })
 })

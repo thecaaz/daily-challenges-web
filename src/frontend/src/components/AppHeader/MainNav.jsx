@@ -3,7 +3,7 @@ import { Box } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { Link, useLocation } from 'react-router-dom'
 import { getNavItems, isNavItemActive } from '../navItems'
-import { dashboardRadius } from '../../styles/tokens'
+import { surfaceRadius } from '../../styles/tokens'
 
 /** Wide screens show the main navigation in the app bar; narrower ones use the drawer instead. */
 export const WIDE_NAV_QUERY = '@media (min-width: 1280px)'
@@ -15,7 +15,7 @@ const linkSx = theme => ({
   alignItems: 'center',
   minHeight: 44,
   px: 1.5,
-  borderRadius: dashboardRadius.item,
+  borderRadius: surfaceRadius.item,
   fontSize: 14,
   fontWeight: 500,
   color: 'text.secondary',

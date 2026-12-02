@@ -7,7 +7,7 @@ import RankMedal, { isOnPodium } from '../../ui/RankMedal'
 import formatNumber from '../../../utils/formatNumber'
 import { countPlayers, viewerRowOf } from '../../../utils/dayTable'
 import { formatClock, formatTimeLeft, msUntilReset } from '../../../utils/scoringWindow'
-import { podiumColors, dashboardRadius } from '../../../styles/tokens'
+import { podiumColors, surfaceRadius } from '../../../styles/tokens'
 
 const COLLAPSED_ROWS = 8
 
@@ -18,7 +18,7 @@ const rowSx = {
   alignItems: 'center',
   px: 1,
   py: 0.75,
-  borderRadius: dashboardRadius.item,
+  borderRadius: surfaceRadius.item,
   fontSize: 13,
   '& + &': { borderTop: '1px solid', borderColor: 'divider' },
 }

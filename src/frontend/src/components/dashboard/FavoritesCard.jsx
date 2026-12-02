@@ -2,9 +2,9 @@ import React from 'react'
 import { Box, Typography } from '@mui/material'
 import { alpha, useTheme } from '@mui/material/styles'
 import GameRow from './GameRow'
-import Section from './Section'
+import SectionCard from '../ui/SectionCard'
 import useNow from '../../hooks/useNow'
-import { gameAccentColor, dashboardRadius } from '../../styles/tokens'
+import { gameAccentColor, surfaceRadius } from '../../styles/tokens'
 import { formatTimeLeft, msUntilReset, scoringWindowOf } from '../../utils/scoringWindow'
 
 const MINUTE_MS = 60 * 1000
@@ -22,7 +22,7 @@ export default function FavoritesCard({ favoriteGames, playerCountByGameId }) {
   const hasFavorites = favoriteGames.length > 0
 
   return (
-    <Section title="Today's Favorites" isList={false} empty={!hasFavorites} emptyText="Star games to track them here.">
+    <SectionCard title="Today's Favorites" isList={false} empty={!hasFavorites} emptyText="Star games to track them here.">
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 0.5, pb: 1.25 }}>
         <Box sx={{ flexShrink: 0 }}>
           <Typography component="span" sx={{ fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: 34, lineHeight: 1 }}>
@@ -36,7 +36,7 @@ export default function FavoritesCard({ favoriteGames, playerCountByGameId }) {
       {pendingGames.length === 0
         ? <Typography variant="body2" sx={{ color: 'text.secondary', px: 1, py: 1 }}>All favourites submitted today. Nice.</Typography>
         : pendingGames.map(game => <GameRow key={game.id} game={game} caption={pendingCaption(game, playerCountByGameId, now)} />)}
-    </Section>
+    </SectionCard>
   )
 }
 
@@ -56,7 +56,7 @@ function ProgressSegments({ games, doneCount }) {
         <Box
           key={game.id}
           title={game.name}
-          sx={{ flex: 1, height: 10, borderRadius: dashboardRadius.item, bgcolor: game.hasSubmittedForLatest ? gameAccentColor(game.id, theme.palette.mode) : alpha(theme.palette.text.primary, 0.08) }}
+          sx={{ flex: 1, height: 10, borderRadius: surfaceRadius.item, bgcolor: game.hasSubmittedForLatest ? gameAccentColor(game.id, theme.palette.mode) : alpha(theme.palette.text.primary, 0.08) }}
         />
       ))}
     </Box>

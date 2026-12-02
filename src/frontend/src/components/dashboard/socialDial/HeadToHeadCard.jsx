@@ -6,7 +6,7 @@ import useHeadToHead from '../../../hooks/useHeadToHead'
 import { describeRun, formatRecord } from '../../../utils/headToHeadText'
 import formatNumber from '../../../utils/formatNumber'
 import { viewerRowOf } from '../../../utils/dayTable'
-import { dashboardRadius } from '../../../styles/tokens'
+import { surfaceRadius } from '../../../styles/tokens'
 
 const headingSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 700, fontSize: 18 }
 const bigSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: 40, lineHeight: 1 }
@@ -24,7 +24,7 @@ export default function HeadToHeadCard({ viewerId, friends, game, table }) {
   const rival = friends.find(friend => friend.userId === rivalId)
 
   return (
-    <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: dashboardRadius.tile, p: { xs: 1.5, sm: 2 } }}>
+    <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: surfaceRadius.tile, p: { xs: 1.5, sm: 2 } }}>
       <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1 }}>
         <Typography component="h3" sx={headingSx}>Head-to-head</Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>all time, days you both played</Typography>

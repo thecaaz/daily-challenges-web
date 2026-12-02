@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Box, Typography, IconButton } from '@mui/material'
+import { Avatar, Box, Typography, IconButton, Tooltip } from '@mui/material'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import LogoutIcon from '@mui/icons-material/Logout'
@@ -9,9 +9,20 @@ import NotificationBell from '../NotificationBell'
 import { useAuth } from '../../contexts/AuthContext'
 import { useThemeMode } from '../../contexts/ThemeContext'
 
-const profileLinkSx = { textDecoration: 'none', color: 'inherit', mx: 1, display: { xs: 'none', md: 'block' } }
+const profileLinkSx = {
+  display: { xs: 'none', md: 'flex' },
+  alignItems: 'center',
+  gap: 1,
+  minHeight: 44,
+  px: 1,
+  borderRadius: '12px',
+  textDecoration: 'none',
+  color: 'inherit',
+  '&:hover': { bgcolor: 'action.hover' },
+}
+const profileAvatarSx = { width: 30, height: 30, fontSize: 11, fontWeight: 700, bgcolor: 'primary.dark', color: '#fff' }
 /** Phones get an icon-only logout button so the header fits. */
-const logoutButtonSx = { minWidth: { xs: 0, sm: 64 }, px: { xs: 1, sm: 1.25 } }
+const logoutButtonSx = { minWidth: { xs: 40, sm: 64 }, px: { xs: 0, sm: 2 } }
 const logoutIconSx = { display: { xs: 'block', sm: 'none' } }
 const logoutLabelSx = { display: { xs: 'none', sm: 'inline' } }
 
@@ -45,12 +56,15 @@ export default function AccountActions({ user }) {
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-      <IconButton aria-label="Toggle color scheme" size="small" onClick={toggleMode} sx={{ color: 'inherit' }}>
-        {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
-      </IconButton>
+      <Tooltip title={mode === 'dark' ? 'Light theme' : 'Dark theme'}>
+        <IconButton aria-label="Toggle color scheme" onClick={toggleMode} sx={{ color: 'inherit' }}>
+          {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
+        </IconButton>
+      </Tooltip>
       <NotificationBell />
       <Box component={Link} to={`/users/${user.id}`} sx={profileLinkSx}>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        <Avatar aria-hidden="true" sx={profileAvatarSx}>{(user.username || '?').slice(0, 2).toUpperCase()}</Avatar>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {user.username}
         </Typography>
       </Box>

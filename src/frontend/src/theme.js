@@ -15,7 +15,7 @@ export default function createAppTheme(mode = 'light') {
   const colors = getModeColors(tokens, isDark)
 
   return createTheme({
-    palette: createPalette(mode, tokens, colors),
+    palette: createPalette(mode, tokens),
     typography: createTypography(tokens),
     shape: { borderRadius: BORDER_RADIUS },
     shadows,
