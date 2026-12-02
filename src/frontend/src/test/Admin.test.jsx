@@ -73,7 +73,8 @@ describe('Admin page', () => {
 
     expect(await screen.findByText('Wordle')).toBeInTheDocument()
     expect(screen.getByText('Tango')).toBeInTheDocument()
-    expect(screen.getByText('(link)')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Play' })).toHaveAttribute('href', 'https://wordle.test')
+    expect(screen.getAllByText(/Resets at .* local \(00:00 UTC\)/)).toHaveLength(2)
   })
 
   it('shows a snackbar when the games fail to load', async () => {

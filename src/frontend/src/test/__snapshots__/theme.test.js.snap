@@ -88,7 +88,8 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
               "style": {
                 "&.Mui-disabled": {
                   "border": 0,
-                  "opacity": 0.45,
+                  "boxShadow": "inset 0 0 0 1.5px #352a3b",
+                  "color": "#bcaeb8",
                 },
                 "&:hover": {
                   "background": "#2a2130",
@@ -548,7 +549,7 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
       "fontSize": "0.875rem",
       "fontWeight": 600,
-      "letterSpacing": "0.01em",
+      "letterSpacing": 0,
       "lineHeight": 1.75,
       "textTransform": "none",
     },
@@ -724,7 +725,8 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
               "style": {
                 "&.Mui-disabled": {
                   "border": 0,
-                  "opacity": 0.45,
+                  "boxShadow": "inset 0 0 0 1.5px #f0e4ea",
+                  "color": "#6b6070",
                 },
                 "&:hover": {
                   "background": "#fdf4f8",
@@ -1183,7 +1185,7 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
       "fontSize": "0.875rem",
       "fontWeight": 600,
-      "letterSpacing": "0.01em",
+      "letterSpacing": 0,
       "lineHeight": 1.75,
       "textTransform": "none",
     },

@@ -5,6 +5,7 @@ import imageUrl from '../../utils/imageUrl'
 import { placeholderGradient } from '../../styles/tokens'
 
 const PLACEHOLDER_OPACITY = 0.35
+const placeholderIconSx = { display: 'inline-block', fontSize: 'min(55cqh, 30cqw)', lineHeight: 1 }
 
 const plateSx = {
   position: 'relative',
@@ -13,6 +14,7 @@ const plateSx = {
   justifyContent: 'center',
   flexShrink: 0,
   overflow: 'hidden',
+  containerType: 'size',
   boxShadow: theme => `inset 0 0 0 1px ${theme.palette.divider}`,
   '& img': { display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' },
 }
@@ -33,7 +35,7 @@ export default function GamePlate({ game, width, height, radius = 1, padding = 0
     <Box sx={{ ...plateSx, ...plateBackground(hasImage, backdrop), width, height, borderRadius: radius, p: padding }}>
       {hasImage
         ? <img src={imageUrl(game.imageUrl)} alt={alt} onLoad={handleLoad} decoding="async" />
-        : <Box component="span" aria-hidden="true">🎮</Box>}
+        : <Box component="span" aria-hidden="true" sx={placeholderIconSx}>🎮</Box>}
     </Box>
   )
 }

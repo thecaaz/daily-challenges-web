@@ -1,14 +1,14 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`submitter name markup > keeps a linked submitter on the submission detail page 1`] = `"<h5 class="MuiTypography-root MuiTypography-h5 css-16xl4zq-MuiTypography-root">Submission — <a class="MuiBox-root css-nn640c" href="/users/105">player5</a></h5>"`;
+exports[`submitter name markup > keeps a linked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-4oamyt-MuiAvatar-root">PL</div><a class="MuiBox-root css-nn640c" href="/users/105">player5</a></span></h1>"`;
 
-exports[`submitter name markup > keeps a nameless unlinked submitter on the submission detail page 1`] = `"<h5 class="MuiTypography-root MuiTypography-h5 css-16xl4zq-MuiTypography-root">Submission — </h5>"`;
+exports[`submitter name markup > keeps a nameless unlinked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-1vb774w-MuiAvatar-root">?</div>Anonymous</span></h1>"`;
 
-exports[`submitter name markup > keeps an unlinked submitter on the submission detail page 1`] = `"<h5 class="MuiTypography-root MuiTypography-h5 css-16xl4zq-MuiTypography-root">Submission — player5</h5>"`;
+exports[`submitter name markup > keeps an unlinked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-1vb774w-MuiAvatar-root">PL</div>player5</span></h1>"`;
 
-exports[`submitter name markup > keeps linked and unlinked submitters on the compare page 1`] = `"<a class="MuiBox-root css-nn640c" href="/users/105"><h6 class="MuiTypography-root MuiTypography-h6 css-h9fkkg-MuiTypography-root">player5</h6></a>"`;
+exports[`submitter name markup > keeps linked and unlinked submitters on the compare page 1`] = `"<a class="MuiBox-root css-nn640c" href="/users/105"><span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap css-10ypbbh-MuiTypography-root">player5</span></a>"`;
 
-exports[`submitter name markup > keeps linked and unlinked submitters on the compare page 2`] = `"<div class="MuiBox-root css-1qocved"><h6 class="MuiTypography-root MuiTypography-h6 css-h9fkkg-MuiTypography-root">player6</h6></div>"`;
+exports[`submitter name markup > keeps linked and unlinked submitters on the compare page 2`] = `"<div class="MuiBox-root css-1yiqcox"><span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap css-10ypbbh-MuiTypography-root">player6</span></div>"`;
 
 exports[`submitter name markup > keeps linked, unlinked and nameless submitters in the admin table 1`] = `
 [

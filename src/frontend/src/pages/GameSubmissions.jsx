@@ -1,14 +1,17 @@
 import React from 'react'
 import { useParams, useLocation } from 'react-router-dom'
-import { Box, Fab, Tooltip, Typography } from '@mui/material'
+import { Box, Fab, Stack, Tooltip, Typography } from '@mui/material'
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows'
 import AppButton from '../components/ui/AppButton'
 import HiddenScoresCard from '../components/ui/HiddenScoresCard'
 import NotFound from '../components/ui/NotFound'
 import Loading from '../components/ui/Loading'
+import PageHeader from '../components/ui/PageHeader'
 import GameHeader from '../components/GameHeader'
 import GameSubmissionsToolbar from '../components/GameSubmissions/GameSubmissionsToolbar'
 import GameSubmissionsList from '../components/GameSubmissions/GameSubmissionsList'
+import SubmissionsSection from '../components/GameSubmissions/SubmissionsSection'
+import SubmitScoreButton from '../components/GameSubmissions/SubmitScoreButton'
 import useGame from '../hooks/useGame'
 import useSelectedScoringDay from '../hooks/useSelectedScoringDay'
 import useSubmissionPages from '../hooks/useSubmissionPages'
@@ -45,23 +48,32 @@ export default function GameSubmissions() {
   const hiddenScoresCard = <HiddenScoresCard gameId={game.id} search={location.search || ''} />
 
   return (
-    <div>
-      <GameHeader game={game} onExpire={refreshGame} />
-      <GameSubmissionsToolbar
-        game={game}
-        day={{ availableDates, selectedDate, selectDate }}
-        compare={compare}
-        canOfferCompare={canOfferCompare}
-        hasSubmitted={hasSubmittedForSelectedDay}
+    <Box>
+      <PageHeader
+        eyebrow="Submissions"
+        title={game.name}
+        actions={<>
+          <AppButton to="/" variant="outlined">Back</AppButton>
+          <SubmitScoreButton gameId={game.id} hasSubmitted={hasSubmittedForSelectedDay} />
+        </>}
       />
-      {isLatestHidden ? hiddenScoresCard : (
-        <>
-          {showsHiddenScoresNotice && hiddenScoresCard}
-          <GameSubmissionsList list={list} compare={compare} />
-        </>
-      )}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <GameHeader game={game} onExpire={refreshGame} />
+        <SubmissionsSection
+          selectedDate={selectedDate}
+          currentScoringDay={currentScoringDay}
+          toolbar={<GameSubmissionsToolbar day={{ availableDates, selectedDate, selectDate }} compare={compare} canOfferCompare={canOfferCompare} />}
+        >
+          {isLatestHidden ? hiddenScoresCard : (
+            <Stack spacing={1.5}>
+              {showsHiddenScoresNotice && hiddenScoresCard}
+              <GameSubmissionsList list={list} compare={compare} />
+            </Stack>
+          )}
+        </SubmissionsSection>
+      </Box>
       {compare.canCompare && <CompareFab onClick={compare.compare} />}
-    </div>
+    </Box>
   )
 }
 
@@ -77,7 +89,7 @@ function GameLoadError({ onRetry }) {
 function CompareFab({ onClick }) {
   return (
     <Tooltip title="Compare selected submissions">
-      <Fab color="primary" onClick={onClick} sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: (theme) => theme.zIndex.modal }}>
+      <Fab color="primary" onClick={onClick} sx={{ position: 'fixed', bottom: 24, right: 24, zIndex: (theme) => theme.zIndex.modal}}>
         <CompareArrowsIcon />
       </Fab>
     </Tooltip>

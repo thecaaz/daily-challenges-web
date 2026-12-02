@@ -1,71 +1,78 @@
 import React from 'react'
-import { Grid, Typography, Skeleton, Box, Chip, Card } from '@mui/material'
+import { Box, Chip, Paper, Skeleton, Typography } from '@mui/material'
 import GameCard from '../components/ui/GameCard/GameCard'
 import AppButton from '../components/ui/AppButton'
+import PageHeader from '../components/ui/PageHeader'
 import useGames from '../hooks/useGames'
+import { surfaceRadius } from '../styles/tokens'
+
+const SKELETON_CARD_COUNT = 6
+const gridSx = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 290px), 1fr))', gap: 2.5 }
+const noticeSx = { borderRadius: surfaceRadius.card, textAlign: 'center', py: { xs: 6, sm: 8 }, px: 2 }
+const noticeTitleSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 700, fontSize: 24, mb: 0.5 }
 
 export default function Games() {
   const { games, loading, error, retry } = useGames()
-
-  if (error) {
-    return (
-      <Box sx={{ textAlign: 'center', py: 10 }}>
-        <Typography variant="h5" gutterBottom>Couldn't load the games</Typography>
-        <Typography sx={{ color: 'text.secondary', mb: 2 }}>Please check your connection and try again.</Typography>
-        <AppButton onClick={retry}>Retry</AppButton>
-      </Box>
-    )
-  }
-
-  if (loading && games.length === 0) {
-    return (
-      <Grid container spacing={3}>
-        {[1, 2, 3, 4, 5, 6].map(i => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={i}>
-            <Card>
-              <Skeleton variant="rectangular" height={180} />
-              <Box sx={{ p: 2 }}>
-                <Skeleton width="60%" height={28} />
-                <Skeleton width="40%" height={20} sx={{ mt: 1 }} />
-              </Box>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
-    )
-  }
-
-  if (games.length === 0) {
-    return (
-      <Box sx={{ textAlign: 'center', py: 10 }}>
-        <Typography variant="h1" sx={{ fontSize: '3rem', mb: 1 }}>🎮</Typography>
-        <Typography variant="h5" gutterBottom>No games yet</Typography>
-        <Typography sx={{ color: 'text.secondary' }}>Check back soon — challenges are coming!</Typography>
-      </Box>
-    )
-  }
-
-  const gameCountLabel = `${games.length} game${games.length !== 1 ? 's' : ''}`
+  const isFirstLoad = loading && games.length === 0
+  const showsCount = !error && games.length > 0
 
   return (
-    <>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-        <Typography variant="h5" component="h1">Todays Challenges</Typography>
-        <Chip
-          label={gameCountLabel}
-          size="small"
-          color="primary"
-          sx={{ fontWeight: 700 }}
-        />
-      </Box>
+    <Box>
+      <PageHeader
+        eyebrow="Today's challenges"
+        title="Games"
+        subtitle="Play a game, submit your score, and see where you stand before it resets."
+        actions={showsCount && <GameCount count={games.length} />}
+      />
+      <GamesContent games={games} error={error} isFirstLoad={isFirstLoad} onRetry={retry} />
+    </Box>
+  )
+}
 
-      <Grid container spacing={3}>
-        {games.map(game => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={game.id}>
-            <GameCard game={game} />
-          </Grid>
-        ))}
-      </Grid>
-    </>
+function GamesContent({ games, error, isFirstLoad, onRetry }) {
+  if (error) {
+    return (
+      <Notice title="Couldn't load the games" text="Please check your connection and try again.">
+        <AppButton onClick={onRetry} sx={{ mt: 2 }}>Retry</AppButton>
+      </Notice>
+    )
+  }
+  if (isFirstLoad) return <GamesSkeleton />
+  if (games.length === 0) return <Notice icon="🎮" title="No games yet" text="Check back soon — challenges are coming!" />
+
+  return (
+    <Box sx={gridSx}>
+      {games.map(game => <GameCard key={game.id} game={game} />)}
+    </Box>
+  )
+}
+
+function GameCount({ count }) {
+  return <Chip label={`${count} game${count !== 1 ? 's' : ''}`} color="primary" sx={{ fontWeight: 700 }} />
+}
+
+function Notice({ icon, title, text, children }) {
+  return (
+    <Paper elevation={0} sx={noticeSx}>
+      {icon && <Typography aria-hidden="true" sx={{ fontSize: 48, lineHeight: 1, mb: 1 }}>{icon}</Typography>}
+      <Typography component="h2" sx={noticeTitleSx}>{title}</Typography>
+      <Typography sx={{ color: 'text.secondary' }}>{text}</Typography>
+      {children}
+    </Paper>
+  )
+}
+
+function GamesSkeleton() {
+  return (
+    <Box sx={gridSx} aria-busy="true" aria-label="Loading games">
+      {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
+        <Paper key={index} elevation={0} sx={{ borderRadius: surfaceRadius.card, p: 1.5 }}>
+          <Skeleton variant="rounded" height={112} sx={{ borderRadius: surfaceRadius.tile }} />
+          <Skeleton width="55%" height={30} sx={{ mt: 1.5 }} />
+          <Skeleton width="80%" height={26} />
+          <Skeleton variant="rounded" width={140} height={34} sx={{ mt: 1.5, borderRadius: 999 }} />
+        </Paper>
+      ))}
+    </Box>
   )
 }

@@ -48,7 +48,7 @@ describe('submitter name markup', () => {
 
     renderAt('/submission/5', '/submission/:id', <SubmissionDetail />)
 
-    expect((await screen.findByText(/^Submission —/)).outerHTML).toMatchSnapshot()
+    expect((await screen.findByRole('heading', { level: 1 })).outerHTML).toMatchSnapshot()
   })
 
   it('keeps linked and unlinked submitters on the compare page', async () => {

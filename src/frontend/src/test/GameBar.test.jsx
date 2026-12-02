@@ -15,6 +15,8 @@ vi.mock('../contexts/ThemeContext', () => ({
 }))
 vi.mock('../components/NotificationBell', () => ({ default: () => <div data-testid="bell" /> }))
 vi.mock('../components/VersionBadge', () => ({ default: () => <div data-testid="version" /> }))
+vi.mock('../hooks/useReleaseInfo', () => ({ default: () => ({ version: '1.30.0', rawVersion: '1.30.0+abc' }) }))
+vi.mock('../hooks/useChangelog', () => ({ default: () => ({ changelog: '## Notes', loading: false }) }))
 
 import GameBar from '../components/GameBar'
 
@@ -104,6 +106,42 @@ describe('GameBar', () => {
 
     await waitFor(() => expect(document.querySelector('.MuiDrawer-paper')).not.toBeNull())
     expect(within(document.querySelector('.MuiDrawer-paper')).getByRole('link', { name: 'Friends' })).toHaveAttribute('href', '/friends')
+  })
+
+  async function openDrawer() {
+    fireEvent.click(screen.getByRole('button', { name: 'open navigation' }))
+    await waitFor(() => expect(document.querySelector('.MuiDrawer-paper')).not.toBeNull())
+    return within(document.querySelector('.MuiDrawer-paper'))
+  }
+
+  it('marks the current page in the drawer and links the profile in its footer', async () => {
+    renderBar('/games')
+
+    const drawer = await openDrawer()
+
+    expect(drawer.getByRole('link', { name: 'Games' })).toHaveAttribute('aria-current', 'page')
+    expect(drawer.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+    expect(drawer.getByRole('link', { name: /ann · profile/ })).toHaveAttribute('href', '/users/4')
+  })
+
+  it('closes the drawer with its close button', async () => {
+    renderBar()
+    const drawer = await openDrawer()
+
+    fireEvent.click(drawer.getByRole('button', { name: 'Close navigation' }))
+
+    await waitFor(() => expect(document.querySelector('.MuiDrawer-paper')).toBeNull())
+  })
+
+  it('opens the changelog from the version in the drawer footer', async () => {
+    renderBar()
+    const drawer = await openDrawer()
+
+    fireEvent.click(drawer.getByRole('button', { name: /v1\.30\.0 · What's new/ }))
+
+    expect(await screen.findByText('Changelog — 1.30.0')).toBeInTheDocument()
+    expect(screen.getByText('Full: 1.30.0+abc')).toBeInTheDocument()
+    await waitFor(() => expect(document.querySelector('.MuiDrawer-paper')).toBeNull())
   })
 
   it('lists the main pages in the inline nav and marks the current one', () => {

@@ -2,7 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { Box, Typography } from '@mui/material'
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports'
-import { brandIcon } from '../../styles/tokens'
+import { brandIcon, brandTileBackground } from '../../styles/tokens'
 
 const logoLinkSx = {
   display: 'flex',
@@ -24,7 +24,7 @@ const logoIconSx = {
   placeItems: 'center',
   flexShrink: 0,
   borderRadius: '12px',
-  background: brandIcon.background,
+  background: brandTileBackground,
   color: brandIcon.color,
   boxShadow: brandIcon.shadow,
 }

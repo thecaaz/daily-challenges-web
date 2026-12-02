@@ -1,7 +1,11 @@
 import React from 'react'
-import { Box, Typography, CircularProgress } from '@mui/material'
+import { Box, CircularProgress, Typography } from '@mui/material'
 import useAchievements from '../../hooks/useAchievements'
+import SectionCard from '../ui/SectionCard'
 import AchievementBadge from './AchievementBadge'
+import { plainListSx } from '../Friends/socialStyles'
+
+const badgeGridSx = { ...plainListSx, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))', gap: 1, px: 0.5, pb: 0.5 }
 
 export default function AchievementsGrid({ userId }) {
   const { achievements, loading } = useAchievements(userId)
@@ -13,23 +17,23 @@ export default function AchievementsGrid({ userId }) {
   const locked = achievements.filter(achievement => !achievement.unlockedAt)
 
   return (
-    <Box>
-      <Typography variant="h6" gutterBottom>
-        Achievements
-        {unlocked.length > 0 && (
-          <Typography component="span" variant="body2" sx={{ color: 'text.secondary', ml: 1 }}>
-            {unlocked.length}/{achievements.length}
-          </Typography>
-        )}
-      </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        {unlocked.map(achievement => (
-          <AchievementBadge key={achievement.achievementId} achievement={achievement} />
-        ))}
-        {locked.map(achievement => (
-          <AchievementBadge key={achievement.achievementId} achievement={achievement} />
+    <SectionCard title="Achievements" action={<UnlockedCount unlocked={unlocked.length} total={achievements.length} />} isList={false}>
+      <Box component="ul" aria-label="Achievements" sx={badgeGridSx}>
+        {[...unlocked, ...locked].map(achievement => (
+          <Box component="li" key={achievement.achievementId}>
+            <AchievementBadge achievement={achievement} />
+          </Box>
         ))}
       </Box>
-    </Box>
+    </SectionCard>
+  )
+}
+
+function UnlockedCount({ unlocked, total }) {
+  if (unlocked === 0) return null
+  return (
+    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+      <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>{unlocked}/{total}</Box> unlocked
+    </Typography>
   )
 }

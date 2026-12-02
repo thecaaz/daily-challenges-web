@@ -41,6 +41,8 @@ function routeGets(routes) {
   })
 }
 
+const statValue = label => screen.getByText(label).previousSibling
+
 describe('UserProfileHeader', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -62,10 +64,10 @@ describe('UserProfileHeader', () => {
     inRouter(<UserProfileHeader profile={profile} />)
 
     expect(screen.getByRole('link', { name: 'carol' })).toHaveAttribute('href', '/users/7')
-    expect(screen.getByText('Level 4')).toBeInTheDocument()
-    expect(screen.getByText(`${(1234).toLocaleString()} XP`)).toBeInTheDocument()
-    expect(screen.getByText('Streak: 5')).toBeInTheDocument()
-    expect(screen.getByText('Last: just now')).toBeInTheDocument()
+    expect(statValue('Level')).toHaveTextContent('4')
+    expect(statValue('Total XP')).toHaveTextContent((1234).toLocaleString())
+    expect(statValue('Day streak')).toHaveTextContent('5')
+    expect(statValue('Last played')).toHaveTextContent('just now')
     expect(screen.getByText('30/100 XP (70 to go) — 30%')).toBeInTheDocument()
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30')
   })
@@ -75,10 +77,10 @@ describe('UserProfileHeader', () => {
 
     expect(screen.getByText('user')).toBeInTheDocument()
     expect(screen.queryByRole('link')).toBeNull()
-    expect(screen.getByText('Level 1')).toBeInTheDocument()
-    expect(screen.getByText('0 XP')).toBeInTheDocument()
-    expect(screen.getByText('Streak: 0')).toBeInTheDocument()
-    expect(screen.queryByText(/^Last:/)).toBeNull()
+    expect(statValue('Level')).toHaveTextContent('1')
+    expect(statValue('Total XP')).toHaveTextContent('0')
+    expect(statValue('Day streak')).toHaveTextContent('0')
+    expect(statValue('Last played')).toHaveTextContent('never')
     expect(screen.getByText('0/0 XP (0 to go) — 0%')).toBeInTheDocument()
   })
 })
@@ -107,7 +109,7 @@ describe('TopGamesList', () => {
     expect(screen.getByRole('link', { name: 'Wordle' })).toHaveAttribute('href', '/games/3')
     expect(screen.getByText('Plays: 12')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '4' })).toHaveAttribute('href', '/submission/99')
-    expect(screen.getByText('Last played: just now')).toBeInTheDocument()
+    expect(screen.getByText('Best score · last played just now')).toBeInTheDocument()
     expect(screen.getByText('lower is better')).toBeInTheDocument()
   })
 
@@ -117,10 +119,10 @@ describe('TopGamesList', () => {
       { gameId: 5 },
     ]} />)
 
-    expect(screen.getByText('Best: 7')).toBeInTheDocument()
+    expect(screen.getByText('7')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '7' })).toBeNull()
-    expect(screen.getByText('Game')).toBeInTheDocument()
-    expect(screen.getByText('Best: —')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Game' })).toHaveAttribute('href', '/games/5')
+    expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.getAllByText('Plays: 0')).toHaveLength(2)
   })
 

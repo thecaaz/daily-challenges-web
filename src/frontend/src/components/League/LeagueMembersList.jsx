@@ -1,10 +1,10 @@
 import React from 'react'
-import {
-  Box, List, ListItem, ListItemText, ListItemAvatar, Avatar,
-  IconButton, Chip, Divider, Tooltip,
-} from '@mui/material'
+import { Chip, IconButton, Tooltip } from '@mui/material'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined'
-import UserLink from '../ui/UserLink'
+import PersonRow from '../Friends/PersonRow'
+import { RowList } from '../Friends/ListRow'
+
+const ownerChipSx = { ml: 1, height: 20, fontSize: '0.68rem', verticalAlign: 'middle' }
 
 /**
  * League members. When `canRemoveMembers`, every member other than the
@@ -14,41 +14,28 @@ export default function LeagueMembersList({ league, currentUserId, canRemoveMemb
   const members = league.members || []
 
   return (
-    <List disablePadding>
-      {members.map((member, index) => (
-        <React.Fragment key={member.userId}>
-          {index > 0 && <Divider />}
-          <MemberRow
-            member={member}
-            isLeagueOwner={member.role === 'owner' || member.userId === league.ownerId}
-            canRemove={canRemoveMembers && member.userId !== currentUserId}
-            onRemove={onRemove}
-          />
-        </React.Fragment>
+    <RowList label="Members">
+      {members.map(member => (
+        <MemberRow
+          key={member.userId}
+          member={member}
+          isLeagueOwner={member.role === 'owner' || member.userId === league.ownerId}
+          canRemove={canRemoveMembers && member.userId !== currentUserId}
+          onRemove={onRemove}
+        />
       ))}
-    </List>
+    </RowList>
   )
 }
 
 function MemberRow({ member, isLeagueOwner, canRemove, onRemove }) {
-  const initial = member.username?.[0]?.toUpperCase()
-
   return (
-    <ListItem disablePadding sx={{ py: 0.5 }}>
-      <ListItemAvatar>
-        <Avatar sx={{ width: 32, height: 32, fontSize: 14 }}>
-          {initial}
-        </Avatar>
-      </ListItemAvatar>
-      <ListItemText
-        primary={
-          <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <UserLink userId={member.userId}>{member.username}</UserLink>
-            {isLeagueOwner && <Chip label="Owner" size="small" color="primary" />}
-          </Box>
-        }
-        secondary={`Level ${member.level} · Streak ${member.streak}`}
-      />
+    <PersonRow
+      userId={member.userId}
+      username={member.username}
+      badge={isLeagueOwner && <Chip label="Owner" size="small" color="primary" sx={ownerChipSx} />}
+      secondary={`Level ${member.level} · Streak ${member.streak}`}
+    >
       {canRemove && (
         <Tooltip title="Remove member">
           <IconButton size="small" onClick={() => onRemove(member.userId, member.username)}>
@@ -56,6 +43,7 @@ function MemberRow({ member, isLeagueOwner, canRemove, onRemove }) {
           </IconButton>
         </Tooltip>
       )}
-    </ListItem>
+    </PersonRow>
   )
 }
+

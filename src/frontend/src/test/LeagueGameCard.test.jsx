@@ -38,10 +38,10 @@ describe('LeagueGameCard', () => {
 
     expect(screen.getByText('🎮')).toBeInTheDocument()
     expect(screen.getByText('1 play')).toBeInTheDocument()
-    expect(screen.getByText('My best: Not played')).toBeInTheDocument()
+    expect(screen.getByText('Not played')).toBeInTheDocument()
     expect(screen.getByText('Not played recently')).toBeInTheDocument()
-    expect(screen.queryByText(/rank$/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/^Top:/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/^Rank/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Top score')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Recent plays' })).not.toBeInTheDocument()
   })
 
@@ -49,19 +49,25 @@ describe('LeagueGameCard', () => {
     renderCard({ iconUrl: '/icons/w.png', playCount: 1200, topScore: 99, myBestScore: 42, myRank: 2, lastPlayedAt: new Date().toISOString() })
 
     expect(screen.getByAltText('Wordle')).toBeInTheDocument()
-    expect(screen.getByText('#2 rank')).toBeInTheDocument()
-    expect(screen.getByText('Top: 99')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rank 2' })).toBeInTheDocument()
+    expect(screen.getByText('Top score').previousSibling).toHaveTextContent('99')
     expect(screen.getByText(/plays$/)).toBeInTheDocument()
-    expect(screen.getByText('My best: 42')).toBeInTheDocument()
+    expect(screen.getByText('My best').previousSibling).toHaveTextContent('42')
     expect(screen.getByText(/^Last played /)).toBeInTheDocument()
-    expect(screen.queryByTestId('EmojiEventsIcon')).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Leader' })).not.toBeInTheDocument()
   })
 
-  it('marks the top-ranked player with a trophy', () => {
+  it('marks the top-ranked player with a crown', () => {
     renderCard({ myRank: 1 })
 
-    expect(screen.getByText('#1 rank')).toBeInTheDocument()
-    expect(screen.getByTestId('EmojiEventsIcon')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rank 1' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Leader' })).toBeInTheDocument()
+  })
+
+  it('shows a rank below the podium as a number', () => {
+    renderCard({ myRank: 5 })
+
+    expect(screen.getByLabelText('Rank 5')).toHaveTextContent('#5')
   })
 
   it('links the game name to the game page', () => {
@@ -73,7 +79,7 @@ describe('LeagueGameCard', () => {
   it('selects the game when the card is clicked', () => {
     const onSelect = renderCard()
 
-    fireEvent.click(screen.getByText('My best: Not played'))
+    fireEvent.click(screen.getByText('Not played'))
 
     expect(onSelect).toHaveBeenCalledWith(3)
   })

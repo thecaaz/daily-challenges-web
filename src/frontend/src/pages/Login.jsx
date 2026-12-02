@@ -24,7 +24,7 @@ export default function Login() {
 
   return (
     <AuthForm
-      heading={{ icon: '🎮', title: 'Welcome back!', subtitle: 'Log in to track your scores and climb the leaderboard.' }}
+      heading={{ title: 'Welcome back!', subtitle: 'Log in to track your scores and climb the leaderboard.' }}
       submitLabels={{ idle: 'Login', loading: 'Logging in…' }}
       alternative={{ prefix: 'No account?', text: 'Register here', to: withRedirect('/register', redirect) }}
       credentials={LOGIN_CREDENTIALS}

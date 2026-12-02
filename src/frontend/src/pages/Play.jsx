@@ -2,7 +2,9 @@ import React, { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Alert, Box, CircularProgress, Typography, IconButton, Tooltip } from '@mui/material'
 import FullscreenIcon from '@mui/icons-material/Fullscreen'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import AppButton from '../components/ui/AppButton'
+import PageHeader from '../components/ui/PageHeader'
 import NotFound from '../components/ui/NotFound'
 import useRequireAuth from '../hooks/useRequireAuth'
 import useGame from '../hooks/useGame'
@@ -50,34 +52,33 @@ export default function Play() {
   const canMaximize = !isMaximized && !showSubmission
   const hasCaptureFailed = showSubmission && Boolean(captureError)
 
+  const controls = (
+    <>
+      <AppButton href={url} target="_blank" rel="noopener noreferrer" variant="outlined" endIcon={<OpenInNewIcon />}>Open in new tab</AppButton>
+      {canSubmit && (
+        <AppButton onClick={submitScore} variant="contained" disabled={capturing}>
+          {capturing ? 'Capturing…' : 'Submit score'}
+        </AppButton>
+      )}
+      {canMaximize && (
+        <Tooltip title="Maximize">
+          <IconButton onClick={() => setIsMaximized(true)} aria-label="Maximize" sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <FullscreenIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
+    </>
+  )
+
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 2 }}>
-        <Typography variant="h5">{game.name}</Typography>
-        {url && (
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <AppButton href={url} target="_blank" rel="noopener noreferrer" variant="outlined">Open in new tab</AppButton>
-            {canSubmit && (
-              <AppButton onClick={submitScore} variant="contained" disabled={capturing}>
-                {capturing ? 'Capturing…' : 'Submit score'}
-              </AppButton>
-            )}
-            {canMaximize && (
-              <Tooltip title="Maximize">
-                <IconButton onClick={() => setIsMaximized(true)} size="small" aria-label="Maximize">
-                  <FullscreenIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Box>
-        )}
-      </Box>
+      <PageHeader eyebrow="Play" title={game.name} actions={url && controls} />
 
       {hasCaptureFailed && (
         <Alert severity="warning" sx={{ mb: 2 }}>Automatic capture failed ({captureError}). Enter the score and add a screenshot manually.</Alert>
       )}
 
-      {!url && <Typography>No playable URL for this game.</Typography>}
+      {!url && <Typography sx={{ color: 'text.secondary' }}>No playable URL for this game.</Typography>}
       {isPlaying && (
         <GameIframePlayer src={url} title={game.name} iframeRef={iframeRef} isMaximized={isMaximized} onRestore={() => setIsMaximized(false)} />
       )}

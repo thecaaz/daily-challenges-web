@@ -9,8 +9,8 @@ function toKey(day) {
 }
 
 const selectedDaySx = { bgcolor: 'primary.main', color: 'primary.contrastText' }
-/** Outlined in the text colour, so the highlight is visible in both light and dark mode. */
-const dayWithScoresSx = { bgcolor: 'transparent', color: 'text.primary', border: '1px solid', borderColor: 'text.secondary', fontWeight: 700 }
+/** The accent's soft tint, readable in both light and dark mode. */
+const dayWithScoresSx = { bgcolor: 'primary.light', color: 'primary.dark', fontWeight: 700, '&:hover': { bgcolor: 'primary.light' } }
 
 function dayHighlightSx(selected, isAvailable) {
   if (selected) return selectedDaySx

@@ -43,8 +43,8 @@ function LeaderboardFilters({ leaderboardState }) {
   const { games, selectedGameId, displayedDay, changeGame, changeDay } = leaderboardState
 
   return (
-    <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-      <FormControl size="small" sx={{ minWidth: 180 }}>
+    <Box sx={{ display: 'flex', gap: 1.5, mb: 2, flexWrap: 'wrap' }}>
+      <FormControl size="small" sx={{ flex: '1 1 180px', maxWidth: { sm: 280 } }}>
         <InputLabel>Game</InputLabel>
         <Select value={selectedGameId} label="Game" onChange={e => changeGame(e.target.value)}>
           {games.map(game => (
@@ -59,6 +59,7 @@ function LeaderboardFilters({ leaderboardState }) {
         value={displayedDay}
         onChange={e => changeDay(e.target.value)}
         slotProps={{ inputLabel: { shrink: true } }}
+        sx={{ flex: '1 1 150px', maxWidth: { sm: 200 } }}
       />
     </Box>
   )

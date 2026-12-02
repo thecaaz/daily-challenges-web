@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { Typography } from '@mui/material'
+import { Box } from '@mui/material'
 import parseUtcDate from '../utils/parseUtcDate'
-import { onImageText } from '../styles/tokens'
 import { formatHms } from '../utils/formatDuration'
 
 const TICK_MS = 1000
-const captionSx = { color: onImageText.caption }
+const countdownSx = { fontVariantNumeric: 'tabular-nums' }
 
 /**
  * Small grace period after the reset before `onExpire` fires, so the server has
@@ -14,7 +13,8 @@ const captionSx = { color: onImageText.caption }
 const EXPIRE_GRACE_MS = 1500
 
 /**
- * Counts down to `targetDate` (UTC). Calls `onExpire` once per target date when
+ * Counts down to `targetDate` (UTC), as plain text in the surrounding colour
+ * (e.g. inside a pill). Calls `onExpire` once per target date when
  * the countdown reaches zero, so the parent can refetch the game; a stale
  * target never loops.
  */
@@ -23,18 +23,12 @@ export default function Countdown({ targetDate, onExpire }) {
 
   if (remaining === null) return null
 
-  if (remaining === 0) {
-    return (
-      <Typography variant="caption" sx={captionSx}>
-        Reset complete!
-      </Typography>
-    )
-  }
+  if (remaining === 0) return <Box component="span">Reset complete!</Box>
 
   return (
-    <Typography variant="caption" sx={captionSx}>
+    <Box component="span" sx={countdownSx}>
       Resets in {formatHms(remaining)}
-    </Typography>
+    </Box>
   )
 }
 

@@ -1,6 +1,7 @@
 import React from 'react'
-import { Box, Typography, TextField, Button, CircularProgress, Paper } from '@mui/material'
+import { Box, TextField, Button, CircularProgress, Typography } from '@mui/material'
 import PersonAddIcon from '@mui/icons-material/PersonAdd'
+import SectionCard from '../ui/SectionCard'
 
 /** `friendRequest` is the state returned by useSendFriendRequest. */
 export default function AddFriendForm({ friendRequest }) {
@@ -12,22 +13,26 @@ export default function AddFriendForm({ friendRequest }) {
   }
 
   return (
-    <Paper sx={{ p: 2, mb: 3 }}>
-      <Typography variant="h6" gutterBottom>Add Friend by Username</Typography>
-      <Box sx={{ display: 'flex', gap: 1 }}>
-        <TextField
-          size="small"
-          label="Username"
-          value={username}
-          onChange={event => setUsername(event.target.value)}
-          onKeyDown={handleKeyDown}
-          disabled={isSending}
-          sx={{ flex: 1 }}
-        />
-        <Button variant="contained" startIcon={sendIcon} onClick={send} disabled={!canSend}>
-          Send Request
-        </Button>
+    <SectionCard title="Add a friend" isList={false}>
+      <Box sx={{ px: 0.5, pb: 0.5 }}>
+        <Typography variant="caption" component="p" sx={{ color: 'text.secondary', mb: 1.5 }}>
+          Send a request by username. Friends show up on your dashboard and in today's tables.
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+          <TextField
+            size="small"
+            label="Username"
+            value={username}
+            onChange={event => setUsername(event.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={isSending}
+            sx={{ flex: '1 1 160px' }}
+          />
+          <Button variant="contained" startIcon={sendIcon} onClick={send} disabled={!canSend}>
+            Send Request
+          </Button>
+        </Box>
       </Box>
-    </Paper>
+    </SectionCard>
   )
 }

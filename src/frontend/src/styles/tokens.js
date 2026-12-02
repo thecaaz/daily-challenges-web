@@ -74,6 +74,9 @@ export const surfaceRadius = { card: '24px', tile: '18px', tab: '16px', item: '1
 /** Podium badges of today's ranks (1st to 3rd) with dark numbers on them; the same in both modes. */
 export const podiumColors = { 1: '#ffd166', 2: '#c9c9d3', 3: '#e9b48f', ink: '#24192b' }
 
+/** The leader's ♛ and gold accents on text: darker gold in light mode so it reads on white. */
+export const leaderCrownColor = theme => (theme.palette.mode === 'dark' ? podiumColors[1] : '#b07c00')
+
 /**
  * One colour per game, picked by game id, for its dial arc, tab ring and
  * favourites segment. Dark mode uses lighter tints of the same hues.
@@ -108,12 +111,6 @@ export const chartTooltip = {
   cursorFill: 'rgba(255,255,255,0.05)',
 }
 
-/** Text over the darkened game-header image; the same in both modes. */
-export const onImageText = {
-  body: 'rgba(255,255,255,0.9)',
-  caption: 'rgba(255,255,255,0.7)',
-}
-
 
 /** Neutral frame around screenshots and image previews; the same in both modes. */
 export const imageFrame = {
@@ -124,9 +121,13 @@ export const imageFrame = {
 /** The app icon tile in the header; the same in both modes. */
 export const brandIcon = {
   background: '#24192b',
+  darkModeBackground: '#3a2a44',
   color: '#ffd166',
   shadow: '0 4px 12px rgba(36,25,43,0.25)',
 }
+
+/** The brand tile's background, lifted in dark mode so it stays visible on the dark app bar. */
+export const brandTileBackground = theme => (theme.palette.mode === 'dark' ? brandIcon.darkModeBackground : brandIcon.background)
 
 /**
  * Diagonal accent-to-accent2 (pink to yellow) wash behind a game without an

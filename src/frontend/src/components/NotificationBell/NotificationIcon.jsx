@@ -1,23 +1,57 @@
 import React from 'react'
-import { Chip } from '@mui/material'
+import { Box } from '@mui/material'
 import NotificationsIcon from '@mui/icons-material/Notifications'
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
 import PersonAddIcon from '@mui/icons-material/PersonAdd'
 import GroupsIcon from '@mui/icons-material/Groups'
 import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
-import { winnerGold } from '../../styles/tokens'
+import tokens from '../../styles/tokens'
 import { ACHIEVEMENT_TYPE, DAY_WIN_TYPE, isFriendType, isLeagueType } from './notificationTypes'
 
-const iconSx = { fontSize: '1.2rem' }
-const winnerIconSx = { color: winnerGold, fontSize: '1.3rem' }
-const rankChipSx = { fontWeight: 700, fontSize: '0.65rem', height: 20 }
+const iconSx = { fontSize: 18 }
 
-/** Trophy for a day win, the rank for a placement, otherwise an icon per type. */
-export default function NotificationIcon({ n }) {
-  if (n.type === DAY_WIN_TYPE) return <EmojiEventsIcon sx={winnerIconSx} />
-  if (n.rank != null) return <Chip label={`#${n.rank}`} size="small" sx={rankChipSx} />
-  if (isFriendType(n.type)) return <PersonAddIcon color="action" sx={iconSx} />
-  if (isLeagueType(n.type)) return <GroupsIcon color="action" sx={iconSx} />
-  if (n.type === ACHIEVEMENT_TYPE) return <MilitaryTechIcon color="action" sx={iconSx} />
-  return <NotificationsIcon color="action" sx={iconSx} />
+/**
+ * A round badge: a gold trophy for a day win, the rank for a placement,
+ * otherwise an icon per type. On an unread (tinted) row the badge is plain surface.
+ */
+export default function NotificationIcon({ n, isRead = true }) {
+  const isWin = n.type === DAY_WIN_TYPE
+  return (
+    <Box component="span" aria-hidden="true" sx={badgeSx(isWin, isRead)}>
+      <NotificationGlyph n={n} isWin={isWin} />
+    </Box>
+  )
+}
+
+function NotificationGlyph({ n, isWin }) {
+  if (isWin) return <EmojiEventsIcon sx={iconSx} />
+  if (n.rank != null) return `#${n.rank}`
+  if (isFriendType(n.type)) return <PersonAddIcon sx={iconSx} />
+  if (isLeagueType(n.type)) return <GroupsIcon sx={iconSx} />
+  if (n.type === ACHIEVEMENT_TYPE) return <MilitaryTechIcon sx={iconSx} />
+  return <NotificationsIcon sx={iconSx} />
+}
+
+function badgeSx(isWin, isRead) {
+  return theme => {
+    const modeTokens = tokens(theme.palette.mode)
+    return {
+      width: 34,
+      height: 34,
+      flexShrink: 0,
+      display: 'grid',
+      placeItems: 'center',
+      borderRadius: '50%',
+      fontFamily: "'Baloo 2', 'Poppins', sans-serif",
+      fontWeight: 800,
+      fontSize: 13,
+      color: isWin ? modeTokens.goldInk : modeTokens.muted,
+      bgcolor: badgeBackground(modeTokens, isWin, isRead),
+    }
+  }
+}
+
+function badgeBackground(modeTokens, isWin, isRead) {
+  if (isWin) return modeTokens.goldSoft
+  return isRead ? modeTokens.surface2 : modeTokens.surface
 }

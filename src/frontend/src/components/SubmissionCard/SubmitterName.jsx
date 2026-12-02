@@ -6,8 +6,8 @@ import stopCardNavigation from './stopCardNavigation'
 const ANONYMOUS_NAME = 'Anonymous'
 const ACTIVATION_KEYS = ['Enter', ' ']
 
-const nameSx = { fontWeight: 700, lineHeight: 1.2 }
-const profileLinkSx = { ...nameSx, cursor: 'pointer', color: 'primary.main', textDecoration: 'underline' }
+const nameSx = { fontWeight: 600, lineHeight: 1.3, minWidth: 0 }
+const profileLinkSx = { ...nameSx, cursor: 'pointer', color: 'text.primary', '&:hover, &:focus-visible': { color: 'primary.main', textDecoration: 'underline' } }
 
 /** Submitter name; links to the profile without triggering the card's own link. */
 export default function SubmitterName({ submission }) {
@@ -15,7 +15,7 @@ export default function SubmitterName({ submission }) {
   const name = submission.username ?? ANONYMOUS_NAME
 
   if (!submission.userId) {
-    return <Typography variant="subtitle1" sx={nameSx}>{name}</Typography>
+    return <Typography variant="body2" noWrap sx={nameSx}>{name}</Typography>
   }
 
   const openProfile = event => {
@@ -29,7 +29,8 @@ export default function SubmitterName({ submission }) {
   return (
     <Typography
       component="span"
-      variant="subtitle1"
+      variant="body2"
+      noWrap
       sx={profileLinkSx}
       onClick={openProfile}
       onKeyDown={handleKeyDown}

@@ -26,7 +26,7 @@ export default function Register() {
 
   return (
     <AuthForm
-      heading={{ icon: '🏆', title: 'Join the challenge!', subtitle: 'Create an account to submit scores and compete with others.' }}
+      heading={{ title: 'Join the challenge!', subtitle: 'Create an account to submit scores and compete with others.' }}
       submitLabels={{ idle: 'Register', loading: 'Creating account…' }}
       alternative={{ prefix: 'Already have an account?', text: 'Log in', to: loginPath }}
       credentials={NEW_ACCOUNT_CREDENTIALS}

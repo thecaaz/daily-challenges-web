@@ -6,6 +6,22 @@ import SkipNextIcon from '@mui/icons-material/SkipNext'
 import ExitToAppIcon from '@mui/icons-material/ExitToApp'
 import { useNavigate } from 'react-router-dom'
 import AppButton from '../ui/AppButton'
+import GamePlate from '../ui/GamePlate'
+import getTokens, { surfaceRadius } from '../../styles/tokens'
+
+const barSx = {
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: 1,
+  p: '10px 12px',
+  borderRadius: surfaceRadius.tab,
+  border: '1px solid',
+  borderColor: 'divider',
+  bgcolor: theme => getTokens(theme.palette.mode).surface2,
+}
+const titleSx = { display: 'flex', alignItems: 'center', gap: 1.25, mr: 'auto', minWidth: 0, fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 700, fontSize: 20, lineHeight: 1.2 }
+const progressSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'text.secondary', px: 0.5 }
 
 /** Title, progress and controls of the favorites player; `player` is useFavoritesPlayer's state. */
 export default function PlayerToolbar({ player }) {
@@ -17,10 +33,13 @@ export default function PlayerToolbar({ player }) {
   const canMaximize = isPlaying && !isMaximized
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 2 }}>
-      <Typography variant="h5">{current.name}</Typography>
-      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-        <Typography sx={{ alignSelf: 'center' }}>{currentIndex + 1} / {queue.length}</Typography>
+    <Box sx={barSx}>
+      <Typography component="h2" sx={titleSx}>
+        <GamePlate game={current} width={84} height={30} />
+        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{current.name}</Box>
+      </Typography>
+      <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+        <Typography component="span" sx={progressSx}>{currentIndex + 1} / {queue.length}</Typography>
         {currentUrl && (
           <Tooltip title="Open in new tab">
             <IconButton href={currentUrl} target="_blank" rel="noopener noreferrer" size="small" aria-label="Open in new tab">

@@ -1,10 +1,11 @@
 import React from 'react'
-import { Typography } from '@mui/material'
+import AppButton from './AppButton'
+import CenteredMessageCard from './CenteredMessageCard'
 
 export default function NotFound({ message = 'Not found' }) {
   return (
-    <Typography variant="h5" component="h1" role="alert">
-      {message}
-    </Typography>
+    <CenteredMessageCard emoji="🧭" title={message} role="alert" action={<AppButton to="/" variant="outlined">Back to home</AppButton>}>
+      It may have been removed, or the link is wrong.
+    </CenteredMessageCard>
   )
 }

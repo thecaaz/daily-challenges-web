@@ -10,7 +10,7 @@ export default function createTypography(tokens) {
     h5: { fontFamily: HEADING_FONT, fontWeight: 700, fontSize: '1.4rem', lineHeight: 1.2 },
     h6: { fontFamily: HEADING_FONT, fontWeight: 700, fontSize: '1.3rem', lineHeight: 1.2 },
     overline: { fontWeight: 600, letterSpacing: '0.12em' },
-    button: { fontWeight: 600, textTransform: 'none', letterSpacing: '0.01em' },
+    button: { fontWeight: 600, textTransform: 'none', letterSpacing: 0 },
     caption: { color: tokens.muted },
   }
 }

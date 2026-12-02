@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
 import AppButton from '../ui/AppButton'
 
-const BUTTON_STYLE = { variant: 'contained', color: 'primary', size: 'small' }
+const BUTTON_STYLE = { variant: 'contained', color: 'primary' }
 
 /** Links to the submit page (keeping the current query), or shows "Submitted" once the user has. */
 export default function SubmitScoreButton({ gameId, hasSubmitted }) {

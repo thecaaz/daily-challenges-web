@@ -1,15 +1,16 @@
 import React from 'react'
-import { TableRow, TableCell, TextField } from '@mui/material'
+import { Box, TableRow, TableCell, TextField } from '@mui/material'
 import AppButton from '../ui/AppButton'
 import formatNumber from '../../utils/formatNumber'
 import UserLink from '../ui/UserLink'
 
-const spacedButtonStyle = { marginLeft: 8 }
+const numberCellSx = { fontVariantNumeric: 'tabular-nums' }
+const actionsSx = { display: 'flex', alignItems: 'center', gap: 0.75 }
 
 function UsernameCell({ user }) {
   if (!user.id) return <TableCell>{user.username}</TableCell>
   return (
-    <TableCell>
+    <TableCell sx={{ fontWeight: 600 }}>
       <UserLink userId={user.id}>{user.username}</UserLink>
     </TableCell>
   )
@@ -29,29 +30,31 @@ export default function AdminUserRow({ user, canDelete, xp, actions }) {
 
   return (
     <TableRow>
-      <TableCell>{user.id}</TableCell>
+      <TableCell sx={{ color: 'text.secondary' }}>{user.id}</TableCell>
       <UsernameCell user={user} />
-      <TableCell>{formatNumber(user.totalXp)}</TableCell>
-      <TableCell>{user.level}</TableCell>
-      <TableCell>{formatNumber(user.xpToNextLevel)}</TableCell>
-      <TableCell>{user.streak}</TableCell>
-      <TableCell style={{ whiteSpace: 'nowrap' }}>
-        <TextField
-          type="number"
-          size="small"
-          value={xp.amountFor(user.id)}
-          onChange={event => xp.setAmount(user.id, event.target.value)}
-          error={xp.isInvalidInput(user.id)}
-          slotProps={{ htmlInput: { step: 1, min: 1, 'aria-label': `XP amount for ${user.username}` } }}
-          style={{ width: 100, marginRight: 8 }}
-        />
-        <AppButton variant="contained" disabled={!hasValidAmount} onClick={() => xp.add(user.id)}>Add</AppButton>
-        <AppButton variant="outlined" color="error" disabled={!hasValidAmount} onClick={() => xp.deduct(user.id)} style={spacedButtonStyle}>Deduct</AppButton>
-        <AppButton variant="text" onClick={() => actions.openAudit(user)} style={spacedButtonStyle}>Audit</AppButton>
-        <AppButton variant="outlined" onClick={() => actions.openSetPassword(user.id)} style={spacedButtonStyle}>Set Password</AppButton>
-        {canDelete && (
-          <AppButton variant="outlined" color="error" onClick={() => actions.deleteUser(user.id)} style={spacedButtonStyle}>Delete</AppButton>
-        )}
+      <TableCell sx={numberCellSx}>{formatNumber(user.totalXp)}</TableCell>
+      <TableCell sx={numberCellSx}>{user.level}</TableCell>
+      <TableCell sx={numberCellSx}>{formatNumber(user.xpToNextLevel)}</TableCell>
+      <TableCell sx={numberCellSx}>{user.streak}</TableCell>
+      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+        <Box sx={actionsSx}>
+          <TextField
+            type="number"
+            size="small"
+            value={xp.amountFor(user.id)}
+            onChange={event => xp.setAmount(user.id, event.target.value)}
+            error={xp.isInvalidInput(user.id)}
+            slotProps={{ htmlInput: { step: 1, min: 1, 'aria-label': `XP amount for ${user.username}` } }}
+            sx={{ width: 96, flexShrink: 0 }}
+          />
+          <AppButton size="small" disabled={!hasValidAmount} onClick={() => xp.add(user.id)}>Add</AppButton>
+          <AppButton size="small" variant="outlined" disabled={!hasValidAmount} onClick={() => xp.deduct(user.id)}>Deduct</AppButton>
+          <AppButton size="small" variant="text" onClick={() => actions.openAudit(user)}>Audit</AppButton>
+          <AppButton size="small" variant="outlined" onClick={() => actions.openSetPassword(user.id)}>Set Password</AppButton>
+          {canDelete && (
+            <AppButton size="small" variant="text" color="error" onClick={() => actions.deleteUser(user.id)}>Delete</AppButton>
+          )}
+        </Box>
       </TableCell>
     </TableRow>
   )

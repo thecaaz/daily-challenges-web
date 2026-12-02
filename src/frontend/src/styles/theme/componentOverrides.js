@@ -58,7 +58,7 @@ function buttonColorVariants({ tokens }) {
         boxShadow: `inset 0 0 0 1.5px ${tokens.lineStrong}`,
         color: tokens.ink,
         '&:hover': { border: 0, background: tokens.surface2, boxShadow: `inset 0 0 0 1.5px ${tokens.accent}` },
-        '&.Mui-disabled': { border: 0, opacity: DISABLED_OPACITY },
+        '&.Mui-disabled': { border: 0, color: tokens.muted, boxShadow: `inset 0 0 0 1.5px ${tokens.line}` },
       },
     },
     {

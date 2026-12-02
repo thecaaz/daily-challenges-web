@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Box, CircularProgress, Tabs, Tab, Button } from '@mui/material'
+import { Box, CircularProgress, Button } from '@mui/material'
 import ExitToAppIcon from '@mui/icons-material/ExitToApp'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
@@ -13,6 +13,7 @@ import useRenameLeague from '../hooks/useRenameLeague'
 import useLeagueMembershipActions from '../hooks/useLeagueMembershipActions'
 import LeagueHeader from '../components/League/LeagueHeader'
 import LeagueOwnerActions from '../components/League/LeagueOwnerActions'
+import LeagueTabs, { TabPanel } from '../components/League/LeagueTabs'
 import LeagueGamesTab from '../components/League/LeagueGamesTab'
 import LeagueMembersList from '../components/League/LeagueMembersList'
 import LeagueLeaderboardTab from '../components/League/LeagueLeaderboardTab'
@@ -22,10 +23,8 @@ import InviteLinkDialog from '../components/League/InviteLinkDialog'
 import RenameLeagueDialog from '../components/League/RenameLeagueDialog'
 
 const TABS = { games: 0, members: 1, leaderboard: 2, invitations: 3 }
-
-function TabPanel({ children, value, index }) {
-  return value === index ? <Box sx={{ pt: 2 }}>{children}</Box> : null
-}
+const MEMBER_TAB_LABELS = ['Games', 'Members', 'Leaderboard']
+const OWNER_TAB_LABELS = [...MEMBER_TAB_LABELS, 'Invitations']
 
 export default function LeagueDetail() {
   useRequireAuth()
@@ -66,41 +65,36 @@ export default function LeagueDetail() {
             onDelete={membership.deleteLeague}
           />
         ) : (
-          <Button size="small" startIcon={<ExitToAppIcon />} onClick={membership.leaveLeague} color="warning">
+          <Button variant="outlined" startIcon={<ExitToAppIcon />} onClick={membership.leaveLeague} color="warning">
             Leave
           </Button>
         )}
       </LeagueHeader>
 
-      <Tabs value={tab} onChange={(_, selectedTab) => setTab(selectedTab)} sx={{ mb: 1 }}>
-        <Tab label="Games" />
-        <Tab label="Members" />
-        <Tab label="Leaderboard" />
-        {isOwner && <Tab label="Invitations" />}
-      </Tabs>
-
-      <TabPanel value={tab} index={TABS.games}>
-        <LeagueGamesTab summaries={gameSummaries} onSelectGame={showLeaderboardFor} />
-      </TabPanel>
-
-      <TabPanel value={tab} index={TABS.members}>
-        <LeagueMembersList
-          league={league}
-          currentUserId={user?.id}
-          canRemoveMembers={isOwner}
-          onRemove={membership.removeMember}
-        />
-      </TabPanel>
-
-      <TabPanel value={tab} index={TABS.leaderboard}>
-        <LeagueLeaderboardTab leaderboardState={leaderboardState} currentUserId={user?.id} />
-      </TabPanel>
-
-      {isOwner && (
-        <TabPanel value={tab} index={TABS.invitations}>
-          <LeagueInvitationsList invitations={league.pendingInvitations} onCancel={membership.cancelInvitation} />
+      <LeagueTabs tab={tab} onChange={setTab} tabLabels={isOwner ? OWNER_TAB_LABELS : MEMBER_TAB_LABELS} members={league.members || []} currentUserId={user?.id}>
+        <TabPanel value={tab} index={TABS.games}>
+          <LeagueGamesTab summaries={gameSummaries} onSelectGame={showLeaderboardFor} />
         </TabPanel>
-      )}
+
+        <TabPanel value={tab} index={TABS.members}>
+          <LeagueMembersList
+            league={league}
+            currentUserId={user?.id}
+            canRemoveMembers={isOwner}
+            onRemove={membership.removeMember}
+          />
+        </TabPanel>
+
+        <TabPanel value={tab} index={TABS.leaderboard}>
+          <LeagueLeaderboardTab leaderboardState={leaderboardState} currentUserId={user?.id} />
+        </TabPanel>
+
+        {isOwner && (
+          <TabPanel value={tab} index={TABS.invitations}>
+            <LeagueInvitationsList invitations={league.pendingInvitations} onCancel={membership.cancelInvitation} />
+          </TabPanel>
+        )}
+      </LeagueTabs>
 
       <InviteUserDialog leagueName={league.name} invite={invite} />
       <InviteLinkDialog inviteLink={inviteLink} />

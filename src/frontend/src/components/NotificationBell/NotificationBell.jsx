@@ -1,24 +1,23 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IconButton, Badge, Popover, List, Typography, Box, Divider } from '@mui/material'
+import { IconButton, Badge, Popover } from '@mui/material'
 import NotificationsIcon from '@mui/icons-material/Notifications'
-import AppButton from '../ui/AppButton'
 import { useAuth } from '../../contexts/AuthContext'
 import useNotifications from '../../hooks/useNotifications'
 import { notificationRoute } from './notificationTypes'
-import NotificationListItem from './NotificationListItem'
+import NotificationPanel from './NotificationPanel'
 
 const MAX_BADGE_COUNT = 99
+const PANEL_ID = 'notification-panel'
 
-const bellButtonSx = { mr: 0.5 }
+const bellButtonSx = { width: 44, height: 44 }
+const badgeSx = { '& .MuiBadge-badge': { minWidth: 18, height: 18, px: 0.6, fontSize: 11, fontWeight: 700 } }
 const popoverAnchorOrigin = { vertical: 'bottom', horizontal: 'right' }
 const popoverTransformOrigin = { vertical: 'top', horizontal: 'right' }
-const popoverSlotProps = { paper: { sx: { width: 340, maxHeight: 420 } } }
-const headerSx = { p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }
-const titleSx = { fontWeight: 700 }
-const markAllReadSx = { textTransform: 'none', fontSize: '0.75rem' }
-const emptySx = { p: 3, textAlign: 'center' }
-const listSx = { maxHeight: 340, overflow: 'auto' }
+const popoverSlotProps = { paper: { id: PANEL_ID, role: 'dialog', 'aria-label': 'Notifications', sx: { width: 'min(360px, calc(100vw - 24px))', mt: 1 } } }
+
+/** "Notifications" plus the unread count, when there are unread ones. */
+const bellLabel = unreadCount => (unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications')
 
 export default function NotificationBell() {
   const { user } = useAuth()
@@ -47,51 +46,39 @@ export default function NotificationBell() {
 
   if (!user) return null
 
-  const hasUnread = unreadCount > 0
-  const isEmpty = notifications.length === 0
+  const isOpen = Boolean(anchorEl)
 
   return (
     <>
-      <IconButton color="inherit" onClick={handleOpen} size="small" sx={bellButtonSx}>
-        <Badge badgeContent={unreadCount} color="error" max={MAX_BADGE_COUNT}>
+      <IconButton
+        color="inherit"
+        onClick={handleOpen}
+        aria-label={bellLabel(unreadCount)}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? PANEL_ID : undefined}
+        sx={bellButtonSx}
+      >
+        <Badge badgeContent={unreadCount} color="error" max={MAX_BADGE_COUNT} sx={badgeSx}>
           <NotificationsIcon />
         </Badge>
       </IconButton>
 
       <Popover
-        open={Boolean(anchorEl)}
+        open={isOpen}
         anchorEl={anchorEl}
         onClose={handleClose}
         anchorOrigin={popoverAnchorOrigin}
         transformOrigin={popoverTransformOrigin}
         slotProps={popoverSlotProps}
       >
-        <Box sx={headerSx}>
-          <Typography variant="subtitle2" sx={titleSx}>Notifications</Typography>
-          {hasUnread && (
-            <AppButton variant="text" size="small" onClick={markAllRead} sx={markAllReadSx}>
-              Mark all read
-            </AppButton>
-          )}
-        </Box>
-        <Divider />
-
-        {isEmpty ? (
-          <Box sx={emptySx}>
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>No notifications yet</Typography>
-          </Box>
-        ) : (
-          <List dense disablePadding sx={listSx}>
-            {notifications.map(notification => (
-              <NotificationListItem
-                key={notification.id}
-                notification={notification}
-                onClick={() => handleClickNotification(notification)}
-                onRemove={(event) => handleRemoveNotification(event, notification)}
-              />
-            ))}
-          </List>
-        )}
+        <NotificationPanel
+          notifications={notifications}
+          hasUnread={unreadCount > 0}
+          onMarkAllRead={markAllRead}
+          onOpen={handleClickNotification}
+          onRemove={handleRemoveNotification}
+        />
       </Popover>
     </>
   )

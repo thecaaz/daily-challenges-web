@@ -7,7 +7,7 @@ import RankMedal, { isOnPodium } from '../../ui/RankMedal'
 import formatNumber from '../../../utils/formatNumber'
 import { countPlayers, viewerRowOf } from '../../../utils/dayTable'
 import { formatClock, formatTimeLeft, msUntilReset } from '../../../utils/scoringWindow'
-import { podiumColors, surfaceRadius } from '../../../styles/tokens'
+import { surfaceRadius, leaderCrownColor } from '../../../styles/tokens'
 
 const COLLAPSED_ROWS = 8
 
@@ -64,7 +64,7 @@ function TableRow({ row, isRanked }) {
       <Box sx={{ minWidth: 0 }}>
         <Typography variant="body2" noWrap sx={{ fontWeight: row.isFriend || row.isViewer ? 600 : 500, color: row.isFriend || row.isViewer ? 'text.primary' : 'text.secondary' }}>
           <PlayerName row={row} />
-          {isRanked && row.rank === 1 && <Box component="span" role="img" aria-label="Leader" sx={{ ml: 0.5, color: podiumColors[1] }}>♛</Box>}
+          {isRanked && row.rank === 1 && <Box component="span" role="img" aria-label="Leader" sx={{ ml: 0.5, color: leaderCrownColor }}>♛</Box>}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', lineHeight: 1.2 }}>{caption}</Typography>
       </Box>

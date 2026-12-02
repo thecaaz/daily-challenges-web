@@ -1,21 +1,23 @@
 import React from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { Typography, Card, Box, Chip, Tooltip } from '@mui/material'
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
+import { Typography, Box, Paper } from '@mui/material'
 import AppButton from '../components/ui/AppButton'
+import PageHeader from '../components/ui/PageHeader'
 import PanZoomImage from '../components/ui/PanZoomImage'
-import imageUrl from '../utils/imageUrl'
-import goBackOrRoute from '../utils/navigation'
-import { formatDateTime } from '../utils/dateFormat'
-import formatNumber from '../utils/formatNumber'
+import PlayerAvatar from '../components/ui/PlayerAvatar'
+import OptionalUserLink from '../components/ui/OptionalUserLink'
 import Loading from '../components/ui/Loading'
 import NotFound from '../components/ui/NotFound'
-import useSubmission from '../hooks/useSubmission'
+import SubmissionResultCard from '../components/SubmissionCard/SubmissionResultCard'
+import NoScreenshot from '../components/SubmissionCard/NoScreenshot'
 import { isScoreHidden } from '../components/SubmissionCard'
-import { winnerGold } from '../styles/tokens'
-import OptionalUserLink from '../components/ui/OptionalUserLink'
+import { dashboardLayoutSx, sideColumnSx } from '../components/dashboard/dashboardLayout'
+import useSubmission from '../hooks/useSubmission'
+import imageUrl from '../utils/imageUrl'
+import goBackOrRoute from '../utils/navigation'
+import { surfaceRadius } from '../styles/tokens'
 
-const winnerIconSx = { color: winnerGold, fontSize: '1.1rem' }
+const SCREENSHOT_HEIGHT = { xs: 360, md: 600 }
 
 export default function SubmissionDetail() {
   const { id } = useParams()
@@ -35,48 +37,35 @@ export default function SubmissionDetail() {
   if (!submission) return <NotFound message="Submission not found" />
 
   const masked = isScoreHidden(submission)
-  const scoreText = masked ? 'hidden until you submit today' : formatNumber(submission.score)
   const missingScreenshotText = masked ? 'The screenshot is hidden until you submit your own score for today.' : 'No screenshot attached.'
   const goBack = () => goBackOrRoute(navigate, location, `/games/${submission.gameId}`, { locationSearch: location.search, scoringDay: submission.scoringDay })
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-        <div>
-          <Typography variant="h5">
-            Submission — <OptionalUserLink userId={submission.userId}>{submission.username}</OptionalUserLink>
-          </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <Typography variant="caption">
-              Score: {scoreText} — {formatDateTime(submission.createdAt)}
-              {submission.scoringDay && ` · Day: ${submission.scoringDay}`}
-            </Typography>
-            {submission.rank != null && (
-              <Chip label={`#${submission.rank}`} size="small" color="secondary" sx={{ fontWeight: 700, fontSize: '0.7rem' }} />
-            )}
-            {submission.isDayWinner && (
-              <Tooltip title={submission.scoringDay ? `Winner for ${submission.scoringDay}` : 'Winner'}>
-                <EmojiEventsIcon sx={winnerIconSx} />
-              </Tooltip>
-            )}
-          </Box>
-        </div>
-        <AppButton onClick={goBack}>Back</AppButton>
-      </div>
+    <Box>
+      <PageHeader
+        eyebrow={submission.scoringDay ? `Submission · Day ${submission.scoringDay}` : 'Submission'}
+        title={<SubmitterTitle submission={submission} />}
+        actions={<AppButton onClick={goBack} variant="outlined">Back</AppButton>}
+      />
+      <Box sx={dashboardLayoutSx}>
+        <Paper elevation={0} sx={{ borderRadius: surfaceRadius.card, p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
+          {submission.screenshotUrl
+            ? <PanZoomImage src={imageUrl(submission.screenshotUrl)} alt="screenshot" height={SCREENSHOT_HEIGHT} />
+            : <NoScreenshot text={missingScreenshotText} height={SCREENSHOT_HEIGHT} />}
+        </Paper>
+        <Box sx={sideColumnSx}>
+          <SubmissionResultCard submission={submission} masked={masked} />
+        </Box>
+      </Box>
+    </Box>
+  )
+}
 
-      {submission.screenshotUrl ? (
-        <PanZoomImage
-          src={imageUrl(submission.screenshotUrl)}
-          alt="screenshot"
-          height={600}
-          containerStyle={{ maxWidth: 1000 }}
-        />
-      ) : (
-        <Card sx={{ p: 2 }}>
-          <Typography variant="body1">{missingScreenshotText}</Typography>
-        </Card>
-      )}
-
-    </div>
+function SubmitterTitle({ submission }) {
+  return (
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.5, maxWidth: '100%' }}>
+      <PlayerAvatar userId={submission.userId} username={submission.username} size={40} />
+      <OptionalUserLink userId={submission.userId}>{submission.username ?? 'Anonymous'}</OptionalUserLink>
+    </Box>
   )
 }
