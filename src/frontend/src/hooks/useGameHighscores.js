@@ -1,5 +1,6 @@
 import api from '../api'
 import useAsyncData from './useAsyncData'
+import apiPath from '../api/apiPath'
 
 /**
  * Top submissions of a game, loaded once the game itself is known.
@@ -12,7 +13,7 @@ import useAsyncData from './useAsyncData'
 export default function useGameHighscores(gameId, { hasGame, hasSubmittedForLatest }) {
   const { data, error, refetch } = useAsyncData(
     () => hasGame
-      ? api.get(`/games/${gameId}/highscore`).then(r => (r.data || {}).top || [])
+      ? api.get(apiPath`/games/${gameId}/highscore`).then(r => (r.data || {}).top || [])
       : Promise.resolve(null),
     [hasGame, gameId, hasSubmittedForLatest]
   )

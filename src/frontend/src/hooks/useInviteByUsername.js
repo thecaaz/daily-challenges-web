@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 /**
  * State and submit handler for the "invite by username" dialog.
@@ -18,7 +19,7 @@ export default function useInviteByUsername(leagueId, onInvited) {
     if (!trimmedUsername || isSending) return
     setIsSending(true)
     try {
-      await api.post(`/leagues/${leagueId}/invitations`, { username: trimmedUsername })
+      await api.post(apiPath`/leagues/${leagueId}/invitations`, { username: trimmedUsername })
       showSnackbar(`Invitation sent to ${trimmedUsername}.`)
       setIsOpen(false)
       setUsername('')

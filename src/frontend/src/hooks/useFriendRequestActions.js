@@ -3,6 +3,7 @@ import api from '../api'
 import { getIncomingFriendRequests, getSentFriendRequests } from '../api/friendRequests'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 /**
  * The friendship actions towards one user, for the profile's friend button
@@ -39,7 +40,7 @@ export default function useFriendRequestActions(targetUserId, { onChanged, confi
       message: 'Remove this user from your friends?',
       confirmText: 'Remove',
     })
-    if (isConfirmed) await run(() => api.delete(`/friends/${targetUserId}`))
+    if (isConfirmed) await run(() => api.delete(apiPath`/friends/${targetUserId}`))
   }
 
   return {
@@ -55,17 +56,17 @@ export default function useFriendRequestActions(targetUserId, { onChanged, confi
 async function cancelSentRequestTo(targetUserId) {
   const sentRequests = await getSentFriendRequests()
   const sentRequest = sentRequests.find(request => request.receiverId === targetUserId)
-  if (sentRequest) await api.delete(`/friends/requests/${sentRequest.id}`)
+  if (sentRequest) await api.delete(apiPath`/friends/requests/${sentRequest.id}`)
 }
 
 async function acceptRequestFrom(targetUserId) {
   const incomingRequest = await findIncomingRequestFrom(targetUserId)
-  if (incomingRequest) await api.post(`/friends/requests/${incomingRequest.id}/accept`)
+  if (incomingRequest) await api.post(apiPath`/friends/requests/${incomingRequest.id}/accept`)
 }
 
 async function declineRequestFrom(targetUserId) {
   const incomingRequest = await findIncomingRequestFrom(targetUserId)
-  if (incomingRequest) await api.post(`/friends/requests/${incomingRequest.id}/reject`)
+  if (incomingRequest) await api.post(apiPath`/friends/requests/${incomingRequest.id}/reject`)
 }
 
 async function findIncomingRequestFrom(targetUserId) {

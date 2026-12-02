@@ -5,6 +5,7 @@ import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
 import useAsyncData from './useAsyncData'
 import useLatestRequest from './useLatestRequest'
+import apiPath from '../api/apiPath'
 
 const NO_GAMES = []
 
@@ -35,7 +36,7 @@ export default function useLeagueLeaderboard(leagueId, isVisible) {
     try {
       const params = { gameId: selectedGameId }
       if (selectedDay) params.scoringDay = selectedDay
-      const response = await api.get(`/leagues/${leagueId}/leaderboard`, { params })
+      const response = await api.get(apiPath`/leagues/${leagueId}/leaderboard`, { params })
       if (isLatest()) setLeaderboard(response.data)
     } catch (err) {
       if (!isLatest()) return

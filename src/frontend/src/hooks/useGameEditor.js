@@ -5,6 +5,7 @@ import { getApiErrorMessage } from '../utils/apiError'
 import { localToUtcHHmm } from '../utils/resetTime'
 import toLocalResetTime from '../utils/toLocalResetTime'
 import useImageUpload from './useImageUpload'
+import apiPath from '../api/apiPath'
 
 /** URL and description are always sent: an empty string clears the field. */
 function buildGameFormData(game, utcResetTime, image) {
@@ -54,7 +55,7 @@ export default function useGameEditor({ onSaved }) {
       return
     }
     try {
-      await api.put(`/games/${editingGame.id}`, buildGameFormData(editingGame, utcResetTime, image.screenshot))
+      await api.put(apiPath`/games/${editingGame.id}`, buildGameFormData(editingGame, utcResetTime, image.screenshot))
       showSnackbar('Game updated', 'success')
       cancel()
       onSaved()

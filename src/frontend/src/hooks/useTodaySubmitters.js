@@ -1,5 +1,6 @@
 import api from '../api'
 import useAsyncData from './useAsyncData'
+import apiPath from '../api/apiPath'
 
 const NO_SUBMITTERS = Object.freeze({ count: 0, usernames: Object.freeze([]) })
 
@@ -10,7 +11,7 @@ const NO_SUBMITTERS = Object.freeze({ count: 0, usernames: Object.freeze([]) })
  */
 export default function useTodaySubmitters(gameId) {
   const { data, error } = useAsyncData(
-    () => api.get(`/submissions/game/${gameId}/today-submitters`).then(response => response.data),
+    () => api.get(apiPath`/submissions/game/${gameId}/today-submitters`).then(response => response.data),
     [gameId]
   )
   return error ? NO_SUBMITTERS : data

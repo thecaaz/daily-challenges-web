@@ -1,6 +1,7 @@
 import api from '../api'
 import { useAuth } from '../contexts/AuthContext'
 import useAsyncData from './useAsyncData'
+import apiPath from '../api/apiPath'
 
 /**
  * Loads a user's profile. `error` is the HttpError (check `error.response.status`
@@ -22,5 +23,5 @@ export default function useUserProfile(userId, topGames = 10) {
 }
 
 function getProfile(userId, topGames) {
-  return api.get(`/users/${userId}/profile`, { params: { topGames } }).then(response => response.data)
+  return api.get(apiPath`/users/${userId}/profile`, { params: { topGames } }).then(response => response.data)
 }

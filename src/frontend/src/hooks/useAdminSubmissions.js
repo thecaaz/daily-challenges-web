@@ -3,6 +3,7 @@ import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
 import useLatestRequest from './useLatestRequest'
+import apiPath from '../api/apiPath'
 
 /**
  * The unfiltered submissions of one game, for admin moderation. Scores are
@@ -23,7 +24,7 @@ export default function useAdminSubmissions(confirm) {
     if (gameId !== selectedGameId) setSubmissions([])
     setSelectedGameId(gameId)
     try {
-      const res = await api.get(`/submissions/game/${gameId}/unfiltered`)
+      const res = await api.get(apiPath`/submissions/game/${gameId}/unfiltered`)
       if (isLatest()) setSubmissions(res.data || [])
     } catch (err) {
       if (isLatest()) showSnackbar(getApiErrorMessage(err, 'Failed to load submissions'), 'error')
@@ -45,7 +46,7 @@ export default function useAdminSubmissions(confirm) {
   const save = async (submission) => {
     try {
       const trimmedScore = String(submission.score ?? '').trim()
-      await api.put(`/submissions/${submission.id}`, { score: trimmedScore })
+      await api.put(apiPath`/submissions/${submission.id}`, { score: trimmedScore })
       showSnackbar('Submission updated', 'success')
       reload()
     } catch (err) {
@@ -57,7 +58,7 @@ export default function useAdminSubmissions(confirm) {
     const confirmed = await confirm({ title: 'Delete submission?', message: 'This submission will be permanently removed.' })
     if (!confirmed) return
     try {
-      await api.delete(`/submissions/${submissionId}`)
+      await api.delete(apiPath`/submissions/${submissionId}`)
       showSnackbar('Submission deleted', 'success')
       reload()
     } catch (err) {

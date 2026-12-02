@@ -1,4 +1,5 @@
 import api from './index'
+import apiPath from './apiPath'
 
 /**
  * The lifetime record of `userId` against `opponentId`, from `userId`'s point
@@ -8,5 +9,5 @@ import api from './index'
  * @returns {Promise<object>}
  */
 export function getHeadToHead(userId, opponentId) {
-  return api.get(`/users/${userId}/head-to-head/${opponentId}`).then(response => response.data)
+  return api.get(apiPath`/users/${userId}/head-to-head/${opponentId}`).then(response => response.data)
 }

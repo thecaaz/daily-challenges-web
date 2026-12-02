@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 /**
  * State and submit handler for the rename-league dialog.
@@ -24,7 +25,7 @@ export default function useRenameLeague(leagueId, onRenamed) {
     if (!trimmedName || isSaving) return
     setIsSaving(true)
     try {
-      const res = await api.patch(`/leagues/${leagueId}/name`, { name: trimmedName })
+      const res = await api.patch(apiPath`/leagues/${leagueId}/name`, { name: trimmedName })
       onRenamed(res.data.name)
       showSnackbar('League renamed.')
       setIsOpen(false)

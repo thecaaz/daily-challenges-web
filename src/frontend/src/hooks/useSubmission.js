@@ -1,10 +1,11 @@
 import api from '../api'
 import useAsyncData from './useAsyncData'
 import { isNotFoundError } from '../api/httpStatus'
+import apiPath from '../api/apiPath'
 
 /** The submission, or null when it does not exist (404); other failures reject. */
 function getSubmissionOrNull(id) {
-  return api.get(`/submissions/${id}`)
+  return api.get(apiPath`/submissions/${id}`)
     .then(response => response.data ?? null)
     .catch(err => {
       if (isNotFoundError(err)) return null

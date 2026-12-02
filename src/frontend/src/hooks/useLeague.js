@@ -5,6 +5,7 @@ import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
 import useLatestRequest from './useLatestRequest'
 import { isNotFoundError } from '../api/httpStatus'
+import apiPath from '../api/apiPath'
 
 function loadErrorMessage(err) {
   if (isNotFoundError(err)) return 'League not found.'
@@ -33,7 +34,7 @@ export default function useLeague(leagueId) {
     const isLatest = startRequest()
     setLoading(true)
     try {
-      const res = await api.get(`/leagues/${leagueId}`)
+      const res = await api.get(apiPath`/leagues/${leagueId}`)
       if (isLatest()) setLeague(res.data)
     } catch (err) {
       if (!isLatest()) return
@@ -47,7 +48,7 @@ export default function useLeague(leagueId) {
   const refresh = useCallback(async () => {
     const isLatest = startRequest()
     try {
-      const res = await api.get(`/leagues/${leagueId}`)
+      const res = await api.get(apiPath`/leagues/${leagueId}`)
       if (isLatest()) setLeague(res.data)
     } catch (err) {
       if (isLatest()) showSnackbar(getApiErrorMessage(err, 'Failed to refresh league.'), 'error')

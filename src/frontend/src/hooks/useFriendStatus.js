@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import api from '../api'
 import { useAuth } from '../contexts/AuthContext'
 import useLatestRequest from './useLatestRequest'
+import apiPath from '../api/apiPath'
 
 /**
  * Friendship status with `targetUserId`: 'none' | 'pending_sent' | 'pending_received' | 'friends'.
@@ -27,7 +28,7 @@ export default function useFriendStatus(targetUserId) {
 
     setLoading(true)
     setError(false)
-    api.get(`/friends/status/${targetUserId}`)
+    api.get(apiPath`/friends/status/${targetUserId}`)
       .then(response => { if (isLatest()) setStatus(response?.data?.status ?? 'none') })
       .catch(() => { if (isLatest()) setError(true) })
       .finally(() => { if (isLatest()) setLoading(false) })

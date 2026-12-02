@@ -4,6 +4,7 @@ import api from '../api'
 import { useAuth } from '../contexts/AuthContext'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 /**
  * Joins the league of an invite-link `token` and opens it.
@@ -31,7 +32,7 @@ export default function useJoinLeague(token) {
     if (joinedTokenRef.current === token) return
     joinedTokenRef.current = token
 
-    api.post(`/leagues/join/${token}`)
+    api.post(apiPath`/leagues/join/${token}`)
       .then(response => {
         showSnackbar(`You joined "${response.data.name}"!`)
         navigate(`/leagues/${response.data.id}`)

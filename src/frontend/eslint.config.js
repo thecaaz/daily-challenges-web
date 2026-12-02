@@ -24,6 +24,10 @@ module.exports = [
       'react-hooks/exhaustive-deps': 'warn',
       'no-unused-vars': ['warn', { args: 'none', ignoreRestSiblings: true, caughtErrors: 'none' }],
       'no-empty': ['warn', { allowEmptyCatch: true }],
+      'no-restricted-syntax': ['error', {
+        selector: "CallExpression[callee.object.name=/^(api|authApi)$/] > TemplateLiteral.arguments[expressions.length>0]",
+        message: 'Build API paths with apiPath`...` (src/api/apiPath.js) so interpolated values stay one encoded path segment.',
+      }],
     },
   },
   {

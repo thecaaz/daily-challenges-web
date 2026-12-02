@@ -1,5 +1,6 @@
 import api from '../api'
 import useAsyncData from './useAsyncData'
+import apiPath from '../api/apiPath'
 
 /**
  * The current user's best submissions for a game, loaded once auth has
@@ -11,7 +12,7 @@ export default function usePersonalHighscores(gameId, { userId, authLoading, has
   const canLoad = !authLoading && userId && hasGame
   const { data, error, refetch } = useAsyncData(
     () => canLoad
-      ? api.get(`/games/${gameId}/personal-highscore`).then(r => (r.data || {}).top || [])
+      ? api.get(apiPath`/games/${gameId}/personal-highscore`).then(r => (r.data || {}).top || [])
       : Promise.resolve(null),
     [authLoading, userId, hasGame, gameId]
   )

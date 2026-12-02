@@ -3,6 +3,7 @@ import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
 import { isValidPasswordLength, PASSWORD_LENGTH_MESSAGE } from '../utils/credentialRules'
+import apiPath from '../api/apiPath'
 
 /**
  * State of the admin "Set Password" dialog. Validation and API errors are
@@ -31,7 +32,7 @@ export default function useSetPasswordDialog() {
       return
     }
     try {
-      await api.post(`/admin/users/${userId}/password`, { newPassword: password })
+      await api.post(apiPath`/admin/users/${userId}/password`, { newPassword: password })
       showSnackbar('Password updated', 'success')
       reset(null)
     } catch (err) {
