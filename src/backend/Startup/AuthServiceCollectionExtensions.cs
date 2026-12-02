@@ -16,8 +16,6 @@ public static class AuthServiceCollectionExtensions
 {
     private const string RateLimitedMessage = "Too many attempts. Please wait a minute and try again.";
     private const string RateLimitDisabledPartition = "disabled";
-    private const string UnknownClientIp = "unknown";
-    private const string TestingEnvironment = "Testing";
     private const string NotAnAccessTokenMessage = "Not an access token";
     private const string StaleSessionMessage = "Session ended";
     private const int MinPermitLimit = 1;
@@ -36,6 +34,7 @@ public static class AuthServiceCollectionExtensions
         services.AddSingleton<JwtTokenFactory>();
         services.AddSingleton<RefreshTokenReader>();
         services.AddSingleton<RefreshTokenCookie>();
+        services.AddSingleton<FailedLoginLimiter>();
         return services;
     }
 
@@ -69,7 +68,10 @@ public static class AuthServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Login/register brute-force protection: a fixed window per client IP, answered with 429 and a JSON message.</summary>
+    /// <summary>
+    /// Login/register brute-force protection: a fixed window per client (see <see cref="ClientAddressPartition"/>),
+    /// answered with 429 and a JSON message. The per-username failed-login limit is <see cref="FailedLoginLimiter"/>.
+    /// </summary>
     public static IServiceCollection AddAuthRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<AuthRateLimitOptions>().Bind(configuration.GetSection(AuthRateLimitOptions.SectionName));
@@ -123,11 +125,11 @@ public static class AuthServiceCollectionExtensions
     private static RateLimitPartition<string> GetAuthPartition(HttpContext httpContext)
     {
         var cfg = httpContext.RequestServices.GetRequiredService<IOptions<AuthRateLimitOptions>>().Value;
-        var isEnabled = cfg.Enabled ?? !httpContext.RequestServices.GetRequiredService<IHostEnvironment>().IsEnvironment(TestingEnvironment);
-        if (!isEnabled) return RateLimitPartition.GetNoLimiter(RateLimitDisabledPartition);
+        if (!cfg.IsEnabledIn(httpContext.RequestServices.GetRequiredService<IHostEnvironment>()))
+            return RateLimitPartition.GetNoLimiter(RateLimitDisabledPartition);
 
-        var clientIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? UnknownClientIp;
-        return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
+        var client = ClientAddressPartition.KeyFor(httpContext.Connection.RemoteIpAddress);
+        return RateLimitPartition.GetFixedWindowLimiter(client, _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = Math.Max(MinPermitLimit, cfg.PermitLimit),
             Window = TimeSpan.FromSeconds(Math.Max(MinWindowSeconds, cfg.WindowSeconds)),

@@ -83,6 +83,7 @@ public class ConcurrentRegistrationTests : IClassFixture<FileDbApiFactory>
 public sealed class RateLimitedApiFactory : ApiFactory
 {
     public const int PermitLimit = 3;
+    public const int FailedLoginLimit = 4;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -90,6 +91,7 @@ public sealed class RateLimitedApiFactory : ApiFactory
         builder.UseSetting("RateLimiting:Auth:Enabled", "true");
         builder.UseSetting("RateLimiting:Auth:PermitLimit", PermitLimit.ToString());
         builder.UseSetting("RateLimiting:Auth:WindowSeconds", "60");
+        builder.UseSetting("RateLimiting:Auth:FailedLoginLimit", FailedLoginLimit.ToString());
     }
 }
 
@@ -99,11 +101,13 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
 
     public AuthRateLimitTests(RateLimitedApiFactory factory) => _factory = factory;
 
-    private Task<HttpResponseMessage> LoginAsync(string clientIp)
+    private Task<HttpResponseMessage> LoginAsync(string clientIp) => LoginAsync(clientIp, $"nobody-{clientIp}");
+
+    private Task<HttpResponseMessage> LoginAsync(string clientIp, string username)
     {
         var req = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login")
         {
-            Content = JsonContent.Create(new { username = "nobody", password = "wrong-password" })
+            Content = JsonContent.Create(new { username, password = "wrong-password" })
         };
         req.Headers.Add("X-Forwarded-For", clientIp);
         return _factory.CreateClient().SendAsync(req);
@@ -162,5 +166,28 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
         var res = await _factory.CreateClient().GetAsync("/api/games");
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Ipv6_clients_share_one_window_per_64_prefix()
+    {
+        await ExhaustLoginWindowAsync("2001:db8:aa:1::1");
+
+        var sameSlash64 = await LoginAsync("2001:db8:aa:1::ffff");
+        var otherSlash64 = await LoginAsync("2001:db8:aa:2::1");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, sameSlash64.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, otherSlash64.StatusCode);
+    }
+
+    [Fact]
+    public async Task Failed_logins_for_one_username_are_limited_across_client_ips()
+    {
+        for (var i = 0; i < RateLimitedApiFactory.FailedLoginLimit; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync($"198.51.100.{i + 1}", "targeted-user")).StatusCode);
+
+        var fromFreshIp = await LoginAsync("198.51.100.200", "TARGETED-user");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, fromFreshIp.StatusCode);
     }
 }

@@ -17,3 +17,6 @@ public sealed class ValidationException(string message) : DomainException(messag
 
 /// <summary>401: login / token checks failed.</summary>
 public sealed class AuthenticationFailedException(string message) : DomainException(message);
+
+/// <summary>429: the caller has to wait before trying again.</summary>
+public sealed class TooManyRequestsException(string message) : DomainException(message);

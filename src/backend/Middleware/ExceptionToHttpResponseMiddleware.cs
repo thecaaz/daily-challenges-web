@@ -59,6 +59,7 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
         ConflictException => (StatusCodes.Status409Conflict, ex.Message),
         ValidationException => (StatusCodes.Status400BadRequest, ex.Message),
         AuthenticationFailedException => (StatusCodes.Status401Unauthorized, ex.Message),
+        TooManyRequestsException => (StatusCodes.Status429TooManyRequests, ex.Message),
         KeyNotFoundException => (StatusCodes.Status404NotFound, ex.Message),
         ArgumentException => (StatusCodes.Status400BadRequest, ex.Message),
         InvalidOperationException => (StatusCodes.Status400BadRequest, InvalidOperationMessage),
