@@ -306,6 +306,24 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task A_deleted_users_refresh_token_does_not_fit_a_new_account_that_reuses_the_id()
+    {
+        await RegisterAsync("gone-user");
+        var (_, oldSession, oldId) = await LoginAsync("gone-user");
+        await _factory.WithDbAsync(async db =>
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM Users WHERE Id = {oldId}");
+            await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE sqlite_sequence SET seq = {oldId - 1} WHERE name = 'Users'");
+        });
+
+        await RegisterAsync("new-owner");
+        var (_, _, newId) = await LoginAsync("new-owner");
+
+        Assert.Equal(oldId, newId);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(oldSession)).StatusCode);
+    }
+
+    [Fact]
     public async Task Admin_password_reset_rejects_the_old_password()
     {
         await RegisterAsync("reset-old-user");

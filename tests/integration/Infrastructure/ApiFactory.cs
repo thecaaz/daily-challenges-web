@@ -97,28 +97,31 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     /// <summary>
     /// An HttpClient that sends a Bearer token for the given user. Access tokens are only honoured while they
-    /// match a user row (see AccessTokenValidator), so the user is created when missing and promoted when the
-    /// token claims the Admin role, as a real login would require.
+    /// match a user row (see AccessTokenValidator), so the user is created when missing, its admin flag is set to
+    /// <paramref name="isAdmin"/> and the token carries its current TokenVersion, as a real login would.
     /// </summary>
     public HttpClient CreateAuthenticatedClient(int userId, string username = "tester", bool isAdmin = false)
     {
-        EnsureUserMatchesToken(userId, username, isAdmin);
+        var tokenVersion = EnsureUserMatchesToken(userId, username, isAdmin);
         var client = CreateClient();
         client.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TestAuth.CreateToken(Services, userId, username, isAdmin));
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TestAuth.CreateToken(Services, userId, username, isAdmin, tokenVersion));
         return client;
     }
 
-    private void EnsureUserMatchesToken(int userId, string username, bool isAdmin)
+    private int EnsureUserMatchesToken(int userId, string username, bool isAdmin)
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var user = db.Users.Find(userId);
         if (user == null)
-            db.Users.Add(new User { Id = userId, Username = AvailableUsername(db, userId, username), IsAdmin = isAdmin });
-        else
-            user.IsAdmin = isAdmin;
+        {
+            user = new User { Id = userId, Username = AvailableUsername(db, userId, username) };
+            db.Users.Add(user);
+        }
+        user.IsAdmin = isAdmin;
         db.SaveChanges();
+        return user.TokenVersion;
     }
 
     private static string AvailableUsername(AppDbContext db, int userId, string username) =>

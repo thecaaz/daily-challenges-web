@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using DailyChallenges.Data;
 using DailyChallenges.DTOs;
 using DailyChallenges.Exceptions;
@@ -56,8 +57,21 @@ public sealed class RegistrationService(
             throw new ConflictException(UsernameTakenMessage);
 
         var isAdmin = await ShouldBecomeAdminAsync(username, ct);
-        return await users.CreateAsync(new User { Username = username, PasswordHash = passwordHash, IsAdmin = isAdmin }, ct);
+        return await users.CreateAsync(new User
+        {
+            Username = username,
+            PasswordHash = passwordHash,
+            IsAdmin = isAdmin,
+            TokenVersion = NewTokenVersion()
+        }, ct);
     }
+
+    /// <summary>
+    /// A random start, not 0: SQLite table rebuilds (EF AlterColumn) reset the Users AUTOINCREMENT counter, so a
+    /// deleted user's id can be handed out again, and the deleted user's refresh cookie (id + tv) must not fit
+    /// the new account.
+    /// </summary>
+    private static int NewTokenVersion() => RandomNumberGenerator.GetInt32(int.MaxValue);
 
     /// <summary>
     /// With Admin:BootstrapUsername set, that username becomes admin while there is no admin yet. Without it,

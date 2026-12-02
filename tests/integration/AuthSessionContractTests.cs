@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
@@ -73,7 +74,7 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         Assert.Equal(body.GetProperty("user").GetProperty("id").GetInt32().ToString(), Claim(access, ClaimTypes.NameIdentifier));
         Assert.Equal("claims-admin", Claim(access, ClaimTypes.Name));
         Assert.Equal("access", Claim(access, "token_use"));
-        Assert.Equal("0", Claim(access, "tv"));
+        Assert.Equal((await StoredTokenVersionAsync(factory, "claims-admin")).ToString(), Claim(access, "tv"));
         Assert.Equal("Admin", Claim(access, ClaimTypes.Role));
         Assert.Null(Claim(access, "jti"));
         AssertExpiresAfter(TimeSpan.FromMinutes(30), before, after, access.ValidTo);
@@ -92,7 +93,7 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         var refresh = new JwtSecurityTokenHandler().ReadJwtToken(RefreshCookieValue(res));
         Assert.Equal("refresh", Claim(refresh, "token_use"));
         Assert.Equal("regular-user", Claim(refresh, ClaimTypes.Name));
-        Assert.Equal("0", Claim(refresh, "tv"));
+        Assert.Equal((await StoredTokenVersionAsync(_factory, "regular-user")).ToString(), Claim(refresh, "tv"));
         Assert.Null(Claim(refresh, ClaimTypes.Role));
         Assert.Matches(new Regex("^[0-9a-f]{32}$"), refresh.Id);
         Assert.Equal(30, refreshDays);
@@ -217,4 +218,7 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, anonymousMe.StatusCode);
     }
+
+    private static Task<int> StoredTokenVersionAsync(ApiFactory factory, string username) =>
+        factory.QueryDbAsync(db => db.Users.Where(u => u.Username == username).Select(u => u.TokenVersion).SingleAsync());
 }
