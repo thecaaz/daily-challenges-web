@@ -13,7 +13,7 @@ const AuthContext = createContext()
 const restoreSession = () => refreshSessionWithUser().then(session => ({ user: session?.user ?? null }), () => null)
 
 /**
- * Provides `{ user, loading, login, register, logout, fetchMe }`.
+ * Provides `{ user, loading, login, register, logout, changePassword, fetchMe }`.
  *
  * Children render only after the session was restored from the refresh
  * cookie, so the first requests are already authenticated. The refresh and
@@ -21,7 +21,8 @@ const restoreSession = () => refreshSessionWithUser().then(session => ({ user: s
  * not (`adoptUser`). `fetchMe` treats only a 401 as "not logged in": any
  * other failure (network blip, 5xx) keeps the current user so a transient
  * error doesn't log anyone out. `logout` always drops the local session,
- * even if the server call failed.
+ * even if the server call failed. `changePassword` ends every other session
+ * and switches to the new one the server returns.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -51,13 +52,22 @@ export function AuthProvider({ children }) {
   const loading = useRestoredSession(adoptUser)
   useAuthExpiredListener(clearSession)
 
+  const adoptSession = useCallback(async (session) => {
+    const token = extractAccessToken(session)
+    if (token) setAccessToken(token)
+    await adoptUser(session?.user)
+    return session
+  }, [adoptUser])
+
   const login = useCallback(async (username, password) => {
     const response = await api.post('/auth/login', { username, password })
-    const token = extractAccessToken(response.data)
-    if (token) setAccessToken(token)
-    await adoptUser(response.data?.user)
-    return response.data
-  }, [adoptUser])
+    return adoptSession(response.data)
+  }, [adoptSession])
+
+  const changePassword = useCallback(async (currentPassword, newPassword) => {
+    const response = await api.post('/auth/password', { currentPassword, newPassword })
+    return adoptSession(response.data)
+  }, [adoptSession])
 
   const register = useCallback(async (username, password) => {
     const response = await api.post('/auth/register', { username, password })
@@ -73,8 +83,8 @@ export function AuthProvider({ children }) {
   }, [clearSession])
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, fetchMe }),
-    [user, loading, login, register, logout, fetchMe]
+    () => ({ user, loading, login, register, logout, changePassword, fetchMe }),
+    [user, loading, login, register, logout, changePassword, fetchMe]
   )
 
   return (

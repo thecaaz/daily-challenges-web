@@ -4,8 +4,11 @@ import { Box, Typography, IconButton } from '@mui/material'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import LogoutIcon from '@mui/icons-material/Logout'
+import KeyIcon from '@mui/icons-material/Key'
 import AppButton from '../ui/AppButton'
 import NotificationBell from '../NotificationBell'
+import ChangePasswordDialog from './ChangePasswordDialog'
+import useChangePasswordDialog from '../../hooks/useChangePasswordDialog'
 import { useAuth } from '../../contexts/AuthContext'
 import { useThemeMode } from '../../contexts/ThemeContext'
 
@@ -25,7 +28,7 @@ export function GuestActions() {
 }
 
 /**
- * Theme toggle, notifications, profile link and logout for a logged-in user.
+ * Theme toggle, notifications, profile link, password change and logout for a logged-in user.
  * Logging out always lands on home: logout() clears the local session even
  * when the server call fails.
  */
@@ -33,6 +36,7 @@ export default function AccountActions({ user }) {
   const { logout } = useAuth()
   const { mode, toggleMode } = useThemeMode()
   const navigate = useNavigate()
+  const passwordDialog = useChangePasswordDialog()
 
   const handleLogout = async () => {
     try {
@@ -54,6 +58,10 @@ export default function AccountActions({ user }) {
           {user.username}
         </Typography>
       </Box>
+      <IconButton aria-label="Change password" size="small" onClick={passwordDialog.open} sx={{ color: 'inherit' }}>
+        <KeyIcon />
+      </IconButton>
+      <ChangePasswordDialog dialog={passwordDialog} />
       <AppButton variant="contained" color="primary" size="small" onClick={handleLogout} aria-label="Logout" sx={logoutButtonSx}>
         <LogoutIcon fontSize="small" sx={logoutIconSx} />
         <Box component="span" sx={logoutLabelSx}>Logout</Box>

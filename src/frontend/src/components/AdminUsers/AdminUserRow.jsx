@@ -16,7 +16,8 @@ function UsernameCell({ user }) {
 }
 
 /**
- * One user in the admin list with XP adjustment and account actions.
+ * One user in the admin list with XP adjustment and account actions. Admin accounts get no "Set Password":
+ * the server refuses it, and admins change their own password from the header with their current one.
  *
  * @param {object} props
  * @param {object} props.user
@@ -48,7 +49,9 @@ export default function AdminUserRow({ user, canDelete, xp, actions }) {
         <AppButton variant="contained" disabled={!hasValidAmount} onClick={() => xp.add(user.id)}>Add</AppButton>
         <AppButton variant="outlined" color="error" disabled={!hasValidAmount} onClick={() => xp.deduct(user.id)} style={spacedButtonStyle}>Deduct</AppButton>
         <AppButton variant="text" onClick={() => actions.openAudit(user)} style={spacedButtonStyle}>Audit</AppButton>
-        <AppButton variant="outlined" onClick={() => actions.openSetPassword(user.id)} style={spacedButtonStyle}>Set Password</AppButton>
+        {!user.isAdmin && (
+          <AppButton variant="outlined" onClick={() => actions.openSetPassword(user.id)} style={spacedButtonStyle}>Set Password</AppButton>
+        )}
         {canDelete && (
           <AppButton variant="outlined" color="error" onClick={() => actions.deleteUser(user.id)} style={spacedButtonStyle}>Delete</AppButton>
         )}

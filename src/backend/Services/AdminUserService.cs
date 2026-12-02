@@ -21,6 +21,8 @@ public sealed class AdminUserService(
     private const string DefaultXpAdjustmentReason = "admin_adjustment";
     private const string ZeroDeltaMessage = "Delta must be non-zero";
     private const string PasswordRequiredMessage = "NewPassword is required";
+    private const string OtherAdminPasswordMessage = "Cannot reset another admin's password";
+    private const string OwnPasswordMessage = "Change your own password with your current password instead";
 
     private DateTime TodayUtc => time.GetUtcNow().UtcDateTime.Date;
 
@@ -51,15 +53,19 @@ public sealed class AdminUserService(
         return DtoMapper.ToDto(user, levels, TodayUtc);
     }
 
-    /// <summary>Bumping TokenVersion ends every existing session of the user (refresh tokens carry the old version).</summary>
+    /// <summary>
+    /// Bumping TokenVersion ends every existing session of the user. Admin accounts are refused, the caller's own
+    /// included: without proof of the current password, a stolen admin access token could otherwise take the
+    /// account over for good. Admins change their own password through /api/auth/password.
+    /// </summary>
     public async Task SetPasswordAsync(int userId, string? newPassword, int? requestingAdminId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(newPassword)) throw new ValidationException(PasswordRequiredMessage);
         CredentialRules.ValidatePassword(newPassword);
 
         var user = await GetExistingUserAsync(userId, ct);
-        if (user.IsAdmin && userId != requestingAdminId)
-            throw new ForbiddenException("Cannot reset another admin's password");
+        if (user.IsAdmin)
+            throw new ForbiddenException(userId == requestingAdminId ? OwnPasswordMessage : OtherAdminPasswordMessage);
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
         user.TokenVersion++;

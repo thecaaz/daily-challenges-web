@@ -26,6 +26,7 @@ public static class AuthServiceCollectionExtensions
         services.AddScoped<IRegistrationService, RegistrationService>();
         services.AddScoped<ILoginService, LoginService>();
         services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<IPasswordChangeService, PasswordChangeService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<RefreshTokenRevocations>();

@@ -292,9 +292,8 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task Access_token_with_an_admin_role_the_user_no_longer_has_is_rejected()
     {
-        await RegisterAsync("demoted-admin");
-        var (_, _, userId) = await LoginAsync("demoted-admin");
-        var staleAdminToken = TestAuth.CreateToken(_factory.Services, userId, "demoted-admin", isAdmin: true);
+        var demoted = await SeedUserAsync("demoted-admin", isAdmin: false);
+        var staleAdminToken = TestAuth.CreateToken(_factory.Services, demoted.Id, "demoted-admin", isAdmin: true);
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(staleAdminToken)).StatusCode);
     }
@@ -371,20 +370,69 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Admin_may_reset_their_own_password_which_ends_their_sessions()
+    public async Task Admin_cannot_reset_their_own_password_without_the_current_one()
     {
         var selfAdmin = await SeedUserAsync("self-admin", isAdmin: true);
         var self = _factory.CreateAuthenticatedClient(userId: selfAdmin.Id, username: "self-admin", isAdmin: true);
 
         var res = await self.PostAsJsonAsync($"/api/admin/users/{selfAdmin.Id}/password", new { newPassword = "long-enough-1" });
 
-        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
         await _factory.WithDbAsync(async db =>
+            Assert.Equal(0, (await db.Users.AsNoTracking().SingleAsync(u => u.Id == selfAdmin.Id)).TokenVersion));
+    }
+
+    [Fact]
+    public async Task Password_change_ends_other_sessions_and_returns_a_working_one()
+    {
+        await RegisterAsync("changer");
+        var (oldAccess, otherSession, _) = await LoginAsync("changer");
+
+        var res = await ChangePasswordAsync(oldAccess, Password, "changed-pass-1");
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var newAccess = (await ReadJsonAsync(res)).GetProperty("accessToken").GetString()!;
+        Assert.NotNull(RefreshCookie.ValueFrom(res));
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(newAccess)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(oldAccess)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(otherSession)).StatusCode);
+        await LoginAsync("changer", "changed-pass-1");
+    }
+
+    [Fact]
+    public async Task Password_change_with_a_wrong_current_password_is_400_and_changes_nothing()
+    {
+        await RegisterAsync("wrong-current");
+        var (access, _, _) = await LoginAsync("wrong-current");
+
+        var res = await ChangePasswordAsync(access, "not-my-password", "changed-pass-1");
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(access)).StatusCode);
+        await LoginAsync("wrong-current");
+    }
+
+    [Fact]
+    public async Task Password_change_rejects_a_too_short_new_password_and_anonymous_callers()
+    {
+        await RegisterAsync("short-new");
+        var (access, _, _) = await LoginAsync("short-new");
+
+        var tooShort = await ChangePasswordAsync(access, Password, "short");
+        var anonymous = await Client().PostAsJsonAsync("/api/auth/password", new { currentPassword = Password, newPassword = "changed-pass-1" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooShort.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> ChangePasswordAsync(string accessToken, string currentPassword, string newPassword)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/password")
         {
-            var stored = await db.Users.AsNoTracking().SingleAsync(u => u.Id == selfAdmin.Id);
-            Assert.Equal(1, stored.TokenVersion);
-            Assert.True(BCrypt.Net.BCrypt.Verify("long-enough-1", stored.PasswordHash));
-        });
+            Content = JsonContent.Create(new { currentPassword, newPassword })
+        };
+        request.Headers.Authorization = new("Bearer", accessToken);
+        return Client().SendAsync(request);
     }
 
     [Fact]

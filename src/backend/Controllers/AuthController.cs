@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using DailyChallenges.DTOs;
@@ -12,6 +13,7 @@ public sealed class AuthController(
     IRegistrationService registration,
     ILoginService login,
     ISessionService sessions,
+    IPasswordChangeService passwords,
     ICurrentUserService currentUser) : ControllerBase
 {
     private const string SessionExpiredMessage = "Session expired. Please log in again.";
@@ -40,6 +42,13 @@ public sealed class AuthController(
         if (result == null) return Unauthorized(new { message = SessionExpiredMessage });
         return Ok(result);
     }
+
+    /// <summary>Ends every other session; the response carries the new session (access token and refresh cookie).</summary>
+    [HttpPost("password")]
+    [Authorize]
+    [EnableRateLimiting(AuthRateLimitOptions.PolicyName)]
+    public async Task<IActionResult> ChangePassword([CurrentUserId(WhenMissing = MissingUserIdResponse.Unauthorized)] int userId, [FromBody] ChangePasswordDto dto, CancellationToken ct) =>
+        Ok(await passwords.ChangePasswordAsync(new PasswordChange(userId, dto?.CurrentPassword, dto?.NewPassword), Response, ct));
 
     [HttpGet("me")]
     public async Task<IActionResult> Me(CancellationToken ct)
