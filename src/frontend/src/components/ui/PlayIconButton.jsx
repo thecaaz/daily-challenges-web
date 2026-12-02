@@ -5,7 +5,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import usePlayTarget from '../../hooks/usePlayTarget'
 
-const buttonSx = { border: '1px solid', borderColor: 'divider', width: 40, height: 40, flexShrink: 0 }
+const buttonSx = { border: '1px solid', borderColor: 'text.secondary', borderRadius: '4px', width: 44, height: 44, flexShrink: 0 }
 const inAppSx = { ...buttonSx, bgcolor: 'primary.main', borderColor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark' } }
 
 /** The round, icon-only form of PlayButton for list rows: ▶ plays in the app, ↗ opens the game's site. */

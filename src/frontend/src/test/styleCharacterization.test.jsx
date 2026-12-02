@@ -85,6 +85,6 @@ describe('style characterization', () => {
 
     expect(getComputedStyle(screen.getByRole('button', { name: 'Primary' })).background).toBe(accent)
     expect(getComputedStyle(screen.getByRole('button', { name: 'Secondary' })).background).toBe(accent2)
-    expect(getComputedStyle(screen.getByRole('button', { name: 'Outlined' })).boxShadow).toBe(`inset 0 0 0 1.5px ${lineStrong}`)
+    expect(screen.getByRole('button', { name: 'Outlined' })).toHaveStyle({ border: `1px solid ${lineStrong}` })
   })
 })

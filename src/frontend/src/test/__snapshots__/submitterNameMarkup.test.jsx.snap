@@ -1,10 +1,10 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`submitter name markup > keeps a linked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-4oamyt-MuiAvatar-root">PL</div><a class="MuiBox-root css-nn640c" href="/users/105">player5</a></span></h1>"`;
+exports[`submitter name markup > keeps a linked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-o6e3w3-MuiAvatar-root">PL</div><a class="MuiBox-root css-nn640c" href="/users/105">player5</a></span></h1>"`;
 
-exports[`submitter name markup > keeps a nameless unlinked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-1vb774w-MuiAvatar-root">?</div>Anonymous</span></h1>"`;
+exports[`submitter name markup > keeps a nameless unlinked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-1yxcg7c-MuiAvatar-root">?</div>Anonymous</span></h1>"`;
 
-exports[`submitter name markup > keeps an unlinked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-1vb774w-MuiAvatar-root">PL</div>player5</span></h1>"`;
+exports[`submitter name markup > keeps an unlinked submitter on the submission detail page 1`] = `"<h1 class="MuiTypography-root MuiTypography-body1 css-160apps-MuiTypography-root"><span class="MuiBox-root css-10i677q"><div aria-hidden="true" class="MuiAvatar-root MuiAvatar-circular MuiAvatar-colorDefault css-1yxcg7c-MuiAvatar-root">PL</div>player5</span></h1>"`;
 
 exports[`submitter name markup > keeps linked and unlinked submitters on the compare page 1`] = `"<a class="MuiBox-root css-nn640c" href="/users/105"><span class="MuiTypography-root MuiTypography-body1 MuiTypography-noWrap css-10ypbbh-MuiTypography-root">player5</span></a>"`;
 

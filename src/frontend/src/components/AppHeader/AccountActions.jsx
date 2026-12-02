@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Avatar, Box, Typography, IconButton, Tooltip } from '@mui/material'
+import { Box, Typography, IconButton, Tooltip } from '@mui/material'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import LightModeIcon from '@mui/icons-material/LightMode'
 import LogoutIcon from '@mui/icons-material/Logout'
@@ -8,23 +8,22 @@ import AppButton from '../ui/AppButton'
 import NotificationBell from '../NotificationBell'
 import { useAuth } from '../../contexts/AuthContext'
 import { useThemeMode } from '../../contexts/ThemeContext'
+import PlayerAvatar from '../ui/PlayerAvatar'
+import { monoFont } from '../../styles/tokens'
 
 const profileLinkSx = {
   display: { xs: 'none', md: 'flex' },
   alignItems: 'center',
   gap: 1,
   minHeight: 44,
-  px: 1,
-  borderRadius: '12px',
+  pl: 0.5,
+  pr: 1,
+  borderRadius: '4px',
+  fontFamily: monoFont,
   textDecoration: 'none',
   color: 'inherit',
   '&:hover': { bgcolor: 'action.hover' },
 }
-const profileAvatarSx = { width: 30, height: 30, fontSize: 11, fontWeight: 700, bgcolor: 'primary.dark', color: '#fff' }
-/** Phones get an icon-only logout button so the header fits. */
-const logoutButtonSx = { minWidth: { xs: 40, sm: 64 }, px: { xs: 0, sm: 2 } }
-const logoutIconSx = { display: { xs: 'block', sm: 'none' } }
-const logoutLabelSx = { display: { xs: 'none', sm: 'inline' } }
 
 export function GuestActions() {
   return (
@@ -55,7 +54,7 @@ export default function AccountActions({ user }) {
   }
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.5 } }}>
       <Tooltip title={mode === 'dark' ? 'Light theme' : 'Dark theme'}>
         <IconButton aria-label="Toggle color scheme" onClick={toggleMode} sx={{ color: 'inherit' }}>
           {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
@@ -63,15 +62,16 @@ export default function AccountActions({ user }) {
       </Tooltip>
       <NotificationBell />
       <Box component={Link} to={`/users/${user.id}`} sx={profileLinkSx}>
-        <Avatar aria-hidden="true" sx={profileAvatarSx}>{(user.username || '?').slice(0, 2).toUpperCase()}</Avatar>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+        <PlayerAvatar userId={user.id} username={user.username} size={32} shape="rounded" />
+        <Typography variant="body2" sx={{ fontFamily: monoFont, fontSize: 13, display: { xs: 'none', xl: 'block' } }}>
           {user.username}
         </Typography>
       </Box>
-      <AppButton variant="contained" color="primary" size="small" onClick={handleLogout} aria-label="Logout" sx={logoutButtonSx}>
-        <LogoutIcon fontSize="small" sx={logoutIconSx} />
-        <Box component="span" sx={logoutLabelSx}>Logout</Box>
-      </AppButton>
+      <Tooltip title="Log out">
+        <IconButton onClick={handleLogout} aria-label="Logout" sx={{ color: 'inherit' }}>
+          <LogoutIcon />
+        </IconButton>
+      </Tooltip>
     </Box>
   )
 }

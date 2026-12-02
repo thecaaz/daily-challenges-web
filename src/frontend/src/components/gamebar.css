@@ -11,10 +11,11 @@
 .xp-gain {
   position: absolute;
   right: 0;
-  top: -4px;
-  font-size: 12px;
+  bottom: -18px;
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--gold);
   pointer-events: none;
   animation: xpPop 2.5s ease-out forwards;
   white-space: nowrap;

@@ -19,7 +19,8 @@ export default function useImageBackdrop() {
   return { backdrop, handleLoad }
 }
 
-function sampleEdgeColor(image) {
+/** The average opaque edge colour of a loaded image as "rgb(r, g, b)", or null when it can't be read. */
+export function sampleEdgeColor(image) {
   try {
     const canvas = document.createElement('canvas')
     canvas.width = SAMPLE_SIZE

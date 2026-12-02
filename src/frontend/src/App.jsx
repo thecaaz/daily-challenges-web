@@ -10,7 +10,7 @@ import Loading from './components/ui/Loading'
 import { useAuth } from './contexts/AuthContext'
 
 /** Every page shares one width and padding, matching the dashboard. */
-const pageSx = { maxWidth: 1360, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, pt: { xs: 2, sm: 2.5 }, pb: 8 }
+const pageSx = { maxWidth: 1480, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, pt: { xs: 2, sm: 2.5 }, pb: 8 }
 
 /** Pages other than the landing and login pages load on first visit, keeping them out of the initial bundle. */
 const Games = lazy(() => import('./pages/Games'))

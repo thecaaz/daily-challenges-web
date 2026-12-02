@@ -22,7 +22,6 @@ vi.mock('../hooks/useAdapter', () => ({
 
 import VersionBadge from '../components/VersionBadge'
 import HiddenScoresCard from '../components/ui/HiddenScoresCard'
-import RankRow from '../components/dashboard/RankRow'
 import AuthForm from '../components/ui/AuthForm'
 import { LOGIN_CREDENTIALS } from '../utils/credentialRules'
 
@@ -144,38 +143,6 @@ describe('HiddenScoresCard', () => {
     inRouter(<HiddenScoresCard gameId={4} />)
 
     expect(await screen.findByText('🎯 Be the first to submit your score!')).toBeInTheDocument()
-  })
-})
-
-describe('RankRow', () => {
-  const rank = { gameId: 2, gameName: 'Wordle', score: 4120, totalSubmissions: 9 }
-  const renderRow = (position, game) => inRouter(<RankRow rank={{ ...rank, rank: position }} game={game} />)
-
-  it.each([1, 2, 3])('puts a medal on the game image for rank %i', position => {
-    renderRow(position)
-
-    expect(screen.getByRole('img', { name: `Rank ${position}` })).toHaveTextContent(String(position))
-  })
-
-  it('shows no medal below the podium', () => {
-    renderRow(4)
-
-    expect(screen.queryByRole('img', { name: /^Rank / })).not.toBeInTheDocument()
-  })
-
-  it('links to the game and shows the rank and score', () => {
-    renderRow(2)
-
-    expect(screen.getByRole('link', { name: 'Wordle' })).toHaveAttribute('href', '/games/2')
-    expect(screen.getByText('#2 / 9')).toBeInTheDocument()
-    expect(screen.getByText(/4,120/)).toBeInTheDocument()
-  })
-
-  it('uses the full game for the favourite and play buttons when given', () => {
-    renderRow(1, { id: 2, name: 'Wordle', url: 'https://wordle.example/', isFavorite: true, hasSubmittedForLatest: true })
-
-    expect(screen.getByRole('button', { name: 'Remove Wordle from favorites' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Open Wordle in a new tab' })).toHaveAttribute('href', 'https://wordle.example/')
   })
 })
 

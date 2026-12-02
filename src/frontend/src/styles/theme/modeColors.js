@@ -4,7 +4,7 @@ export default function getModeColors(tokens, isDark) {
     cardBg: tokens.surface,
     paperBg: tokens.surface,
     textPrimary: tokens.ink,
-    appBarBg: isDark ? 'rgba(33,26,38,0.92)' : 'rgba(255,255,255,0.92)',
+    appBarBg: isDark ? 'rgba(7,7,15,0.88)' : 'rgba(230,238,250,0.9)',
     appBarBorder: `1px solid ${tokens.line}`,
     appBarColor: tokens.ink,
     inputBorder: tokens.lineStrong,

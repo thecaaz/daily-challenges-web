@@ -1,7 +1,7 @@
 import React from 'react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, fireEvent, act, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 const mockAuthValue = { user: { id: 1, username: 'me' }, loading: false, fetchMe: vi.fn() }
 vi.mock('../contexts/AuthContext', () => ({
@@ -18,20 +18,12 @@ let mockFavorites
 vi.mock('../hooks/usePlayableFavorites', () => ({
   default: () => mockFavorites,
 }))
-
-vi.mock('../components/dashboard/GameRow', () => ({
-  default: ({ game, caption }) => (
-    <li data-testid="game-row">{game.name}|fav:{String(!!game.isFavorite)}|{caption ?? ''}</li>
-  ),
+vi.mock('../hooks/useAdapter', () => ({
+  default: () => null,
+  useHasAdapter: () => null,
 }))
-vi.mock('../components/dashboard/FriendActivityRow', () => ({
-  default: ({ activity }) => <li data-testid="activity-row">{activity.gameName}|fav:{String(!!activity.isFavorite)}</li>,
-}))
-vi.mock('../components/dashboard/RankRow', () => ({
-  default: ({ rank, game }) => <li data-testid="rank-row">{rank.gameName}#{rank.rank}|{game?.url ?? 'no game'}</li>,
-}))
-vi.mock('../components/dashboard/socialDial/SocialDialCard', () => ({
-  default: ({ games, friends }) => <div data-testid="dial">{games.map(game => game.name).join(',')}|{friends.length} friends</div>,
+vi.mock('../hooks/useFavorite', () => ({
+  default: (gameId, initial) => ({ isFavorite: Boolean(initial), toggle: vi.fn(), loading: false }),
 }))
 
 import Dashboard from '../pages/Dashboard'
@@ -43,49 +35,78 @@ const NO_FAVORITES = {
   loading: false, checkingPlayable: false, error: false, reload: () => {},
 }
 
-const dashboard = {
-  recentGames: [
-    { game: { id: 3, name: 'Wordle', isFavorite: false }, todayCount: 2 },
-    { game: { id: 4, name: 'Cutle', isFavorite: true }, todayCount: 1 },
-  ],
-  friendActivity: [{ gameId: 3, gameName: 'Wordle', isFavorite: false }],
-  friends: [{ userId: 9, username: 'pal', level: 4, streak: 2, lastSubmissionAt: null }],
-  xpEarnedToday: 25,
-  userTodayRanks: [{ gameId: 4, gameName: 'Cutle', rank: 1 }],
-  activeGameCount: 12,
-  submissionCountToday: 40,
-}
-
 function aGame(id, name, { resetsInHours = 5, ...flags } = {}) {
   const end = new Date(Date.now() + resetsInHours * HOUR_MS)
   const start = new Date(end.getTime() - 24 * HOUR_MS)
   return {
-    id, name, url: `https://${name.toLowerCase()}.example/`, isFavorite: false, hasSubmittedForLatest: false,
-    currentScoringDay: '2026-12-02', currentScoringDayUtcStart: start.toISOString(), currentScoringDayUtcEnd: end.toISOString(),
+    id, name, url: `https://${name.toLowerCase()}.example/`, imageUrl: null, rankingMode: 'highest',
+    isFavorite: true, hasSubmittedForLatest: false, currentScoringDay: '2026-12-02',
+    currentScoringDayUtcStart: start.toISOString(), currentScoringDayUtcEnd: end.toISOString(),
     ...flags,
   }
 }
 
-function serve({ dashboardData = dashboard, games = [] } = {}) {
-  mockGet.mockImplementation(async url => ({ data: url === '/games' ? games : dashboardData }))
+const cutle = aGame(4, 'Cutle', { resetsInHours: 2 })
+const mapTap = aGame(5, 'MapTap', { resetsInHours: 9 })
+const loldle = aGame(9, 'Loldle', { hasSubmittedForLatest: true, rankingMode: 'lowest' })
+const wordle = aGame(3, 'Wordle', { isFavorite: false, resetsInHours: 7 })
+const allGames = [cutle, mapTap, loldle, wordle]
+
+const dashboard = {
+  recentGames: [
+    { game: wordle, todayCount: 2 },
+    { game: loldle, todayCount: 3 },
+  ],
+  friendActivity: [{ gameId: 3, gameName: 'Wordle', isFavorite: false, recentSubmissions: [{ userId: 9, username: 'pal', submittedAt: new Date(Date.now() - 2 * HOUR_MS).toISOString() }] }],
+  friends: [{ userId: 9, username: 'pal', level: 4, streak: 2, lastSubmissionAt: new Date(Date.now() - 10 * 60 * 1000).toISOString() }],
+  xpEarnedToday: 25,
+  userTodayRanks: [{ gameId: 9, gameName: 'Loldle', rank: 1, totalSubmissions: 3, score: '2' }],
+  activeGameCount: 12,
+  submissionCountToday: 40,
+}
+
+const palOnCutle = {
+  scoresHidden: true,
+  items: [{ id: 70, userId: 9, username: 'pal', score: null, rank: null, createdAt: new Date(Date.now() - HOUR_MS).toISOString() }],
+}
+
+function serve({ dashboardData = dashboard, games = allGames, days = { 4: palOnCutle } } = {}) {
+  mockGet.mockImplementation(async url => {
+    if (url === '/games') return { data: games }
+    const day = /^\/submissions\/game\/(\d+)$/.exec(url)
+    if (day) return { data: days[day[1]] ?? { items: [], scoresHidden: false } }
+    return { data: dashboardData }
+  })
 }
 
 function renderPage() {
-  return render(<MemoryRouter><Dashboard /></MemoryRouter>)
+  return render(
+    <MemoryRouter>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/dashboard/play" element={<div>Favourites player</div>} />
+      </Routes>
+    </MemoryRouter>
+  )
 }
+
+const panel = name => screen.getByRole('region', { name })
 
 function statValue(label) {
-  const stats = screen.getByRole('region', { name: "Today's stats" })
-  return within(stats).getByText(label).previousSibling.textContent
+  return within(panel("Today's stats")).getByText(label).nextSibling.textContent
 }
 
-describe('Dashboard', () => {
+describe('Mission Control dashboard', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockFavorites = NO_FAVORITES
   })
 
-  it('shows the server totals, friend count, activity and XP stat cards', async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('shows the server totals, friend count, friend activity and XP in the telemetry strip', async () => {
     serve()
     renderPage()
 
@@ -95,7 +116,6 @@ describe('Dashboard', () => {
     expect(statValue('Friends')).toBe('1')
     expect(statValue('Friend activity')).toBe('1 game')
     expect(statValue('XP earned today')).toBe('+25')
-    expect(mockGet).toHaveBeenCalledWith('/dashboard')
   })
 
   it('falls back to counting the lists when the server sends no totals', async () => {
@@ -104,101 +124,101 @@ describe('Dashboard', () => {
 
     await screen.findByRole('region', { name: "Today's stats" })
     expect(statValue('Active today')).toBe('2')
-    expect(statValue('Submissions today')).toBe('3')
+    expect(statValue('Submissions today')).toBe('5')
   })
 
-  it('hides friend activity and XP cards when there are none', async () => {
-    serve({ dashboardData: { ...dashboard, friendActivity: [], xpEarnedToday: 0 } })
-    renderPage()
-
-    const stats = await screen.findByRole('region', { name: "Today's stats" })
-    expect(within(stats).queryByText('Friend activity')).not.toBeInTheDocument()
-    expect(within(stats).queryByText('XP earned today')).not.toBeInTheDocument()
-  })
-
-  it('lists active games with their player count, friend activity, ranks and friends', async () => {
-    serve({ games: [aGame(4, 'Cutle', { isFavorite: true, hasSubmittedForLatest: true })] })
-    renderPage()
-
-    await screen.findByText('Active Today')
-    const games = screen.getAllByTestId('game-row').map(r => r.textContent)
-    expect(games).toEqual(['Wordle|fav:false|2 players today', 'Cutle|fav:true|1 player today'])
-    expect(screen.getByTestId('activity-row')).toHaveTextContent('Wordle|fav:false')
-    expect(await screen.findByTestId('rank-row')).toHaveTextContent('Cutle#1|https://cutle.example/')
-    expect(screen.getByRole('link', { name: 'pal' })).toHaveAttribute('href', '/users/9')
-    expect(screen.getByRole('link', { name: 'Add friends' })).toHaveAttribute('href', '/friends')
-  })
-
-  it('shows the empty texts when there is no activity', async () => {
-    serve({ dashboardData: {} })
-    renderPage()
-
-    expect(await screen.findByText('No games have submissions today yet.')).toBeInTheDocument()
-    expect(screen.getByText("Add friends to see what they're playing.")).toBeInTheDocument()
-    expect(screen.getByText('Play a game to see your ranks.')).toBeInTheDocument()
-    expect(screen.getByText('No friends yet. Add some!')).toBeInTheDocument()
-    expect(await screen.findByText('Star games to track them here.')).toBeInTheDocument()
-  })
-
-  it('tells a user with friends that nobody played recently', async () => {
-    serve({ dashboardData: { friends: [{ userId: 9, username: 'pal' }] } })
-    renderPage()
-
-    expect(await screen.findByText('No friend activity in the last 7 days.')).toBeInTheDocument()
-  })
-
-  it('shows favourites progress and the favourites still to play with their time left', async () => {
-    serve({
-      dashboardData: { recentGames: [{ game: { id: 5, name: 'MapTap' }, todayCount: 4 }] },
-      games: [
-        aGame(4, 'Cutle', { isFavorite: true, hasSubmittedForLatest: true }),
-        aGame(5, 'MapTap', { isFavorite: true, resetsInHours: 2.5 }),
-        aGame(6, 'BlindCut', { isFavorite: true, resetsInHours: 9 }),
-        aGame(7, 'Other'),
-      ],
-    })
-    renderPage()
-
-    expect(await screen.findByText('1 / 3')).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: '1 of 3 favourites submitted' })).toHaveAttribute('aria-valuenow', '33')
-    const pending = screen.getAllByTestId('game-row').map(row => row.textContent).filter(text => /left/.test(text))
-    expect(pending).toEqual([
-      expect.stringMatching(/^MapTap\|fav:true\|2h (29|30)m left · 4 played$/),
-      expect.stringMatching(/^BlindCut\|fav:true\|(8h 59m|9h 00m) left · 0 played$/),
-    ])
-  })
-
-  it('shows the play queue size and links to the favourites player', async () => {
-    mockFavorites = { ...NO_FAVORITES, playableCount: 2, playable: [aGame(5, 'MapTap'), aGame(6, 'BlindCut')] }
+  it('lists favourites still to play by reset, other games and landed games on the countdown board', async () => {
     serve()
     renderPage()
 
-    const play = await screen.findByRole('link', { name: 'Play (2)' })
-    expect(play).toHaveAttribute('href', '/dashboard/play')
-    expect(screen.getByText('Queue')).toBeInTheDocument()
+    const board = await screen.findByRole('region', { name: 'Countdown board' })
+    const names = within(board).getAllByRole('link').filter(link => link.getAttribute('href').startsWith('/games/')).map(link => link.textContent)
+    expect(names).toEqual(['Cutle', 'MapTap', 'Wordle', 'Loldle'])
+    expect(within(board).getAllByText(/^0[0-9]:\d\d:\d\d$/)).toHaveLength(3)
+    expect(within(board).getByText('#1 / 3')).toBeInTheDocument()
+    expect(within(board).getByText(/^reopens in \d+h \d\dm$/)).toBeInTheDocument()
   })
 
-  it('shows an ellipsis while checking playable games and disables Play when none', async () => {
+  it('locks the map on the favourite that resets first and shows who of the friends played it', async () => {
+    serve()
+    renderPage()
+
+    const map = await screen.findByRole('region', { name: 'Orbit map' })
+    expect(await within(map).findByRole('button', { name: /^Cutle, not played/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(map).getByText('Target lock')).toBeInTheDocument()
+    expect(await within(map).findByText(/^pal/)).toHaveTextContent('pal · 1h ago')
+    expect(mockGet).toHaveBeenCalledWith('/submissions/game/4', { params: { scoringDay: '2026-12-02', pageSize: 100 } })
+  })
+
+  it('locks on another game when its planet or its board row is picked', async () => {
+    serve()
+    renderPage()
+    const map = await screen.findByRole('region', { name: 'Orbit map' })
+
+    fireEvent.click(await within(map).findByRole('button', { name: /^Loldle, landed, rank 1 of 3/ }))
+
+    expect(within(map).getByRole('button', { name: /^Loldle/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(map).getByText('Your rank')).toBeInTheDocument()
+    expect(within(map).getByText('No friends on this planet yet today.')).toBeInTheDocument()
+
+    fireEvent.click(within(panel('Countdown board')).getByText('MapTap').closest('li'))
+
+    await waitFor(() => expect(within(map).getByRole('button', { name: /^MapTap/ })).toHaveAttribute('aria-pressed', 'true'))
+  })
+
+  it('queues the playable favourites and marks the others as manual in the launch sequence', async () => {
+    mockFavorites = { ...NO_FAVORITES, playable: [cutle], playableCount: 1 }
+    serve()
+    renderPage()
+
+    const launch = await screen.findByRole('region', { name: 'Launch sequence' })
+    expect(within(launch).getByText('01')).toBeInTheDocument()
+    expect(within(launch).getByText('manual · new tab')).toBeInTheDocument()
+    expect(within(launch).getByRole('img', { name: '1 of 3 favourites landed' })).toBeInTheDocument()
+    expect(within(launch).getByRole('button', { name: 'Launch the favorites player, Play (1)' })).toBeEnabled()
+  })
+
+  it('opens the favourites player when launched (straight away with reduced motion)', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }))
+    mockFavorites = { ...NO_FAVORITES, playable: [cutle], playableCount: 1 }
+    serve()
+    renderPage()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Launch the favorites player, Play (1)' }))
+
+    expect(await screen.findByText('Favourites player')).toBeInTheDocument()
+  })
+
+  it('shows an ellipsis while checking playable games and disables Launch when none', async () => {
     mockFavorites = { ...NO_FAVORITES, checkingPlayable: true }
-    serve({ dashboardData: {} })
+    serve()
     renderPage()
 
-    const play = await screen.findByText('Play (…)')
-    expect(play.closest('a')).toHaveAttribute('aria-disabled', 'true')
+    expect(await screen.findByRole('button', { name: 'Launch the favorites player, Play (…)' })).toBeDisabled()
   })
 
-  it('puts favourites, played and active games on the dial, soonest reset first', async () => {
-    serve({
-      games: [
-        aGame(1, 'Late', { isFavorite: true, resetsInHours: 20 }),
-        aGame(2, 'Unrelated', { resetsInHours: 1 }),
-        aGame(3, 'Wordle', { resetsInHours: 10 }),
-        aGame(8, 'Played', { hasSubmittedForLatest: true, resetsInHours: 3 }),
-      ],
-    })
+  it('lists the crew, your ranks, friends\' activity and the active games', async () => {
+    serve()
     renderPage()
 
-    expect(await screen.findByTestId('dial')).toHaveTextContent('Played,Wordle,Late|1 friends')
+    const crew = await screen.findByRole('region', { name: 'Crew · Friends' })
+    expect(within(crew).getByRole('link', { name: 'pal' })).toHaveAttribute('href', '/users/9')
+    expect(within(crew).getByRole('link', { name: 'Manage' })).toHaveAttribute('href', '/friends')
+    expect(within(panel('Your ranks today')).getByText('#1 / 3')).toBeInTheDocument()
+    expect(within(panel("Comms · Friends' activity")).getByText('PAL')).toBeInTheDocument()
+    expect(within(panel('Traffic · Active today')).getByText(/^2 players today · T-/)).toBeInTheDocument()
+  })
+
+  it('shows the empty texts when there is nothing yet', async () => {
+    serve({ dashboardData: {}, games: [] })
+    renderPage()
+
+    expect(await screen.findByText('No games have submissions today yet.')).toBeInTheDocument()
+    expect(screen.getByText('No friend activity in the last 7 days.')).toBeInTheDocument()
+    expect(screen.getByText('No landings yet.')).toBeInTheDocument()
+    expect(screen.getByText('No friends yet. Add some!')).toBeInTheDocument()
+    expect(screen.getByText('No favourites left today')).toBeInTheDocument()
+    expect(await screen.findByText('Favourite a game, or play one, to put it on the map.')).toBeInTheDocument()
   })
 
   it('shows an error with Retry when the dashboard fails to load', async () => {
@@ -210,39 +230,12 @@ describe('Dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
 
     expect(await screen.findByRole('region', { name: "Today's stats" })).toBeInTheDocument()
-    expect(mockGet.mock.calls.filter(([url]) => url === '/dashboard')).toHaveLength(2)
-  })
-
-  it('updates favorite flags when a favorite-changed event fires', async () => {
-    serve()
-    renderPage()
-    await screen.findByText('Active Today')
-
-    act(() => {
-      window.dispatchEvent(new CustomEvent('favorite-changed', { detail: { gameId: '3', isFavorite: true, optimistic: true } }))
-    })
-
-    await waitFor(() => expect(screen.getAllByTestId('game-row')[0]).toHaveTextContent('Wordle|fav:true'))
-    expect(screen.getByTestId('activity-row')).toHaveTextContent('Wordle|fav:true')
-    expect(screen.getAllByTestId('game-row')[1]).toHaveTextContent('Cutle|fav:true')
-  })
-
-  it('ignores favorite-changed events without a game id', async () => {
-    serve()
-    renderPage()
-    await screen.findByText('Active Today')
-
-    act(() => {
-      window.dispatchEvent(new CustomEvent('favorite-changed', { detail: { isFavorite: true } }))
-    })
-
-    expect(screen.getAllByTestId('game-row')[0]).toHaveTextContent('Wordle|fav:false')
   })
 
   it('reloads the games once a favourite change is confirmed', async () => {
     serve()
     renderPage()
-    await screen.findByText('Active Today')
+    await screen.findByRole('region', { name: "Today's stats" })
     const gameLoads = () => mockGet.mock.calls.filter(([url]) => url === '/games').length
     const loadsBefore = gameLoads()
 

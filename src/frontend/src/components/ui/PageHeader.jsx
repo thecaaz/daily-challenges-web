@@ -20,7 +20,7 @@ export default function PageHeader({ eyebrow, title, subtitle, actions }) {
     <Box component="header" sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2.5 }}>
       <Box sx={{ minWidth: 0 }}>
         {eyebrow && (
-          <Typography variant="overline" component="p" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>{eyebrow}</Typography>
+          <Typography variant="overline" component="p" sx={{ color: 'secondary.dark', lineHeight: 1.6 }}>{eyebrow}</Typography>
         )}
         <Typography component="h1" sx={titleSx}>{title}</Typography>
         {subtitle && <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>{subtitle}</Typography>}

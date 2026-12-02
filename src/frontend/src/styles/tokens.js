@@ -2,65 +2,84 @@
 // The MUI theme reads them directly; plain CSS (styles.css) reads them as CSS
 // custom properties, injected by ThemeContext via MUI <GlobalStyles>.
 const light = {
-  bg1: '#fff7f0',
-  bg2: '#fdf4f8',
-  surface: '#ffffff',
-  surface2: '#fdf4f8',
-  ink: '#24192b',
-  muted: '#6b6070',
-  line: '#f0e4ea',
-  lineStrong: '#e2d2db',
-  dot: '#f3dce8',
-  track: '#f4ebf0',
-  accent: '#c92d75',
-  accentInk: '#b0245f',
-  accentSoft: '#fde3ee',
+  bg1: '#e6eefa',
+  bg2: '#eef4fc',
+  surface: '#f7faff',
+  surface2: '#edf3fc',
+  ink: '#0f2a5c',
+  muted: '#3f5784',
+  line: 'rgba(15,42,92,0.22)',
+  lineStrong: 'rgba(15,42,92,0.5)',
+  dot: 'rgba(15,42,92,0.07)',
+  panelHead: 'rgba(15,42,92,0.05)',
+  track: 'rgba(15,42,92,0.12)',
+  accent: '#c42a72',
+  accentInk: '#a81f5f',
+  accentSoft: 'rgba(196,42,114,0.12)',
   onAccent: '#ffffff',
-  accent2: '#ffd166',
-  goldInk: '#8a5a00',
-  goldSoft: '#fff3d0',
-  success: '#0b7a6d',
-  successSoft: '#e2f6f3',
+  accent2: '#ffd34d',
+  gold: '#8a5600',
+  goldBar: '#f0a500',
+  goldInk: '#8a5600',
+  goldSoft: 'rgba(240,165,0,0.15)',
+  success: '#0b7a52',
+  successSoft: 'rgba(11,122,82,0.12)',
+  ext: '#1f53b8',
+  flame: '#b04f00',
+  flameSoft: 'rgba(255,140,40,0.15)',
   danger: '#c62828',
-  focus: '#24192b',
+  focus: '#c42a72',
   glass: 'rgba(255,255,255,0.6)',
-  codeBackground: 'rgba(36,25,43,0.05)',
-  radiusCard: '24px',
-  radiusBtn: '999px',
-  shadowCard: '0 10px 30px rgba(80,20,60,0.07)',
-  shadowPop: '0 18px 50px rgba(60,10,40,0.18)',
+  codeBackground: 'rgba(15,42,92,0.06)',
+  radiusCard: '0px',
+  radiusBtn: '4px',
+  shadowCard: 'none',
+  shadowPop: '0 20px 50px rgba(15,42,92,0.2)',
+  sun: ['#fffbe8', '#ffd34d', '#ff9f1c'],
+  sunInk: '#4a2a00',
 }
 
-/** Dark plum variant of the same palette, tuned for readable contrast. */
+/** Night: the console's dark mode, gold lines on deep space. */
 const dark = {
-  bg1: '#151018',
-  bg2: '#1b1420',
-  surface: '#211a26',
-  surface2: '#2a2130',
-  ink: '#f7eef4',
-  muted: '#bcaeb8',
-  line: '#352a3b',
-  lineStrong: '#4a3c50',
-  dot: '#271d2c',
-  track: '#2f2534',
-  accent: '#ff6aa8',
-  accentInk: '#ff8dbd',
-  accentSoft: '#4a1f36',
-  onAccent: '#1d0f18',
+  bg1: '#07070f',
+  bg2: '#0b0a17',
+  surface: '#0e0d1c',
+  surface2: '#14122a',
+  ink: '#f3eee2',
+  muted: '#b4ab98',
+  line: 'rgba(255,209,102,0.16)',
+  lineStrong: 'rgba(255,209,102,0.4)',
+  dot: 'rgba(255,209,102,0.045)',
+  panelHead: 'rgba(255,209,102,0.06)',
+  track: 'rgba(255,255,255,0.12)',
+  accent: '#ff7ab6',
+  accentInk: '#ff9cc9',
+  accentSoft: 'rgba(255,122,182,0.14)',
+  onAccent: '#2a0a1a',
   accent2: '#ffd166',
+  gold: '#ffd166',
+  goldBar: '#ffd166',
   goldInk: '#ffd166',
-  goldSoft: '#3d3018',
-  success: '#4fd1bf',
-  successSoft: '#173832',
+  goldSoft: 'rgba(255,209,102,0.14)',
+  success: '#6ee7a8',
+  successSoft: 'rgba(110,231,168,0.14)',
+  ext: '#9ec2ff',
+  flame: '#ffb057',
+  flameSoft: 'rgba(255,145,60,0.16)',
   danger: '#ff6b6b',
   focus: '#ffd166',
   glass: 'rgba(255,255,255,0.04)',
-  codeBackground: 'rgba(255,255,255,0.05)',
-  radiusCard: '24px',
-  radiusBtn: '999px',
-  shadowCard: '0 10px 30px rgba(0,0,0,0.35)',
-  shadowPop: '0 18px 50px rgba(0,0,0,0.6)',
+  codeBackground: 'rgba(255,255,255,0.06)',
+  radiusCard: '0px',
+  radiusBtn: '4px',
+  shadowCard: 'none',
+  shadowPop: '0 24px 60px rgba(0,0,0,0.6)',
+  sun: ['#fff6d8', '#ffd166', '#f29c38'],
+  sunInk: '#3a2200',
 }
+
+/** Monospace face for console labels, telemetry and countdowns. */
+export const monoFont = "'Space Mono', ui-monospace, monospace"
 
 /** Trophy colour of a scoring-day winner; the same in both modes. */
 export const winnerGold = '#FFD700'
@@ -69,7 +88,7 @@ export const winnerGold = '#FFD700'
 export const medalColors = { gold: winnerGold, silver: '#C0C0C0' }
 
 /** Corner radii: cards, stat tiles, tabs, list rows. Plain px so they don't scale with the theme's shape.borderRadius. */
-export const surfaceRadius = { card: '24px', tile: '18px', tab: '16px', item: '12px' }
+export const surfaceRadius = { card: '0px', tile: '0px', tab: '0px', item: '2px' }
 
 /** Podium badges of today's ranks (1st to 3rd) with dark numbers on them; the same in both modes. */
 export const podiumColors = { 1: '#ffd166', 2: '#c9c9d3', 3: '#e9b48f', ink: '#24192b' }
@@ -82,20 +101,13 @@ export const leaderCrownColor = theme => (theme.palette.mode === 'dark' ? podium
  * favourites segment. Dark mode uses lighter tints of the same hues.
  */
 const gameAccentColors = {
-  light: ['#d9443c', '#2f6fd6', '#b07c00', '#7f66e0', '#3f8a2c', '#c92d75', '#0b7a6d', '#a05a2c'],
-  dark: ['#ff7a6e', '#6ea8ff', '#f0b93a', '#b3a2ff', '#7fcf5f', '#ff6aa8', '#4fd1bf', '#e0a070'],
+  light: ['#d9443b', '#2f6fd6', '#c98a00', '#8a63d2', '#3f8f3a', '#c42a72', '#0b7a52', '#a05a2c'],
+  dark: ['#ff7468', '#6aa8ff', '#ffc457', '#c8b5ff', '#7fd36b', '#ff7ab6', '#6ee7a8', '#e0a070'],
 }
 
 export function gameAccentColor(gameId, mode = 'light') {
   const colors = mode === 'dark' ? gameAccentColors.dark : gameAccentColors.light
   return colors[Math.abs(Number(gameId) || 0) % colors.length]
-}
-
-/** Avatar colours of other players, picked by user id; white initials stay readable on each, in both modes. */
-const playerAvatarColors = ['#7b4fd6', '#0f8577', '#b05c00', '#2f63c4', '#8a6d7b', '#9a3fb5', '#c0392b', '#3f7d20']
-
-export function playerAvatarColor(userId) {
-  return playerAvatarColors[Math.abs(Number(userId) || 0) % playerAvatarColors.length]
 }
 
 /**
@@ -117,17 +129,6 @@ export const imageFrame = {
   borderColor: '#ddd',
   background: '#fafafa',
 }
-
-/** The app icon tile in the header; the same in both modes. */
-export const brandIcon = {
-  background: '#24192b',
-  darkModeBackground: '#3a2a44',
-  color: '#ffd166',
-  shadow: '0 4px 12px rgba(36,25,43,0.25)',
-}
-
-/** The brand tile's background, lifted in dark mode so it stays visible on the dark app bar. */
-export const brandTileBackground = theme => (theme.palette.mode === 'dark' ? brandIcon.darkModeBackground : brandIcon.background)
 
 /**
  * Diagonal accent-to-accent2 (pink to yellow) wash behind a game without an
@@ -159,6 +160,8 @@ const CSS_VAR_NAMES = {
   radiusBtn: '--radius-btn',
   shadowCard: '--shadow-card',
   lineStrong: '--line-strong',
+  gold: '--gold',
+  panelHead: '--panel-head',
 }
 
 /** CSS custom properties (e.g. { '--bg-1': '#fff7f0' }) for a mode. */

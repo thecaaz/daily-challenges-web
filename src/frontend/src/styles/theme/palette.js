@@ -8,11 +8,12 @@ export default function createPalette(mode, tokens) {
       contrastText: tokens.onAccent,
     },
     secondary: {
-      main: tokens.accent2,
-      light: '#ffe299',
-      dark: '#c9a23d',
-      contrastText: '#24192b',
+      main: tokens.goldBar,
+      light: tokens.goldSoft,
+      dark: tokens.gold,
+      contrastText: '#2b1d00',
     },
+    info: { main: tokens.ext },
     background: {
       default: tokens.bg1,
       paper: tokens.surface,
@@ -24,6 +25,6 @@ export default function createPalette(mode, tokens) {
     divider: tokens.line,
     error: { main: tokens.danger },
     success: { main: tokens.success },
-    warning: { main: mode === 'dark' ? '#ffb347' : '#b85c00' },
+    warning: { main: tokens.flame },
   }
 }

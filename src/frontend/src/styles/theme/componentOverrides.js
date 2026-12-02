@@ -1,7 +1,9 @@
+import { monoFont } from '../tokens'
+
 /**
  * MUI component style overrides, grouped by component. They follow the
- * Refined design: solid pill buttons, bordered surfaces with 24px corners,
- * soft accent tints for selection and hover.
+ * Mission Control design: square console panels with hairline gold (night)
+ * or navy (day) lines, 4px buttons, monospace labels and a segmented gauge.
  *
  * @param {{ tokens: object, isDark: boolean, colors: object }} context
  *   design tokens, mode, and the mode colours from getModeColors
@@ -54,11 +56,10 @@ function buttonColorVariants({ tokens }) {
     {
       props: { variant: 'outlined', color: 'primary' },
       style: {
-        border: 0,
-        boxShadow: `inset 0 0 0 1.5px ${tokens.lineStrong}`,
+        border: `1px solid ${tokens.lineStrong}`,
         color: tokens.ink,
-        '&:hover': { border: 0, background: tokens.surface2, boxShadow: `inset 0 0 0 1.5px ${tokens.accent}` },
-        '&.Mui-disabled': { border: 0, color: tokens.muted, boxShadow: `inset 0 0 0 1.5px ${tokens.line}` },
+        '&:hover': { border: `1px solid ${tokens.gold}`, background: tokens.panelHead },
+        '&.Mui-disabled': { border: `1px solid ${tokens.line}`, color: tokens.muted },
       },
     },
     {
@@ -77,7 +78,7 @@ function buttonOverrides(context) {
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 999,
+          borderRadius: 4,
           minHeight: 40,
           padding: '0 18px',
           fontWeight: 600,
@@ -95,7 +96,7 @@ function iconButtonOverrides({ tokens }) {
   return {
     MuiIconButton: {
       styleOverrides: {
-        root: { '&:hover': { background: tokens.surface2 } },
+        root: { borderRadius: 4, '&:hover': { background: tokens.panelHead } },
       },
     },
   }
@@ -107,11 +108,11 @@ function cardOverrides({ tokens }) {
       styleOverrides: {
         root: {
           background: tokens.surface,
-          borderRadius: 24,
-          boxShadow: tokens.shadowCard,
+          borderRadius: 0,
+          boxShadow: 'none',
           border: `1px solid ${tokens.line}`,
-          transition: 'transform 150ms ease, box-shadow 150ms ease',
-          '&:hover': { transform: 'translateY(-3px)', boxShadow: tokens.shadowPop },
+          transition: 'border-color 150ms ease',
+          '&:hover': { borderColor: tokens.lineStrong },
         },
       },
     },
@@ -119,7 +120,7 @@ function cardOverrides({ tokens }) {
     MuiCardActionArea: {
       styleOverrides: {
         root: {
-          borderRadius: 24,
+          borderRadius: 0,
           '&:hover .MuiCardActionArea-focusHighlight': { opacity: 0 },
         },
       },
@@ -132,10 +133,10 @@ function paperOverrides({ tokens }) {
     MuiPaper: {
       styleOverrides: {
         root: {
-          borderRadius: 24,
+          borderRadius: 0,
           background: tokens.surface,
           backgroundImage: 'none',
-          boxShadow: tokens.shadowCard,
+          boxShadow: 'none',
         },
         elevation0: { boxShadow: 'none', border: `1px solid ${tokens.line}` },
         outlined: { borderColor: tokens.line },
@@ -144,7 +145,7 @@ function paperOverrides({ tokens }) {
 
     MuiPopover: {
       styleOverrides: {
-        paper: { borderRadius: 18, border: `1px solid ${tokens.line}`, boxShadow: tokens.shadowPop },
+        paper: { borderRadius: 4, border: `1px solid ${tokens.lineStrong}`, boxShadow: tokens.shadowPop },
       },
     },
   }
@@ -152,7 +153,7 @@ function paperOverrides({ tokens }) {
 
 function outlinedInputRoot({ tokens, colors }) {
   return {
-    borderRadius: 12,
+    borderRadius: 4,
     background: tokens.surface,
     '& fieldset': { borderColor: colors.inputBorder },
     '&:hover fieldset': { borderColor: tokens.accent },
@@ -185,12 +186,15 @@ function chipOverrides({ tokens }) {
     MuiChip: {
       styleOverrides: {
         root: {
-          borderRadius: 999,
-          fontWeight: 600,
+          borderRadius: 4,
+          fontWeight: 400,
+          fontFamily: monoFont,
+          fontSize: '0.72rem',
+          letterSpacing: '0.04em',
           variants: [
             {
               props: { variant: 'filled', color: 'default' },
-              style: { background: tokens.surface2, boxShadow: `inset 0 0 0 1px ${tokens.line}`, color: tokens.ink },
+              style: { background: 'transparent', boxShadow: `inset 0 0 0 1px ${tokens.line}`, color: tokens.muted },
             },
           ],
         },
@@ -204,19 +208,19 @@ function dialogOverrides({ tokens }) {
   return {
     MuiDialog: {
       styleOverrides: {
-        paper: { borderRadius: 24, border: 0, background: tokens.surface, boxShadow: tokens.shadowPop },
+        paper: { borderRadius: 4, border: `1px solid ${tokens.lineStrong}`, background: tokens.surface, boxShadow: tokens.shadowPop },
       },
     },
 
     MuiBackdrop: {
       styleOverrides: {
-        root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgba(20,8,20,0.55)' } },
+        root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgba(3,3,10,0.7)' } },
       },
     },
 
     MuiDialogTitle: {
       styleOverrides: {
-        root: { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: '1.6rem', lineHeight: 1.2 },
+        root: { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: '1.5rem', lineHeight: 1.2 },
       },
     },
   }
@@ -226,7 +230,7 @@ function tooltipOverrides({ tokens }) {
   return {
     MuiTooltip: {
       styleOverrides: {
-        tooltip: { borderRadius: 8, fontSize: '0.75rem', fontWeight: 500, background: tokens.ink, color: tokens.bg1 },
+        tooltip: { borderRadius: 2, fontFamily: monoFont, fontSize: '0.72rem', fontWeight: 400, background: tokens.ink, color: tokens.bg1 },
         arrow: { color: tokens.ink },
       },
     },
@@ -237,7 +241,7 @@ function selectOverrides() {
   return {
     MuiSelect: {
       styleOverrides: {
-        root: { borderRadius: 12 },
+        root: { borderRadius: 4 },
       },
     },
   }
@@ -247,7 +251,7 @@ function menuOverrides({ tokens }) {
   return {
     MuiMenu: {
       styleOverrides: {
-        paper: { borderRadius: 16, background: tokens.surface, border: `1px solid ${tokens.line}`, boxShadow: tokens.shadowPop, padding: '4px 0' },
+        paper: { borderRadius: 4, background: tokens.surface, border: `1px solid ${tokens.lineStrong}`, boxShadow: tokens.shadowPop, padding: '4px 0' },
       },
     },
 
@@ -255,12 +259,12 @@ function menuOverrides({ tokens }) {
       styleOverrides: {
         root: {
           color: tokens.ink,
-          borderRadius: 8,
+          borderRadius: 2,
           margin: '0 4px',
           paddingTop: 8,
           paddingBottom: 8,
-          '&.Mui-selected': { backgroundColor: tokens.accentSoft },
-          '&:hover': { backgroundColor: tokens.surface2 },
+          '&.Mui-selected': { backgroundColor: tokens.goldSoft },
+          '&:hover': { backgroundColor: tokens.panelHead },
         },
       },
     },
@@ -271,11 +275,13 @@ function tableOverrides({ tokens }) {
   return {
     MuiTableCell: {
       styleOverrides: {
-        root: { borderBottom: `1px solid ${tokens.line}` },
+        root: { borderBottom: `1px dashed ${tokens.line}` },
         head: {
-          fontWeight: 600,
-          fontSize: '0.75rem',
-          letterSpacing: '0.06em',
+          fontFamily: monoFont,
+          fontWeight: 400,
+          fontSize: '0.6875rem',
+          letterSpacing: '0.12em',
+          borderBottom: `1px solid ${tokens.line}`,
           textTransform: 'uppercase',
           color: tokens.muted,
           background: 'transparent',
@@ -287,7 +293,7 @@ function tableOverrides({ tokens }) {
       styleOverrides: {
         root: {
           '&:last-child td, &:last-child th': { border: 0 },
-          '&:hover': { background: tokens.surface2 },
+          '&:hover': { background: tokens.panelHead },
         },
         head: { '&:hover': { background: 'transparent' } },
       },
@@ -316,8 +322,8 @@ function linearProgressOverrides({ tokens }) {
   return {
     MuiLinearProgress: {
       styleOverrides: {
-        root: { borderRadius: 999, height: 8, background: tokens.track },
-        bar: { borderRadius: 999, background: tokens.accent },
+        root: { borderRadius: 0, height: 10, background: `repeating-linear-gradient(90deg, ${tokens.track} 0 7px, transparent 7px 9px)` },
+        bar: { borderRadius: 0, background: `repeating-linear-gradient(90deg, ${tokens.goldBar} 0 7px, transparent 7px 9px)` },
       },
     },
   }
@@ -327,7 +333,7 @@ function alertOverrides() {
   return {
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: 14, fontWeight: 500, boxShadow: 'none' },
+        root: { borderRadius: 2, fontWeight: 500, boxShadow: 'none', border: '1px solid currentColor' },
       },
     },
   }
@@ -337,15 +343,18 @@ function tabsOverrides({ tokens }) {
   return {
     MuiTabs: {
       styleOverrides: {
-        indicator: { height: 3, borderRadius: 3, background: tokens.accent },
+        indicator: { height: 2, borderRadius: 0, background: tokens.gold },
       },
     },
 
     MuiTab: {
       styleOverrides: {
         root: {
-          textTransform: 'none',
-          fontWeight: 600,
+          textTransform: 'uppercase',
+          fontFamily: monoFont,
+          fontWeight: 400,
+          fontSize: '0.75rem',
+          letterSpacing: '0.08em',
           minHeight: 44,
           color: tokens.muted,
           '&.Mui-selected': { color: tokens.ink },
@@ -360,20 +369,20 @@ function listOverrides({ tokens }) {
     MuiListItemButton: {
       styleOverrides: {
         root: {
-          borderRadius: 12,
-          '&:hover': { background: tokens.surface2 },
-          '&.Mui-selected, &.Mui-selected:hover': { background: tokens.accentSoft, color: tokens.accentInk },
+          borderRadius: 0,
+          '&:hover': { background: tokens.panelHead },
+          '&.Mui-selected, &.Mui-selected:hover': { background: tokens.goldSoft, color: tokens.ink, boxShadow: `inset 2px 0 0 ${tokens.gold}` },
         },
       },
     },
   }
 }
 
-function drawerOverrides() {
+function drawerOverrides({ tokens }) {
   return {
     MuiDrawer: {
       styleOverrides: {
-        paper: { borderRadius: '0 24px 24px 0', border: 0 },
+        paper: { borderRadius: 0, border: 0, borderRight: `1px solid ${tokens.lineStrong}`, background: tokens.surface },
       },
     },
   }
