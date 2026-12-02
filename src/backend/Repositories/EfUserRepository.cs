@@ -32,6 +32,8 @@ public sealed class EfUserRepository(AppDbContext db) : IUserRepository
 
     public async Task<bool> IsEmptyAsync(CancellationToken ct) => !await db.Users.AnyAsync(ct);
 
+    public Task<bool> AnyAdminAsync(CancellationToken ct) => db.Users.AnyAsync(u => u.IsAdmin, ct);
+
     public async Task<User> CreateAsync(User user, CancellationToken ct)
     {
         db.Users.Add(user);

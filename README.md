@@ -60,6 +60,7 @@ docker compose build
 
 ```bash
 export JWT_KEY="$(openssl rand -base64 48)"   # required; keep it stable across restarts
+export ADMIN_USERNAME="your-name"              # fresh database only: registering this name makes you admin
 docker compose up --detach --build
 ```
 
@@ -83,6 +84,7 @@ docker run --rm -v daily-challenges-web_sqlite_data:/data -v "$PWD":/backup alpi
 - **Client IPs (rate limiting):** the request chain is `client → optional TLS proxy (on a private network) → frontend nginx → backend`. The frontend nginx trusts `X-Forwarded-For` only from private/loopback addresses (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.1`, see `set_real_ip_from` in [src/frontend/nginx.conf](src/frontend/nginx.conf)), resolves the real client IP from it, and forwards that single address to the backend as `X-Forwarded-For`. The backend trusts exactly one hop (`ForwardLimit=1`, the nginx container) and uses that IP for its per-IP auth rate limiter. Your TLS proxy must therefore reach the frontend container from a private address and append the client IP to `X-Forwarded-For` (most proxies do by default). If it connects from a public address, add that address as another `set_real_ip_from`; without it, every request appears to come from the proxy and all clients share one rate-limit bucket.
 
 - `JWT_KEY` signs login tokens. The backend refuses to start in Production without a strong key (≥ 32 chars). Changing it logs everyone out. Locally, `dotnet run --project src/backend` uses the Development profile, which has a dev-only key in `appsettings.Development.json`.
+- `ADMIN_USERNAME` names the first admin. On a database without an admin, registering that username makes the account admin. In Production nobody becomes admin without it, so a fresh public instance can't be claimed by whoever registers first.
 
 - The backend listens on port `5000` and uses the environment variable `SQLITE_PATH` to locate the database file. The compose file mounts a volume at `/data` and sets `SQLITE_PATH=/data/app.db` so the SQLite file is persisted in the named volume `sqlite_data`.
 

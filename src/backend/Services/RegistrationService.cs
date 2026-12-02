@@ -7,6 +7,7 @@ using DailyChallenges.Repositories;
 using DailyChallenges.Repositories.Contracts;
 using DailyChallenges.Services.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace DailyChallenges.Services;
 
@@ -14,7 +15,9 @@ public sealed class RegistrationService(
     IUserRepository users,
     ITransactionRunner transactions,
     LevelCalculator levels,
-    TimeProvider time) : IRegistrationService
+    TimeProvider time,
+    IOptions<AdminBootstrapOptions> adminBootstrap,
+    IHostEnvironment environment) : IRegistrationService
 {
     private const string UsernameTakenMessage = "Username already taken";
 
@@ -31,7 +34,7 @@ public sealed class RegistrationService(
     }
 
     /// <summary>
-    /// The existence check, the first-user-is-admin check and the insert run in one BEGIN IMMEDIATE
+    /// The existence check, the first-admin check and the insert run in one BEGIN IMMEDIATE
     /// transaction, serialized with other registrations, so two concurrent first registrations can't
     /// both become admin. The NOCASE unique index on Username is the last line of defence.
     /// </summary>
@@ -52,7 +55,21 @@ public sealed class RegistrationService(
         if (await users.ExistsWithUsernameAsync(username, ct))
             throw new ConflictException(UsernameTakenMessage);
 
-        var isFirstUser = await users.IsEmptyAsync(ct);
-        return await users.CreateAsync(new User { Username = username, PasswordHash = passwordHash, IsAdmin = isFirstUser }, ct);
+        var isAdmin = await ShouldBecomeAdminAsync(username, ct);
+        return await users.CreateAsync(new User { Username = username, PasswordHash = passwordHash, IsAdmin = isAdmin }, ct);
+    }
+
+    /// <summary>
+    /// With Admin:BootstrapUsername set, that username becomes admin while there is no admin yet. Without it,
+    /// the first account does, except in Production: a public instance on a fresh database would otherwise
+    /// hand admin to whoever happens to register first.
+    /// </summary>
+    private async Task<bool> ShouldBecomeAdminAsync(string username, CancellationToken ct)
+    {
+        var bootstrapUsername = adminBootstrap.Value.BootstrapUsername?.Trim();
+        if (!string.IsNullOrEmpty(bootstrapUsername))
+            return string.Equals(username, bootstrapUsername, StringComparison.OrdinalIgnoreCase) && !await users.AnyAdminAsync(ct);
+
+        return !environment.IsProduction() && await users.IsEmptyAsync(ct);
     }
 }

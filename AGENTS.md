@@ -65,6 +65,8 @@ Backend listens on `:5000`, sets `SQLITE_PATH` env var to locate the DB. A named
 
 `JWT_KEY` must be set for `docker compose` (≥ 32 chars, e.g. `openssl rand -base64 48`); the backend refuses to start in Production without it. Development uses the dev-only key in `src/backend/appsettings.Development.json` (`dotnet run` picks the Development profile from `src/backend/Properties/launchSettings.json`).
 
+On a fresh database, set `ADMIN_USERNAME` (`Admin__BootstrapUsername`): the account registered with that username becomes admin while there is none. In Production nobody becomes admin without it; elsewhere the first account does.
+
 ## Architecture pointers
 
 - `src/backend/Program.cs` — composition root; calls the extension methods in `src/backend/Startup/` (DI registration per feature, auth setup, middleware pipeline, DB migration on startup)

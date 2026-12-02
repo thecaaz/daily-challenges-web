@@ -10,6 +10,9 @@ services:
       Frontend__DevOrigin: ${FRONTEND_ORIGIN:-http://localhost:5173}
       # Required: JWT signing secret (>= 32 chars). Generate with: openssl rand -base64 48
       Jwt__Key: ${JWT_KEY:?JWT_KEY is required (openssl rand -base64 48)}
+      # On a fresh database, the account registered with this username becomes admin. In Production nobody
+      # becomes admin without it (otherwise whoever registers first would).
+      Admin__BootstrapUsername: ${ADMIN_USERNAME:-}
     image: caaz/daily-challenge-web-backend
     ports:
       # Local access only. Browsers reach the API through the frontend's nginx (/api).

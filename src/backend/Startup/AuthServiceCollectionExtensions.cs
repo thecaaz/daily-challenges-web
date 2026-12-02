@@ -21,8 +21,9 @@ public static class AuthServiceCollectionExtensions
     private const int MinPermitLimit = 1;
     private const int MinWindowSeconds = 1;
 
-    public static IServiceCollection AddSessionServices(this IServiceCollection services)
+    public static IServiceCollection AddSessionServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddOptions<AdminBootstrapOptions>().Bind(configuration.GetSection(AdminBootstrapOptions.SectionName));
         services.AddScoped<IRegistrationService, RegistrationService>();
         services.AddScoped<ILoginService, LoginService>();
         services.AddScoped<ISessionService, SessionService>();

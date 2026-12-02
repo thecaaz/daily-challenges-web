@@ -9,6 +9,7 @@ public interface IUserRepository
     Task<User?> GetByUsernameAsync(string username, CancellationToken ct);
     Task<bool> ExistsWithUsernameAsync(string username, CancellationToken ct);
     Task<bool> IsEmptyAsync(CancellationToken ct);
+    Task<bool> AnyAdminAsync(CancellationToken ct);
     Task<User> CreateAsync(User user, CancellationToken ct);
     Task<User> UpdateAsync(User user, CancellationToken ct);
 }
