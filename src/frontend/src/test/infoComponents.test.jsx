@@ -11,6 +11,14 @@ vi.mock('../api', () => ({
   getApiRoot: () => '',
 }))
 
+vi.mock('../hooks/useFavorite', () => ({
+  default: (gameId, initial) => ({ isFavorite: Boolean(initial), toggle: vi.fn(), loading: false }),
+}))
+vi.mock('../hooks/useAdapter', () => ({
+  default: () => null,
+  useHasAdapter: () => null,
+}))
+
 import VersionBadge from '../components/VersionBadge'
 import HiddenScoresCard from '../components/ui/HiddenScoresCard'
 import RankRow from '../components/dashboard/RankRow'
@@ -139,25 +147,34 @@ describe('HiddenScoresCard', () => {
 })
 
 describe('RankRow', () => {
-  const rank = { gameId: 2, gameName: 'Wordle', score: 3, totalSubmissions: 9 }
-  const renderRow = position => inRouter(<RankRow rank={{ ...rank, rank: position }} />)
+  const rank = { gameId: 2, gameName: 'Wordle', score: 4120, totalSubmissions: 9 }
+  const renderRow = (position, game) => inRouter(<RankRow rank={{ ...rank, rank: position }} game={game} />)
 
-  it.each([
-    [1, '🥇 #1 / 9', 'MuiChip-colorWarning'],
-    [2, '🥈 #2 / 9', 'MuiChip-colorSuccess'],
-    [3, '🥉 #3 / 9', 'MuiChip-colorSuccess'],
-    [4, '#4 / 9', 'MuiChip-colorDefault'],
-  ])('labels rank %i as "%s" with %s', (position, label, colorClass) => {
+  it.each([1, 2, 3])('puts a medal on the game image for rank %i', position => {
     renderRow(position)
 
-    expect(screen.getByText(label).closest('.MuiChip-root')).toHaveClass(colorClass)
+    expect(screen.getByRole('img', { name: `Rank ${position}` })).toHaveTextContent(String(position))
   })
 
-  it('links to the game and shows the score', () => {
-    renderRow(1)
+  it('shows no medal below the podium', () => {
+    renderRow(4)
+
+    expect(screen.queryByRole('img', { name: /^Rank / })).not.toBeInTheDocument()
+  })
+
+  it('links to the game and shows the rank and score', () => {
+    renderRow(2)
 
     expect(screen.getByRole('link', { name: 'Wordle' })).toHaveAttribute('href', '/games/2')
-    expect(screen.getByText('Score: 3')).toBeInTheDocument()
+    expect(screen.getByText('#2 / 9')).toBeInTheDocument()
+    expect(screen.getByText(/4,120/)).toBeInTheDocument()
+  })
+
+  it('uses the full game for the favourite and play buttons when given', () => {
+    renderRow(1, { id: 2, name: 'Wordle', url: 'https://wordle.example/', isFavorite: true, hasSubmittedForLatest: true })
+
+    expect(screen.getByRole('button', { name: 'Remove Wordle from favorites' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open Wordle in a new tab' })).toHaveAttribute('href', 'https://wordle.example/')
   })
 })
 

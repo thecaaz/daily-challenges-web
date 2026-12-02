@@ -62,7 +62,7 @@ describe('GameRow', () => {
   it('renders the same markup as before the refactor', () => {
     mockAdapter = { id: 'wordle' }
 
-    const { container } = inRouter(<GameRow game={aGame({ hasSubmittedForLatest: true })} badge={2} badgeLabel="2 players today" />)
+    const { container } = inRouter(<GameRow game={aGame({ hasSubmittedForLatest: true })} caption="2 players today" />)
 
     expect(container.innerHTML).toMatchSnapshot()
   })
@@ -73,8 +73,8 @@ describe('GameRow', () => {
     expect(screen.getByRole('link', { name: 'Wordle' })).toHaveAttribute('href', '/games/3')
   })
 
-  it('shows the badge label when a badge is given', () => {
-    inRouter(<GameRow game={aGame()} badge={0} badgeLabel="0 players today" />)
+  it('shows the caption below the name', () => {
+    inRouter(<GameRow game={aGame()} caption="0 players today" />)
 
     expect(screen.getByText('0 players today')).toBeInTheDocument()
   })
@@ -129,7 +129,7 @@ describe('FriendActivityRow', () => {
   it('opens the game URL without an adapter', () => {
     inRouter(<FriendActivityRow activity={anActivity()} />)
 
-    expect(screen.getByRole('link', { name: 'Play' })).toHaveAttribute('href', 'https://connections.example/')
+    expect(screen.getByRole('link', { name: 'Open Connections in a new tab' })).toHaveAttribute('href', 'https://connections.example/')
   })
 })
 

@@ -1,16 +1,16 @@
 import React from 'react'
-import { Box, Typography, ListItem, ListItemAvatar, Avatar, Tooltip } from '@mui/material'
+import { Box, Typography, ListItem, Tooltip } from '@mui/material'
 import ExtensionIcon from '@mui/icons-material/Extension'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { Link } from 'react-router-dom'
 import FavoriteButton from '../ui/FavoriteButton'
-import PlayButton from '../ui/PlayButton'
+import PlayIconButton from '../ui/PlayIconButton'
 import useAdapter from '../../hooks/useAdapter'
-import imageUrl from '../../utils/imageUrl'
+import GamePlate from '../ui/GamePlate'
 
 const rowSx = {
-  py: 1,
-  px: 1.5,
+  py: 0.75,
+  px: 1,
   borderRadius: 2,
   transition: 'background 0.15s',
   '&:hover': { bgcolor: 'action.hover' },
@@ -19,18 +19,22 @@ const rowSx = {
 }
 
 /**
- * Dashboard list row for a game: avatar, linked name with extension and
- * "submitted" icons, `children` below the name, then favourite and play buttons.
+ * Dashboard list row for a game: its image plate (with an optional
+ * `plateBadge` on its corner), linked name with extension and "submitted"
+ * icons, `children` below the name, then favourite and play buttons.
  *
  * @param {{ game: { id, name, url, imageUrl, isFavorite, hasSubmittedForLatest },
- *   look: { avatarColor: string, titleMaxWidth: number, titleRowSx?: object } }} props
+ *   look: { titleMaxWidth: number, titleRowSx?: object }, plateBadge?: React.ReactNode }} props
  */
-export default function GameListRow({ game, look, children }) {
+export default function GameListRow({ game, look, plateBadge, children }) {
   const adapter = useAdapter(game?.url)
 
   return (
     <ListItem disableGutters sx={rowSx}>
-      <GameAvatar game={game} color={look.avatarColor} />
+      <Box sx={{ position: 'relative', flexShrink: 0 }}>
+        <GamePlate game={game} width={{ xs: 72, sm: 96 }} height={{ xs: 28, sm: 34 }} />
+        {plateBadge && <Box sx={{ position: 'absolute', left: -6, top: -8 }}>{plateBadge}</Box>}
+      </Box>
 
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ...look.titleRowSx }}>
@@ -60,23 +64,7 @@ export default function GameListRow({ game, look, children }) {
         inactiveIconSx={{ color: 'text.secondary' }}
       />
 
-      <PlayButton game={game} adapter={adapter} sx={{ flexShrink: 0 }} />
+      <PlayIconButton game={game} adapter={adapter} />
     </ListItem>
-  )
-}
-
-function GameAvatar({ game, color }) {
-  const hasImage = Boolean(game.imageUrl)
-
-  return (
-    <ListItemAvatar sx={{ minWidth: 44 }}>
-      <Avatar
-        src={hasImage ? imageUrl(game.imageUrl) : undefined}
-        variant="rounded"
-        sx={{ width: 40, height: 40, bgcolor: color, fontSize: '1.2rem' }}
-      >
-        {!hasImage && '🎮'}
-      </Avatar>
-    </ListItemAvatar>
   )
 }

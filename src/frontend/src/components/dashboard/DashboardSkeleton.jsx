@@ -1,25 +1,27 @@
 import React from 'react'
-import { Box, Grid, Skeleton, Stack } from '@mui/material'
+import { Box, Skeleton } from '@mui/material'
 import { statStripSx } from './DashboardStats'
+import { dashboardLayoutSx, dashboardColumnSx } from './dashboardLayout'
+import { dashboardRadius } from '../../styles/tokens'
 
 /** Placeholder with the dashboard's layout while it loads. */
 export default function DashboardSkeleton() {
   return (
     <Box>
-      <Skeleton variant="text" width={200} height={36} sx={{ mb: 3 }} />
-      <Stack direction="row" sx={statStripSx}>
-        {[1, 2, 3].map(i => <Skeleton key={i} variant="rounded" width={150} height={64} />)}
-      </Stack>
-      <Grid container spacing={2}>
-        {[1, 2].map(i => (
-          <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
-            <Skeleton variant="rounded" height={300} />
-          </Grid>
-        ))}
-        <Grid size={12}>
-          <Skeleton variant="rounded" height={200} />
-        </Grid>
-      </Grid>
+      <Skeleton variant="text" width={200} height={56} sx={{ mb: 2 }} />
+      <Box sx={statStripSx}>
+        {[1, 2, 3].map(i => <Skeleton key={i} variant="rounded" height={72} />)}
+      </Box>
+      <Box sx={dashboardLayoutSx}>
+        <Box sx={dashboardColumnSx}><DialSkeleton /></Box>
+        <Box sx={dashboardColumnSx}>
+          {[1, 2].map(i => <Skeleton key={i} variant="rounded" height={220} />)}
+        </Box>
+      </Box>
     </Box>
   )
+}
+
+export function DialSkeleton() {
+  return <Skeleton variant="rounded" height={560} sx={{ borderRadius: dashboardRadius.card }} />
 }

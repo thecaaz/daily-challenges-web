@@ -5,7 +5,7 @@ import timeAgo from '../../utils/timeAgo'
 
 const MAX_FRIEND_CHIPS = 4
 
-const FRIEND_ACTIVITY_ROW_LOOK = { avatarColor: 'secondary.dark', titleMaxWidth: 140 }
+const FRIEND_ACTIVITY_ROW_LOOK = { titleMaxWidth: 140 }
 
 export default function FriendActivityRow({ activity }) {
   const game = gameOfActivity(activity)

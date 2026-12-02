@@ -34,6 +34,33 @@ export const winnerGold = '#FFD700'
 /** Medal colours of the higher achievement tiers; the same in both modes. */
 export const medalColors = { gold: winnerGold, silver: '#C0C0C0' }
 
+/** Corner radii of the dashboard: cards, stat tiles and tabs, list rows. Plain px so they don't scale with the theme's shape.borderRadius. */
+export const dashboardRadius = { card: '24px', tile: '18px', tab: '16px', item: '12px' }
+
+/** Podium badges of today's ranks (1st to 3rd) with dark numbers on them; the same in both modes. */
+export const podiumColors = { 1: '#ffd166', 2: '#c9c9d3', 3: '#e9b48f', ink: '#24192b' }
+
+/**
+ * One colour per game, picked by game id, for its dial arc, tab ring and
+ * favourites segment. Dark mode uses lighter tints of the same hues.
+ */
+const gameAccentColors = {
+  light: ['#d9443c', '#2f6fd6', '#b07c00', '#7f66e0', '#3f8a2c', '#c92d75', '#0b7a6d', '#a05a2c'],
+  dark: ['#ff7a6e', '#6ea8ff', '#f0b93a', '#b3a2ff', '#7fcf5f', '#ff6aa8', '#4fd1bf', '#e0a070'],
+}
+
+export function gameAccentColor(gameId, mode = 'light') {
+  const colors = mode === 'dark' ? gameAccentColors.dark : gameAccentColors.light
+  return colors[Math.abs(Number(gameId) || 0) % colors.length]
+}
+
+/** Avatar colours of other players, picked by user id; white initials stay readable on each, in both modes. */
+const playerAvatarColors = ['#7b4fd6', '#0f8577', '#b05c00', '#2f63c4', '#8a6d7b', '#9a3fb5', '#c0392b', '#3f7d20']
+
+export function playerAvatarColor(userId) {
+  return playerAvatarColors[Math.abs(Number(userId) || 0) % playerAvatarColors.length]
+}
+
 /**
  * Inline warning text (e.g. a score that is not a number). MUI's light-mode
  * warning.main, kept in dark mode too: the theme has no warning colour of its own.

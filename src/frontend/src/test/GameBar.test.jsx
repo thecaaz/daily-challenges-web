@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 
 const mockLogout = vi.fn()
@@ -102,7 +102,25 @@ describe('GameBar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'open navigation' }))
 
-    expect(await screen.findByText('Friends')).toBeInTheDocument()
+    await waitFor(() => expect(document.querySelector('.MuiDrawer-paper')).not.toBeNull())
+    expect(within(document.querySelector('.MuiDrawer-paper')).getByRole('link', { name: 'Friends' })).toHaveAttribute('href', '/friends')
+  })
+
+  it('lists the main pages in the inline nav and marks the current one', () => {
+    renderBar('/games')
+
+    const nav = screen.getByLabelText('Main', { selector: 'nav' })
+    const links = within(nav).getAllByRole('link', { hidden: true }).map(link => link.textContent)
+    expect(links).toEqual(['Home', 'Games', 'Friends', 'Leagues', 'Extension'])
+    expect(within(nav).getByRole('link', { name: 'Games', hidden: true })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: 'Home', hidden: true })).not.toHaveAttribute('aria-current')
+  })
+
+  it('shows Admin in the inline nav only to admins', () => {
+    mockAuthValue = { user: { ...player, isAdmin: true }, logout: mockLogout }
+    renderBar()
+
+    expect(within(screen.getByLabelText('Main', { selector: 'nav' })).getByRole('link', { name: 'Admin', hidden: true })).toHaveAttribute('href', '/admin')
   })
 
   function gainXp(rerender) {

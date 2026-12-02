@@ -6,12 +6,13 @@ import NavDrawer from './NavDrawer'
 import VersionBadge from './VersionBadge'
 import BrandLogo from './AppHeader/BrandLogo'
 import XpStatus from './AppHeader/XpStatus'
+import MainNav, { WIDE_NAV_QUERY } from './AppHeader/MainNav'
 import AccountActions, { GuestActions } from './AppHeader/AccountActions'
 import { useAuth } from '../contexts/AuthContext'
 
 const toolbarSx = { gap: { xs: 0.5, sm: 1 }, minHeight: { xs: 56, sm: 64 } }
-const menuButtonSx = { mr: { xs: 0, sm: 1 } }
-const versionSlotSx = { flexGrow: 1, display: 'flex', justifyContent: 'center' }
+const menuButtonSx = { mr: { xs: 0, sm: 1 }, [WIDE_NAV_QUERY]: { display: 'none' } }
+const versionSlotSx = { flexGrow: 1, display: 'flex', justifyContent: 'center', [WIDE_NAV_QUERY]: { flexGrow: 0 } }
 /** Phones need the room for the XP bar and account actions. */
 const versionBadgeSx = { display: { xs: 'none', sm: 'flex' } }
 
@@ -39,6 +40,7 @@ export default function GameBar() {
             <VersionBadge />
           </Box>
         </Box>
+        <MainNav user={user} />
         {user && <XpStatus user={user} />}
         {user ? <AccountActions user={user} /> : <GuestActions />}
       </Toolbar>
