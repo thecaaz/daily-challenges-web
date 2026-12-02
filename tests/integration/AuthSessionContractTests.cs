@@ -110,12 +110,22 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         var cookie = RefreshCookie.SetCookieHeaderFrom(await RegisterAndLoginAsync(_factory, "cookie-user")).ToLowerInvariant();
         var after = DateTimeOffset.UtcNow;
 
-        Assert.Contains("; path=/", cookie);
+        Assert.Contains("; path=/api/auth", cookie);
         Assert.Contains("; secure", cookie);
         Assert.Contains("; samesite=strict", cookie);
         Assert.Contains("; httponly", cookie);
         var expires = DateTimeOffset.Parse(Regex.Match(cookie, "expires=([^;]+)").Groups[1].Value);
         AssertExpiresAfter(TimeSpan.FromDays(30), before, after, expires);
+    }
+
+    [Fact]
+    public async Task Login_expires_the_refresh_cookie_from_its_former_site_wide_path()
+    {
+        var res = await RegisterAndLoginAsync(_factory, "legacy-cookie-user");
+
+        var legacy = Assert.Single(RefreshCookie.AllSetCookieHeadersFrom(res), c => c.Contains("; path=/;", StringComparison.OrdinalIgnoreCase));
+        Assert.StartsWith("refresh_token=;", legacy);
+        Assert.Contains("expires=thu, 01 jan 1970 00:00:00 gmt", legacy.ToLowerInvariant());
     }
 
     [Fact]
