@@ -12,7 +12,7 @@ const SECONDARY_BUTTON_SX = { bgcolor: 'background.paper', color: 'text.primary'
  */
 export default function GameSubmissionsToolbar({ game, day, compare, canOfferCompare, hasSubmitted }) {
   return (
-    <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
+    <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         <DatePickerButton availableDates={day.availableDates} selectedDate={day.selectedDate} onChange={day.selectDate} />
       </Box>

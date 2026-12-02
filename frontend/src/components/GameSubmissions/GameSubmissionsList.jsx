@@ -15,7 +15,7 @@ export default function GameSubmissionsList({ list, compare }) {
     <>
       {list.hasError && <ListLoadError onRetry={list.retry} />}
       {isEmpty && (
-        <Typography color="text.secondary" sx={{ mt: 2 }}>No submissions for this day yet.</Typography>
+        <Typography sx={{ color: 'text.secondary', mt: 2 }}>No submissions for this day yet.</Typography>
       )}
       <SubmissionGrid
         submissions={list.submissions}

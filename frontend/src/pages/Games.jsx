@@ -11,7 +11,7 @@ export default function Games() {
     return (
       <Box sx={{ textAlign: 'center', py: 10 }}>
         <Typography variant="h5" gutterBottom>Couldn't load the games</Typography>
-        <Typography color="text.secondary" sx={{ mb: 2 }}>Please check your connection and try again.</Typography>
+        <Typography sx={{ color: 'text.secondary', mb: 2 }}>Please check your connection and try again.</Typography>
         <AppButton onClick={retry}>Retry</AppButton>
       </Box>
     )
@@ -21,7 +21,7 @@ export default function Games() {
     return (
       <Grid container spacing={3}>
         {[1, 2, 3, 4, 5, 6].map(i => (
-          <Grid item xs={12} sm={6} md={4} key={i}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={i}>
             <Card>
               <Skeleton variant="rectangular" height={180} />
               <Box sx={{ p: 2 }}>
@@ -40,7 +40,7 @@ export default function Games() {
       <Box sx={{ textAlign: 'center', py: 10 }}>
         <Typography variant="h1" sx={{ fontSize: '3rem', mb: 1 }}>🎮</Typography>
         <Typography variant="h5" gutterBottom>No games yet</Typography>
-        <Typography color="text.secondary">Check back soon — challenges are coming!</Typography>
+        <Typography sx={{ color: 'text.secondary' }}>Check back soon — challenges are coming!</Typography>
       </Box>
     )
   }
@@ -61,7 +61,7 @@ export default function Games() {
 
       <Grid container spacing={3}>
         {games.map(game => (
-          <Grid item xs={12} sm={6} md={4} key={game.id}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={game.id}>
             <GameCard game={game} />
           </Grid>
         ))}

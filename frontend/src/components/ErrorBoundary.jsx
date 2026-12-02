@@ -32,7 +32,7 @@ export default class ErrorBoundary extends React.Component {
         <Paper elevation={0} sx={{ p: { xs: 3, sm: 5 }, maxWidth: 480, textAlign: 'center' }}>
           <Typography variant="h1" sx={{ fontSize: '2.8rem', mb: 1 }}>😵</Typography>
           <Typography variant="h5" component="h1" sx={{ mb: 1 }}>Something went wrong</Typography>
-          <Typography color="text.secondary" sx={{ mb: 3 }}>
+          <Typography sx={{ color: 'text.secondary', mb: 3 }}>
             This page hit an unexpected error. Reloading usually fixes it.
           </Typography>
           <Button variant="contained" onClick={() => window.location.reload()}>Reload page</Button>

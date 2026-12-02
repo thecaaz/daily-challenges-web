@@ -49,10 +49,10 @@ export default function XpStatus({ user }) {
         {gain && <span className="xp-gain" key={gain.id}>+{formatNumber(gain.amount)} XP</span>}
       </Box>
       <Box className="xp-meta" sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: '4px', flexWrap: 'wrap' }}>
-        <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: { xs: 'none', sm: 'inline-flex' } }}>
           Level <Box component="strong" sx={{ ml: 0.5, fontWeight: 700 }}>{level}</Box> &nbsp;•&nbsp; {xpText} XP
         </Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'inline-flex', sm: 'none' } }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', display: { xs: 'inline-flex', sm: 'none' } }}>
           Lvl <Box component="strong" sx={{ ml: 0.5, fontWeight: 700 }}>{level}</Box>
         </Typography>
         {hasStreak && <StreakChip streak={streak} />}

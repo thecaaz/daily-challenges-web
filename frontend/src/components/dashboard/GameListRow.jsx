@@ -35,7 +35,7 @@ export default function GameListRow({ game, look, children }) {
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ...look.titleRowSx }}>
           <Link to={`/games/${game.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-            <Typography variant="body2" fontWeight={600} noWrap sx={{ maxWidth: look.titleMaxWidth }}>
+            <Typography variant="body2" noWrap sx={{ fontWeight: 600, maxWidth: look.titleMaxWidth }}>
               {game.name}
             </Typography>
           </Link>

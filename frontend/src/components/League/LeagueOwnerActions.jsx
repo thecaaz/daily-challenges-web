@@ -2,7 +2,7 @@ import React from 'react'
 import { Button } from '@mui/material'
 import PersonAddIcon from '@mui/icons-material/PersonAdd'
 import LinkIcon from '@mui/icons-material/Link'
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined'
 
 export default function LeagueOwnerActions({ onInvite, onCreateLink, isCreatingLink, onRename, onDelete }) {
   return (

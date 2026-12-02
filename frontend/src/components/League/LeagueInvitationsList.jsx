@@ -2,13 +2,13 @@ import React from 'react'
 import {
   Typography, List, ListItem, ListItemText, IconButton, Divider, Tooltip,
 } from '@mui/material'
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined'
 
 export default function LeagueInvitationsList({ invitations, onCancel }) {
   const pendingInvitations = invitations || []
 
   if (pendingInvitations.length === 0) {
-    return <Typography color="text.secondary">No pending invitations.</Typography>
+    return <Typography sx={{ color: 'text.secondary' }}>No pending invitations.</Typography>
   }
 
   return (

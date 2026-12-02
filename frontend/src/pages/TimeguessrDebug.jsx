@@ -17,7 +17,7 @@ export default function TimeguessrDebug() {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         <Typography variant="h5">Debug Timeguessr Test</Typography>
         <AppButton onClick={submitScore} disabled={capturing}>Submit score</AppButton>
-        {!canCapture && <Typography variant="body2" color="text.secondary">ScoreBridge extension not detected</Typography>}
+        {!canCapture && <Typography variant="body2" sx={{ color: 'text.secondary' }}>ScoreBridge extension not detected</Typography>}
       </Box>
       <Box sx={{ mb: 2, width: '100vw', marginLeft: 'calc(50% - 50vw)' }}>
         <iframe

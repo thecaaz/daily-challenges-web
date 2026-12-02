@@ -11,7 +11,7 @@ export default function ResetTimeInput({ label, value, onChange }) {
       <label>{label}: </label>
       <input type="time" value={value} onChange={e => onChange(e.target.value)} required />
       {utcResetTime && (
-        <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', ml: 1 }}>
           = {utcResetTime} UTC
         </Typography>
       )}

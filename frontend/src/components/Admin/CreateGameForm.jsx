@@ -12,7 +12,7 @@ export default function CreateGameForm({ acceptsPaste }) {
 
   return (
     <form onSubmit={submit}>
-      <Stack spacing={2} maxWidth={400}>
+      <Stack spacing={2} sx={{ maxWidth: 400 }}>
         <TextField label="Game name" value={fields.name} onChange={e => setField('name', e.target.value)} required />
         <TextField label="Game URL (optional)" value={fields.url} onChange={e => setField('url', e.target.value)} type="url" helperText="Absolute http(s) URL" />
         <TextField label="Description" value={fields.description} onChange={e => setField('description', e.target.value)} multiline rows={3} />

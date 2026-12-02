@@ -85,7 +85,7 @@ export default function Extension() {
         Download for Firefox
       </Button>
 
-      <Typography variant="caption" display="block" sx={{ mt: 1, color: 'text.secondary' }}>
+      <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary' }}>
         {RELEASED_VERSION && <>Version {RELEASED_VERSION} &mdash; </>}Firefox only
       </Typography>
     </Box>

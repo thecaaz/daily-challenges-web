@@ -56,13 +56,13 @@ function LeaderboardRow({ entry, isHidden, isCurrentUser }) {
       </TableCell>
       <TableCell>
         {isHidden
-          ? <Typography variant="body2" color="text.secondary" component="span">Hidden</Typography>
+          ? <Typography variant="body2" component="span" sx={{ color: 'text.secondary' }}>Hidden</Typography>
           : entry.score}
       </TableCell>
       <TableCell sx={{ py: 0.5 }}>
         {hasScreenshot
           ? <ScreenshotThumbnail entry={entry} />
-          : <Typography variant="caption" color="text.disabled">—</Typography>}
+          : <Typography variant="caption" sx={{ color: 'text.disabled' }}>—</Typography>}
       </TableCell>
     </TableRow>
   )

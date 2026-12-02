@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import dayjs from 'dayjs'
-import { LocalizationProvider, DateCalendar as MuiDateCalendar, PickersDay } from '@mui/x-date-pickers'
+import { LocalizationProvider, DateCalendar as MuiDateCalendar, PickerDay } from '@mui/x-date-pickers'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 
 function toKey(day) {
@@ -33,7 +33,7 @@ function CustomDay(props) {
   const isAvailable = key ? Boolean(availableDates?.has(key)) : false
   const sx = appendSx(propSx, dayHighlightSx(selected, isAvailable))
 
-  return <PickersDay {...other} day={day} selected={selected} sx={sx} />
+  return <PickerDay {...other} day={day} selected={selected} sx={sx} />
 }
 
 export default function DateCalendar({ availableDates = [], selectedDate = '', onChange }) {

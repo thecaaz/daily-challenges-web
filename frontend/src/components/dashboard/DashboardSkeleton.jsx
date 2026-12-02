@@ -12,11 +12,11 @@ export default function DashboardSkeleton() {
       </Stack>
       <Grid container spacing={2}>
         {[1, 2].map(i => (
-          <Grid item xs={12} sm={6} lg={4} key={i}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={i}>
             <Skeleton variant="rounded" height={300} />
           </Grid>
         ))}
-        <Grid item xs={12}>
+        <Grid size={12}>
           <Skeleton variant="rounded" height={200} />
         </Grid>
       </Grid>

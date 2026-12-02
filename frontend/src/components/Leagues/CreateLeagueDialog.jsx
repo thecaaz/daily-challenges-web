@@ -21,7 +21,7 @@ export default function CreateLeagueDialog({ createLeague }) {
           fullWidth
           value={name}
           onChange={event => setName(event.target.value)}
-          inputProps={{ maxLength: LEAGUE_NAME_MAX_LENGTH }}
+          slotProps={{ htmlInput: { maxLength: LEAGUE_NAME_MAX_LENGTH } }}
           onKeyDown={handleKeyDown}
           sx={{ mt: 1 }}
         />

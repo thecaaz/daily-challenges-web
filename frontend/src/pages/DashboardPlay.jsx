@@ -70,7 +70,7 @@ export default function DashboardPlay() {
   if (queue.length === 0) {
     return (
       <PlayerNotice title="Daily Player">
-        <Typography sx={{ mb: 2 }} color="text.secondary">No playable favorite games found. Make sure you have favorites and the browser extension supports the game.</Typography>
+        <Typography sx={{ color: 'text.secondary', mb: 2 }}>No playable favorite games found. Make sure you have favorites and the browser extension supports the game.</Typography>
       </PlayerNotice>
     )
   }
@@ -78,7 +78,7 @@ export default function DashboardPlay() {
   if (isFinished) {
     return (
       <PlayerNotice title="All done">
-        <Typography sx={{ mb: 2 }} color="text.secondary">You have finished the available playable favorites for today.</Typography>
+        <Typography sx={{ color: 'text.secondary', mb: 2 }}>You have finished the available playable favorites for today.</Typography>
       </PlayerNotice>
     )
   }

@@ -13,7 +13,7 @@ export default function ChangelogModal({ open, onClose, version, rawVersion, cha
       <DialogContent dividers>
         {rawVersion && rawVersion !== version && (
           <Box sx={{ mb: 1 }}>
-            <Typography variant="caption" color="text.secondary">Full: {rawVersion}</Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>Full: {rawVersion}</Typography>
           </Box>
         )}
         {loading && <Loading />}
@@ -42,7 +42,7 @@ export default function ChangelogModal({ open, onClose, version, rawVersion, cha
           </Box>
         )}
         {!loading && !changelog && (
-          <Typography color="text.secondary">No changelog available.</Typography>
+          <Typography sx={{ color: 'text.secondary' }}>No changelog available.</Typography>
         )}
       </DialogContent>
       <DialogActions>

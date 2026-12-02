@@ -28,9 +28,9 @@ export default function ImageUpload({ onFileChange, previewUrl, onRemove }) {
       <input ref={inputRef} type="file" accept="image/*" onChange={handleChange} style={{ display: 'none' }} />
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
         <AppButton size="small" onClick={() => inputRef.current && inputRef.current.click()}>Browse</AppButton>
-        <Typography variant="caption" color="text.secondary">{previewUrl ? (fileName || 'Image attached.') : 'No file selected.'}</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>{previewUrl ? (fileName || 'Image attached.') : 'No file selected.'}</Typography>
       </Box>
-      <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 0.75 }}>You can paste an image from clipboard (Ctrl+V).</Typography>
+      <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mt: 0.75 }}>You can paste an image from clipboard (Ctrl+V).</Typography>
       {previewUrl && (
         <ImagePreview previewUrl={previewUrl} onRemove={handleRemove} />
       )}

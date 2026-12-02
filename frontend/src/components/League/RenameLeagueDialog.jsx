@@ -23,7 +23,7 @@ export default function RenameLeagueDialog({ rename }) {
           fullWidth
           value={rename.name}
           onChange={e => rename.setName(e.target.value)}
-          inputProps={{ maxLength: MAX_LEAGUE_NAME_LENGTH }}
+          slotProps={{ htmlInput: { maxLength: MAX_LEAGUE_NAME_LENGTH } }}
           onKeyDown={handleKeyDown}
           sx={{ mt: 1 }}
         />

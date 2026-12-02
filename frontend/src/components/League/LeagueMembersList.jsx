@@ -3,7 +3,7 @@ import {
   Box, List, ListItem, ListItemText, ListItemAvatar, Avatar,
   IconButton, Chip, Divider, Tooltip,
 } from '@mui/material'
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined'
 import UserLink from '../ui/UserLink'
 
 /**

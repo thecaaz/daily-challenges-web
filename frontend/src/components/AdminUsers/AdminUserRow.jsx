@@ -42,7 +42,7 @@ export default function AdminUserRow({ user, canDelete, xp, actions }) {
           value={xp.amountFor(user.id)}
           onChange={event => xp.setAmount(user.id, event.target.value)}
           error={xp.isInvalidInput(user.id)}
-          inputProps={{ step: 1, min: 1, 'aria-label': `XP amount for ${user.username}` }}
+          slotProps={{ htmlInput: { step: 1, min: 1, 'aria-label': `XP amount for ${user.username}` } }}
           style={{ width: 100, marginRight: 8 }}
         />
         <AppButton variant="contained" disabled={!hasValidAmount} onClick={() => xp.add(user.id)}>Add</AppButton>

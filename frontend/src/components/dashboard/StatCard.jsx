@@ -19,8 +19,8 @@ export default function StatCard({ icon, label, value, color = 'primary' }) {
     >
       <Avatar sx={{ width: 36, height: 36, bgcolor: `${color}.main` }}>{icon}</Avatar>
       <Box>
-        <Typography variant="h6" fontWeight={700} lineHeight={1}>{value}</Typography>
-        <Typography variant="caption" color="text.secondary">{label}</Typography>
+        <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1 }}>{value}</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>{label}</Typography>
       </Box>
     </Paper>
   )

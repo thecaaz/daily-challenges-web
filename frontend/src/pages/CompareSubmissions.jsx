@@ -46,7 +46,7 @@ function SubmissionPanel({ submission }) {
           )}
         </Box>
         <Typography variant="h5" sx={{ fontWeight: 800, lineHeight: 1.2 }}>{scoreText}</Typography>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           {formatDateTime(submission.createdAt)}
           {submission.scoringDay && ` · Day: ${submission.scoringDay}`}
         </Typography>
@@ -55,7 +55,7 @@ function SubmissionPanel({ submission }) {
         <PanZoomImage src={imageUrl(submission.screenshotUrl)} alt={`${submission.username ?? 'Anonymous'} screenshot`} />
       ) : (
         <Card sx={{ p: 3, textAlign: 'center', height: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography color="text.secondary">{missingScreenshotText}</Typography>
+          <Typography sx={{ color: 'text.secondary' }}>{missingScreenshotText}</Typography>
         </Card>
       )}
     </Box>

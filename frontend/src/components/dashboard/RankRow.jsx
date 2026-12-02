@@ -45,9 +45,9 @@ export default function RankRow({ rank }) {
       </ListItemAvatar>
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Link to={`/games/${rank.gameId}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-          <Typography variant="body2" fontWeight={600} noWrap>{rank.gameName}</Typography>
+          <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{rank.gameName}</Typography>
         </Link>
-        <Typography variant="caption" color="text.secondary">Score: {formatNumber(rank.score)}</Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>Score: {formatNumber(rank.score)}</Typography>
       </Box>
       <Chip
         label={chipLabel}

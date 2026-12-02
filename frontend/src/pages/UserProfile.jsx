@@ -30,14 +30,14 @@ export default function UserProfile() {
     <Container sx={{ mt: 4 }}>
       <UserProfileHeader profile={profile} />
       {isOtherUsersProfile && (
-        <Box mt={3}>
+        <Box sx={{ mt: 3 }}>
           <HeadToHeadSection viewerId={viewerId} opponentId={userId} />
         </Box>
       )}
-      <Box mt={3}>
+      <Box sx={{ mt: 3 }}>
         <AchievementsGrid userId={userId} />
       </Box>
-      <Box mt={3}>
+      <Box sx={{ mt: 3 }}>
         <Typography variant="h6" gutterBottom>Top games</Typography>
         {profile.scoresHidden && (
           <Alert severity="info" sx={{ mb: 2 }}>

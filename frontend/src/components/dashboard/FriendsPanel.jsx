@@ -31,7 +31,7 @@ function FriendItem({ friend }) {
         </Avatar>
       </ListItemAvatar>
       <ListItemText
-        primary={<Typography variant="body2" fontWeight={600}>{name}</Typography>}
+        primary={<Typography variant="body2" sx={{ fontWeight: 600 }}>{name}</Typography>}
         secondary={
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap', mt: 0.25 }}>
             <Chip label={`Lv ${friend.level}`} size="small" color="primary" sx={{ height: 18, fontSize: '0.65rem' }} />
@@ -45,8 +45,8 @@ function FriendItem({ friend }) {
               />
             )}
             {friend.lastSubmissionAt
-              ? <Typography variant="caption" color="text.secondary">{timeAgo(friend.lastSubmissionAt)}</Typography>
-              : <Typography variant="caption" color="text.disabled">never active</Typography>}
+              ? <Typography variant="caption" sx={{ color: 'text.secondary' }}>{timeAgo(friend.lastSubmissionAt)}</Typography>
+              : <Typography variant="caption" sx={{ color: 'text.disabled' }}>never active</Typography>}
           </Box>
         }
         disableTypography
@@ -64,13 +64,13 @@ export default function FriendsPanel({ friends = [] }) {
     >
       <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', gap: 1, bgcolor: 'background.default' }}>
         <PeopleIcon fontSize="small" color="secondary" />
-        <Typography variant="subtitle1" fontWeight={700}>Friends</Typography>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Friends</Typography>
         <Chip label={friends.length} size="small" sx={{ ml: 0.5 }} />
       </Box>
       <Divider />
       {friends.length === 0 ? (
         <Box sx={{ px: 2, py: 3, textAlign: 'center' }}>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             No friends yet.{' '}
             <Link to="/friends" style={{ color: 'inherit' }}>Add some!</Link>
           </Typography>
@@ -78,7 +78,7 @@ export default function FriendsPanel({ friends = [] }) {
       ) : (
         <Grid container spacing={0}>
           {friends.map((friend, i) => (
-            <Grid item xs={12} sm={6} md={4} lg={3} key={friend.userId ?? i}>
+            <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={friend.userId ?? i}>
               {i > 0 && <Divider />}
               <FriendItem friend={friend} />
             </Grid>

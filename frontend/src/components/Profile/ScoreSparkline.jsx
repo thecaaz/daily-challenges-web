@@ -52,7 +52,7 @@ export default function ScoreSparkline({ history, rankingMode }) {
         </AreaChart>
       </ResponsiveContainer>
       {rankingMode === 'lowest' && (
-        <Typography variant="caption" color="text.disabled" sx={{ display: 'block', textAlign: 'right' }}>
+        <Typography variant="caption" sx={{ color: 'text.disabled', display: 'block', textAlign: 'right' }}>
           lower is better
         </Typography>
       )}

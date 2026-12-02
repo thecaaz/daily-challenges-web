@@ -50,7 +50,7 @@ export default function AccountActions({ user }) {
       </IconButton>
       <NotificationBell />
       <Box component={Link} to={`/users/${user.id}`} sx={profileLinkSx}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {user.username}
         </Typography>
       </Box>

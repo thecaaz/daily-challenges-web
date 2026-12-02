@@ -78,7 +78,7 @@ export default function NotificationBell() {
 
         {isEmpty ? (
           <Box sx={emptySx}>
-            <Typography variant="body2" color="text.secondary">No notifications yet</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>No notifications yet</Typography>
           </Box>
         ) : (
           <List dense disablePadding sx={listSx}>

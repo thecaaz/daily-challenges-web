@@ -1,6 +1,6 @@
 import React from 'react'
 import { IconButton, ListItemButton, ListItemText, Box } from '@mui/material'
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined'
 import timeAgo from '../../utils/timeAgo'
 import NotificationIcon from './NotificationIcon'
 
@@ -22,8 +22,7 @@ export default function NotificationListItem({ notification, onClick, onRemove }
       <ListItemText
         primary={notification.message}
         secondary={timeAgo(notification.createdAt)}
-        primaryTypographyProps={primaryTypographyPropsFor(isRead)}
-        secondaryTypographyProps={secondaryTypographyProps}
+        slotProps={{ primary: primaryTypographyPropsFor(isRead), secondary: secondaryTypographyProps }}
         sx={textSx}
       />
 
@@ -46,5 +45,5 @@ function itemSxFor(isRead) {
 }
 
 function primaryTypographyPropsFor(isRead) {
-  return { variant: 'body2', fontWeight: isRead ? READ_FONT_WEIGHT : UNREAD_FONT_WEIGHT, lineHeight: 1.3 }
+  return { variant: 'body2', sx: { fontWeight: isRead ? READ_FONT_WEIGHT : UNREAD_FONT_WEIGHT, lineHeight: 1.3 } }
 }

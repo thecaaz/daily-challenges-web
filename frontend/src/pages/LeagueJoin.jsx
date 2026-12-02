@@ -22,7 +22,7 @@ export default function LeagueJoin() {
   return (
     <Box sx={centeredColumnSx}>
       <Typography variant="h6" color="error">Could not join league.</Typography>
-      <Typography color="text.secondary">The invite link may be invalid or expired.</Typography>
+      <Typography sx={{ color: 'text.secondary' }}>The invite link may be invalid or expired.</Typography>
       <Button variant="outlined" onClick={() => navigate('/leagues')}>
         My Leagues
       </Button>
