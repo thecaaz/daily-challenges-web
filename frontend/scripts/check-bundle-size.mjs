@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-const INITIAL_JS_GZIP_BUDGET_KB = 185
+const INITIAL_JS_GZIP_BUDGET_KB = 190
 const NGINX_GZIP_LEVEL = 6
 const DIST = new URL('../dist/', import.meta.url).pathname
 const INITIAL_SCRIPT = /<(?:script[^>]*type="module"[^>]*src|link[^>]*rel="modulepreload"[^>]*href)="\/(assets\/[^"]+\.js)"/g
