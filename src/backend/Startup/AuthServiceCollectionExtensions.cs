@@ -63,6 +63,7 @@ public static class AuthServiceCollectionExtensions
             .Configure<IOptions<JwtOptions>>((options, jwt) =>
             {
                 options.TokenValidationParameters = BuildTokenValidationParameters(jwt.Value);
+                options.IncludeErrorDetails = false;
                 options.Events = new JwtBearerEvents { OnTokenValidated = RejectUnusableTokensAsync };
             });
 

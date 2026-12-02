@@ -21,6 +21,10 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
     /// <summary>Message withheld: unconverted throw sites are rare and framework IOEs can leak internals.</summary>
     private const string InvalidOperationMessage = "The request could not be completed.";
 
+    /// <summary>Messages withheld: framework messages can carry key values and parameter names.</summary>
+    private const string KeyNotFoundMessage = "The requested item was not found.";
+    private const string InvalidArgumentMessage = "The request contains an invalid value.";
+
     private const string JsonContentType = "application/json";
 
     public async Task InvokeAsync(HttpContext context)
@@ -42,7 +46,7 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
             }
 
             var (status, message) = Map(ex);
-            Log(ex, status, message);
+            Log(ex, status);
             await WriteErrorAsync(context.Response, status, message);
         }
     }
@@ -50,7 +54,8 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
     /// <summary>
     /// Our own code throws only domain exceptions. The KeyNotFoundException and ArgumentException arms stay for
     /// BCL and framework throws (dictionary lookups, Enum.Parse, ArgumentNullException.ThrowIfNull, LevelCalculator
-    /// range checks); removing them would turn those 404/400 responses into 500s.
+    /// range checks); removing them would turn those 404/400 responses into 500s. Their messages are not ours, so
+    /// clients get fixed ones and the original goes to the log.
     /// </summary>
     private static (int Status, string Message) Map(Exception ex) => ex switch
     {
@@ -60,8 +65,8 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
         ValidationException => (StatusCodes.Status400BadRequest, ex.Message),
         AuthenticationFailedException => (StatusCodes.Status401Unauthorized, ex.Message),
         TooManyRequestsException => (StatusCodes.Status429TooManyRequests, ex.Message),
-        KeyNotFoundException => (StatusCodes.Status404NotFound, ex.Message),
-        ArgumentException => (StatusCodes.Status400BadRequest, ex.Message),
+        KeyNotFoundException => (StatusCodes.Status404NotFound, KeyNotFoundMessage),
+        ArgumentException => (StatusCodes.Status400BadRequest, InvalidArgumentMessage),
         InvalidOperationException => (StatusCodes.Status400BadRequest, InvalidOperationMessage),
         _ => (StatusCodes.Status500InternalServerError, GenericErrorMessage)
     };
@@ -70,14 +75,14 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
     /// InvalidOperationException is a temporary fallback to 400: every expected failure should throw a
     /// domain exception instead, so it is logged as a warning to find the remaining throw sites.
     /// </summary>
-    private void Log(Exception ex, int status, string message)
+    private void Log(Exception ex, int status)
     {
         if (status >= StatusCodes.Status500InternalServerError)
             logger.LogError(ex, "Unhandled exception while processing request");
         else if (ex is InvalidOperationException)
             logger.LogWarning(ex, "InvalidOperationException mapped to 400; convert this throw site to a domain exception");
         else
-            logger.LogDebug("Request failed with {Status}: {Message}", status, message);
+            logger.LogDebug("Request failed with {Status}: {Message}", status, ex.Message);
     }
 
     private static async Task WriteErrorAsync(HttpResponse response, int status, string message)

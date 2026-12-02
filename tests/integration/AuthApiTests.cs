@@ -298,6 +298,20 @@ public class AuthApiTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(staleAdminToken)).StatusCode);
     }
 
+    [Fact]
+    public async Task Rejected_tokens_get_no_error_details_in_the_challenge()
+    {
+        var jwt = _factory.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
+        var expired = TestAuth.CreateToken(jwt, 1, "anyone", lifetime: TimeSpan.FromHours(-1));
+
+        var res = await ChangePasswordAsync(expired, Password, "changed-pass-1");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+        var challenge = Assert.Single(res.Headers.WwwAuthenticate);
+        Assert.Equal("Bearer", challenge.Scheme);
+        Assert.Null(challenge.Parameter);
+    }
+
     private Task<HttpResponseMessage> MeAsync(string accessToken)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
