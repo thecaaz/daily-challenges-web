@@ -1,15 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import api, { authApi, setAccessToken, getApiRoot, AUTH_EXPIRED_EVENT } from '../api'
+import { HttpError } from '../api/httpClient'
 
 const ok = (config, data = {}) => ({ data, status: 200, headers: {}, config })
 
-const httpError = (config, status) => {
-  const err = new Error(`Request failed with status code ${status}`)
-  err.config = config
-  err.response = { status, data: {}, config, headers: {} }
-  err.isAxiosError = true
-  return err
-}
+const httpError = (config, status) =>
+  new HttpError(`Request failed with status code ${status}`, { config, response: { status, data: {}, config, headers: {} } })
 
 const deferred = () => {
   let resolve

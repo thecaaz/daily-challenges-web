@@ -3,7 +3,7 @@ import api from './index'
 /**
  * The lifetime record of `userId` against `opponentId`, from `userId`'s point
  * of view: `{ record, currentRun?, lastMeetingDay?, games }`. Rejects with the
- * axios error (400 for the same user twice, 404 for an unknown user).
+ * HttpError (400 for the same user twice, 404 for an unknown user).
  *
  * @returns {Promise<object>}
  */

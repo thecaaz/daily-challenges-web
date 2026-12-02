@@ -1,4 +1,4 @@
-/** HTTP status checks for axios errors. */
+/** HTTP status checks for HttpErrors (see httpClient.js). */
 const UNAUTHORIZED = 401
 const NOT_FOUND = 404
 

@@ -22,6 +22,12 @@ describe('getSafeRedirect', () => {
     expect(getSafeRedirect('/\t/evil.com')).toBe('/')
   })
 
+  it('rejects a backslash anywhere in the path', () => {
+    expect(getSafeRedirect('/games/..\\/\\evil.com')).toBe('/')
+    expect(getSafeRedirect('/a\\b')).toBe('/')
+    expect(withRedirect('/login', '/x/\\evil.com')).toBe('/login')
+  })
+
   it('returns the fallback for missing values', () => {
     expect(getSafeRedirect(null, '/home')).toBe('/home')
     expect(getSafeRedirect('', '/home')).toBe('/home')

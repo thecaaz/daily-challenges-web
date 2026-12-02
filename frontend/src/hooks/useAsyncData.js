@@ -11,7 +11,7 @@ function sameDeps(previousDeps, nextDeps) {
  * - When `deps` change, `data` is reset to null (and `loading` set) in the same
  *   render, so callers never show the previous key's data under the new key.
  * - A failed fetch resets `data` to null, sets `error` and keeps the rejection
- *   reason (e.g. the axios error) in `failure`.
+ *   reason (e.g. the HttpError) in `failure`.
  * - Responses from superseded requests (older deps, earlier refetch, unmounted)
  *   are ignored.
  * - `refetch()` keeps the current data visible while reloading.
