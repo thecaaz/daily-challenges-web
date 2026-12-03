@@ -14,8 +14,12 @@ public interface IFriendRepository
     Task<bool> HasAcceptedFriendAsync(int userId, CancellationToken ct);
     /// <summary>Inserts a request. A second row for the same pair (either direction) fails with a unique-violation DbUpdateException.</summary>
     Task<FriendRequest> CreateAsync(FriendRequest fr, CancellationToken ct);
-    /// <summary>Saves the request's own columns (not its Sender/Receiver). The caller sets UpdatedAt.</summary>
-    Task<FriendRequest> UpdateAsync(FriendRequest fr, CancellationToken ct);
+    /// <summary>
+    /// Sets the status (Accepted / Declined) and UpdatedAt of a request that is still pending and was sent to
+    /// <paramref name="receiverId"/>, in one conditional update. Returns false when it no longer is, so of two
+    /// concurrent answers only one succeeds.
+    /// </summary>
+    Task<bool> TryAnswerPendingAsync(int id, int receiverId, FriendRequestStatus status, DateTime nowUtc, CancellationToken ct);
     /// <summary>
     /// Turns a Declined request back into a new Pending request in the given <paramref name="direction"/>,
     /// created at <paramref name="nowUtc"/>. Returns false when the row is no longer Declined.

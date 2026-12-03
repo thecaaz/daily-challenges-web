@@ -293,7 +293,7 @@ public class EfFriendRepositoryTests
         db.Ctx.Database.ExecuteSqlRawAsync("UPDATE Users SET TotalXp = {0} WHERE Id = 1", totalXp);
 
     [Fact]
-    public async Task Update_does_not_write_back_the_loaded_users()
+    public async Task Answering_sets_status_and_time_only_and_leaves_the_users_alone()
     {
         await using var db = new TestDb();
         db.Ctx.SeedUser(1);
@@ -301,14 +301,35 @@ public class EfFriendRepositoryTests
         var seeded = SeedFriendRequest(db.Ctx, 1, 2);
         db.Ctx.ChangeTracker.Clear();
         var repo = new EfFriendRepository(db.Ctx);
-
-        var fr = await repo.GetByIdAsync(seeded.Id, CancellationToken.None);
+        await repo.GetByIdAsync(seeded.Id, CancellationToken.None);
         await ChangeSenderXpBehindTheContextAsync(db, 500);
-        fr!.Status = FriendRequestStatus.Accepted;
-        await repo.UpdateAsync(fr, CancellationToken.None);
+        var answeredAt = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+
+        var answered = await repo.TryAnswerPendingAsync(seeded.Id, 2, FriendRequestStatus.Accepted, answeredAt, CancellationToken.None);
 
         db.Ctx.ChangeTracker.Clear();
+        Assert.True(answered);
         Assert.Equal(500, db.Ctx.Users.Single(u => u.Id == 1).TotalXp);
-        Assert.Equal(FriendRequestStatus.Accepted, db.Ctx.FriendRequests.Single().Status);
+        var stored = db.Ctx.FriendRequests.Single();
+        Assert.Equal((FriendRequestStatus.Accepted, answeredAt, 1, 2), (stored.Status, stored.UpdatedAt, stored.SenderId, stored.ReceiverId));
+    }
+
+    [Fact]
+    public async Task Answering_fails_for_a_request_no_longer_pending_or_sent_to_someone_else()
+    {
+        await using var db = new TestDb();
+        db.Ctx.SeedUser(1);
+        db.Ctx.SeedUser(2);
+        var seeded = SeedFriendRequest(db.Ctx, 1, 2);
+        var repo = new EfFriendRepository(db.Ctx);
+        var now = DateTime.UtcNow;
+
+        var bySender = await repo.TryAnswerPendingAsync(seeded.Id, 1, FriendRequestStatus.Accepted, now, CancellationToken.None);
+        var first = await repo.TryAnswerPendingAsync(seeded.Id, 2, FriendRequestStatus.Declined, now, CancellationToken.None);
+        var second = await repo.TryAnswerPendingAsync(seeded.Id, 2, FriendRequestStatus.Accepted, now, CancellationToken.None);
+
+        db.Ctx.ChangeTracker.Clear();
+        Assert.Equal((false, true, false), (bySender, first, second));
+        Assert.Equal(FriendRequestStatus.Declined, db.Ctx.FriendRequests.Single().Status);
     }
 }

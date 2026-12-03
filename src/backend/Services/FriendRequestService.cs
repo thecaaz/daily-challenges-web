@@ -24,6 +24,8 @@ public sealed class FriendRequestService(
     /// <summary>No second friend_request notification from the same sender while an unread one is younger than this.</summary>
     public static readonly TimeSpan NotificationCooldown = TimeSpan.FromMinutes(15);
 
+    private const string NoLongerPendingMessage = "This request is no longer pending.";
+
     private const string AlreadyRequestedMessage = "A friend request already exists between these users.";
     private const string RequestNotFoundMessage = "Friend request not found.";
 
@@ -158,15 +160,15 @@ public sealed class FriendRequestService(
         if (request is null || request.ReceiverId != receiverId)
             throw new NotFoundException(RequestNotFoundMessage);
         if (request.Status != FriendRequestStatus.Pending)
-            throw new ConflictException("This request is no longer pending.");
+            throw new ConflictException(NoLongerPendingMessage);
         return request;
     }
 
+    /// <summary>Conditional on the request still being pending, so a concurrent answer or cancel can't be overwritten.</summary>
     private async Task SaveStatusAsync(FriendRequest request, FriendRequestStatus status, DateTime now, CancellationToken ct)
     {
-        request.Status = status;
-        request.UpdatedAt = now;
-        await friends.UpdateAsync(request, ct);
+        if (!await friends.TryAnswerPendingAsync(request.Id, request.ReceiverId, status, now, ct))
+            throw new ConflictException(NoLongerPendingMessage);
     }
 
     /// <summary>Runs after the acceptance is saved, so it uses <see cref="CancellationToken.None"/>.</summary>
