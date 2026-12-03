@@ -1,12 +1,14 @@
 using DailyChallenges.Exceptions;
+using DailyChallenges.Services.Images;
 
 namespace DailyChallenges.Services;
 
 /// <summary>
-/// Accepts PNG, JPEG and WebP images up to 2 MB and <see cref="MaxSide"/> × <see cref="MaxSide"/> pixels
-/// (<see cref="MaxPixels"/> in all). The type is detected from the file's magic bytes; the content type the
-/// client declared is ignored. The pixel limit matters because a small, highly compressed file can declare a
-/// huge canvas, which every browser showing it would have to decode (a decompression bomb).
+/// Accepts well-formed PNG, JPEG and WebP images up to 2 MB and <see cref="MaxSide"/> × <see cref="MaxSide"/>
+/// pixels (<see cref="MaxPixels"/> in all), and returns them sanitized (see <see cref="ImageSanitizer"/>). The type
+/// is detected from the file's magic bytes; the content type the client declared is ignored. The pixel limit
+/// matters because a small, highly compressed file can declare a huge canvas, which every browser showing it
+/// would have to decode (a decompression bomb).
 /// </summary>
 public sealed class FileValidator : IFileValidator
 {
@@ -31,15 +33,17 @@ public sealed class FileValidator : IFileValidator
         if (file.Length > MaxBytes) throw new ValidationException("file too large (max 2 MB)");
     }
 
-    public string ValidateImage(ReadOnlySpan<byte> image)
+    public ValidatedImage ValidateImage(byte[] image)
     {
-        if (image.IsEmpty) throw new ValidationException("file is empty");
+        if (image.Length == 0) throw new ValidationException("file is empty");
         if (image.Length > MaxBytes) throw new ValidationException("file too large (max 2 MB)");
 
         var contentType = DetectContentType(image)
             ?? throw new ValidationException("invalid file type (PNG, JPEG or WebP required)");
-        RequireAllowedDimensions(image, contentType);
-        return contentType;
+        var sanitized = ImageSanitizer.Sanitize(image, contentType)
+            ?? throw new ValidationException("invalid image (its structure could not be read)");
+        RequireAllowedDimensions(sanitized);
+        return new ValidatedImage(contentType, sanitized.Data);
     }
 
     /// <summary>"image/png", "image/jpeg" or "image/webp" from the leading bytes; null for anything else.</summary>
@@ -57,12 +61,11 @@ public sealed class FileValidator : IFileValidator
         && header.StartsWith(RiffMarker)
         && header.Slice(WebpMarkerOffset, WebpMarker.Length).SequenceEqual(WebpMarker);
 
-    /// <summary>An image whose size can't be read can't be shown by a browser either, so it is refused.</summary>
-    private static void RequireAllowedDimensions(ReadOnlySpan<byte> image, string contentType)
+    private static void RequireAllowedDimensions(SanitizedImage image)
     {
-        if (!ImageDimensions.TryRead(image, contentType, out var width, out var height))
-            throw new ValidationException("invalid image (its dimensions could not be read)");
-        if (width > MaxSide || height > MaxSide || width * height > MaxPixels)
+        if (image.Width <= 0 || image.Height <= 0)
+            throw new ValidationException("invalid image (it has no pixels)");
+        if (image.Width > MaxSide || image.Height > MaxSide || image.Width * image.Height > MaxPixels)
             throw new ValidationException($"image too large (max {MaxSide} × {MaxSide} pixels)");
     }
 }

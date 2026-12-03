@@ -43,7 +43,7 @@ public class FileValidatorTests
     [Fact]
     public void Empty_file_is_rejected()
     {
-        var ex = Assert.Throws<ValidationException>(() => _validator.ValidateImage(Array.Empty<byte>()));
+        var ex = Assert.Throws<ValidationException>(() => _validator.ValidateImage([]));
         Assert.Contains("empty", ex.Message);
     }
 
@@ -75,7 +75,7 @@ public class FileValidatorTests
     [MemberData(nameof(RealImages))]
     public void Detects_type_from_bytes(byte[] content, string expected)
     {
-        Assert.Equal(expected, _validator.ValidateImage(content));
+        Assert.Equal(expected, _validator.ValidateImage(content).ContentType);
     }
 
     public static IEnumerable<object[]> NotImages() => new[]
@@ -135,32 +135,35 @@ public class FileValidatorTests
         Assert.Contains("too large", ex.Message);
     }
 
-    public static IEnumerable<object[]> UnreadableDimensions() => new[]
+    public static IEnumerable<object[]> Malformed() => new[]
     {
-        new object[] { new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52 } },
-        new object[] { TestImages.PngOfSize(0, 10) },
-        new object[] { new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1 } },
+        new object[] { TestImages.Png[..^12] },
+        new object[] { TestImages.Jpeg[..^2] },
         new object[] { new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0xFF, 0xFF, 0, 0, 0, 0, 0, 0, 0 } },
-        new object[] { "RIFF\u0000\u0000\u0000\u0000WEBPVP8 \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"u8.ToArray() },
+        new object[] { "RIFF\u0016\u0000\u0000\u0000WEBPVP8 \u000a\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"u8.ToArray() },
     };
 
     [Theory]
-    [MemberData(nameof(UnreadableDimensions))]
-    public void Images_whose_dimensions_cant_be_read_are_rejected(byte[] content)
+    [MemberData(nameof(Malformed))]
+    public void Images_whose_structure_cant_be_walked_are_rejected(byte[] content)
     {
         var ex = Assert.Throws<ValidationException>(() => _validator.ValidateImage(content));
-        Assert.Contains("dimensions", ex.Message);
+        Assert.Contains("structure", ex.Message);
+    }
+
+    [Fact]
+    public void Images_without_pixels_are_rejected()
+    {
+        var ex = Assert.Throws<ValidationException>(() => _validator.ValidateImage(TestImages.PngOfSize(0, 10)));
+        Assert.Contains("no pixels", ex.Message);
     }
 
     [Fact]
     public void Jpeg_dimensions_are_found_after_large_metadata_segments()
     {
-        var app1 = new byte[60_000];
-        var jpeg = new List<byte> { 0xFF, 0xD8, 0xFF, 0xE1, (byte)((app1.Length + 2) >> 8), (byte)(app1.Length + 2) };
-        jpeg.AddRange(app1);
-        jpeg.AddRange(TestImages.JpegOfSize(9000, 10)[2..]);
+        byte[] jpeg = [0xFF, 0xD8, .. TestImages.JpegSegment(0xE1, new byte[60_000]), .. TestImages.JpegOfSize(9000, 10)[2..]];
 
-        var ex = Assert.Throws<ValidationException>(() => _validator.ValidateImage(jpeg.ToArray()));
+        var ex = Assert.Throws<ValidationException>(() => _validator.ValidateImage(jpeg));
         Assert.Contains("too large", ex.Message);
     }
 
