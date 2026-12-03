@@ -63,7 +63,7 @@ docker compose up --detach    # start services
 
 Backend listens on `:5000`, sets `SQLITE_PATH` env var to locate the DB. A named volume `sqlite_data` persists the SQLite file.
 
-`JWT_KEY` must be set for `docker compose` (≥ 32 chars, e.g. `openssl rand -base64 48`); the backend refuses to start in Production without it. Development uses the dev-only key in `src/backend/appsettings.Development.json` (`dotnet run` picks the Development profile from `src/backend/Properties/launchSettings.json`).
+`docker-compose.yml` is local-only and needs no settings: it runs the backend in Development, which uses the dev-only key in `src/backend/appsettings.Development.json` (`dotnet run` picks the same profile from `src/backend/Properties/launchSettings.json`). Deployments use their own compose file; there `Jwt__Key` must be a strong secret (≥ 32 chars, e.g. `openssl rand -base64 48`), or the backend refuses to start in Production. The compose file also starts Grafana with Prometheus, Loki and Tempo (`grafana/otel-lgtm`) at `http://localhost:3000`.
 
 ## Architecture pointers
 
