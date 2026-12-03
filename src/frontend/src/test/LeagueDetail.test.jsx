@@ -91,7 +91,7 @@ describe('LeagueDetail page', () => {
     mockDelete.mockReset()
     mockPatch.mockReset()
     mockSnackbarValue.showSnackbar.mockReset()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
   })
 
   it('shows owner actions and the invitations tab to the owner', async () => {
