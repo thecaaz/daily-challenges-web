@@ -6,37 +6,27 @@ import Loading from '../components/ui/Loading'
 
 const AuthContext = createContext()
 
-/**
- * Waits before each new try of a restore that failed only for now (rate limited, server error, offline): first
- * behind the loading screen, then in the background while the app shows a guest, long enough to outlast the
- * server's one-minute refresh window.
- */
+/** Waits before each new try of a restore that failed only for now (rate limited, server error, offline). */
 export const RESTORE_RETRY_DELAYS_MS = [1000, 2000, 4000]
-export const BACKGROUND_RESTORE_DELAYS_MS = [15000, 30000, 60000]
-
-const RETRY_LATER = Symbol('retry later')
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-/** `{ user }` (user null when the response had none), null when there is no session, or RETRY_LATER. Never rejects. */
-async function tryRestore() {
-  try {
-    const session = await refreshSessionWithUser()
-    return { user: session?.user ?? null }
-  } catch (error) {
-    return isRetryLaterError(error) ? RETRY_LATER : null
-  }
-}
-
-/** Tries after each delay until the outcome is known; RETRY_LATER when every try failed only for now. */
-async function restoreSession(delays, isCancelled) {
-  for (const delay of delays) {
+/**
+ * Resolves to the restored session (`{ user }`, user null when the response had none), or null when the
+ * refresh cookie holds no session. A failure that says nothing about the session is retried a few times
+ * first, so a busy server doesn't show a signed-in user as logged out. Never rejects.
+ */
+async function restoreSession() {
+  for (const delay of [0, ...RESTORE_RETRY_DELAYS_MS]) {
     if (delay) await sleep(delay)
-    if (isCancelled()) return null
-    const outcome = await tryRestore()
-    if (outcome !== RETRY_LATER) return outcome
+    try {
+      const session = await refreshSessionWithUser()
+      return { user: session?.user ?? null }
+    } catch (error) {
+      if (!isRetryLaterError(error)) return null
+    }
   }
-  return RETRY_LATER
+  return null
 }
 
 /**
@@ -127,15 +117,10 @@ function useRestoredSession(adoptUser) {
 
   useEffect(() => {
     let cancelled = false
-    const isCancelled = () => cancelled
-    const adopt = async (session) => {
-      if (session && session !== RETRY_LATER && !cancelled) await adoptUser(session.user)
-    }
     const restore = async () => {
-      const session = await restoreSession([0, ...RESTORE_RETRY_DELAYS_MS], isCancelled)
-      await adopt(session)
+      const session = await restoreSession()
+      if (session && !cancelled) await adoptUser(session.user)
       if (!cancelled) setLoading(false)
-      if (session === RETRY_LATER) await adopt(await restoreSession(BACKGROUND_RESTORE_DELAYS_MS, isCancelled))
     }
     restore()
     return () => { cancelled = true }

@@ -14,7 +14,7 @@ vi.mock('../api', () => ({
   AUTH_EXPIRED_EVENT: 'auth:expired',
 }))
 
-import { AuthProvider, useAuth, RESTORE_RETRY_DELAYS_MS, BACKGROUND_RESTORE_DELAYS_MS } from '../contexts/AuthContext'
+import { AuthProvider, useAuth, RESTORE_RETRY_DELAYS_MS } from '../contexts/AuthContext'
 
 const firstRenderUsers = []
 function httpError(status) {
@@ -61,23 +61,6 @@ describe('AuthProvider', () => {
 
     await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('hello bea'))
     expect(mockRefresh).toHaveBeenCalledTimes(3)
-  })
-
-  it('shows a guest after the quick retries and signs the user in once a background retry succeeds', async () => {
-    vi.useFakeTimers()
-    const busy = RESTORE_RETRY_DELAYS_MS.length + 1
-    for (let i = 0; i < busy; i++) mockRefresh.mockRejectedValueOnce(httpError(429))
-    mockRefresh.mockResolvedValueOnce({ accessToken: 't', user: { id: 3, username: 'cy' } })
-
-    render(<AuthProvider><Child /></AuthProvider>)
-    await act(async () => { await vi.advanceTimersByTimeAsync(RESTORE_RETRY_DELAYS_MS.reduce((a, b) => a + b, 0)) })
-    expect(screen.getByTestId('child')).toHaveTextContent('anonymous')
-
-    await act(async () => { await vi.advanceTimersByTimeAsync(BACKGROUND_RESTORE_DELAYS_MS[0]) })
-    vi.useRealTimers()
-
-    await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('hello cy'))
-    expect(mockRefresh).toHaveBeenCalledTimes(busy + 1)
   })
 
   it('does not retry a restore the server refused', async () => {
