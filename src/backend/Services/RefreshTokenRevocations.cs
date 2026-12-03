@@ -25,6 +25,10 @@ public sealed class RefreshTokenRevocations(ISessionRepository sessions, TimePro
             Reason = reason
         }, ct);
 
+    /// <summary>True when the token was already used or logged out (a read; <see cref="TryRevokeAsync"/> is the race guard).</summary>
+    public async Task<bool> IsRevokedAsync(RefreshTokenClaims token, CancellationToken ct) =>
+        await sessions.GetRevocationAsync(token.Jti, ct) is not null;
+
     /// <summary>
     /// A refresh token was presented again after it was revoked. Shortly after its rotation that is normal
     /// (two tabs refreshing at once, or a lost response that the client retries), so it is just rejected.

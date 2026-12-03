@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -266,7 +267,8 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
 
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
         Assert.Null(RefreshCookie.ValueFrom(limited));
-        Assert.Equal(RateLimitedApiFactory.RefreshesPerUser, await _factory.QueryDbAsync(db => db.RevokedRefreshTokens.CountAsync()));
+        var limitedJti = new JwtSecurityTokenHandler().ReadJwtToken(cookie).Id;
+        Assert.False(await _factory.QueryDbAsync(db => db.RevokedRefreshTokens.AnyAsync(t => t.Jti == limitedJti)));
     }
 
     private async Task<HttpResponseMessage> LoginFromAsync(string clientIp, string username, string password, string? knownDeviceCookie = null)
@@ -299,5 +301,19 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
         Assert.Equal(HttpStatusCode.TooManyRequests, newBrowser.StatusCode);
         Assert.Equal(HttpStatusCode.OK, knownBrowser.StatusCode);
         Assert.Equal(HttpStatusCode.TooManyRequests, forgedDevice.StatusCode);
+    }
+
+    [Fact]
+    public async Task Replaying_a_logged_out_refresh_token_does_not_use_up_the_owners_refresh_budget()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.110", "/api/auth/register", new { username = "logged-out-replay", password = "password-123" })).StatusCode);
+        var loggedOut = RefreshCookie.ValueFrom(await LoginFromAsync("192.0.2.111", "logged-out-replay", "password-123"))!;
+        var stillActive = RefreshCookie.ValueFrom(await LoginFromAsync("192.0.2.112", "logged-out-replay", "password-123"))!;
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.111", "/api/auth/logout", refreshCookie: loggedOut)).StatusCode);
+
+        for (var i = 0; i <= RateLimitedApiFactory.RefreshesPerUser; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await PostFromAsync($"192.0.2.{120 + i}", "/api/auth/refresh", refreshCookie: loggedOut)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.130", "/api/auth/refresh", refreshCookie: stillActive)).StatusCode);
     }
 }
