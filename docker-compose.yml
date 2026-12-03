@@ -42,8 +42,22 @@ services:
   # Grafana is only published on 127.0.0.1; reach it through an SSH tunnel:
   #   ssh -L 3000:localhost:3000 <server>   then open http://localhost:3000
   # The OTLP ports (4317/4318) stay inside the compose network: they take data without authentication.
+  # Hands the telemetry volumes to uid 1654 before the stack starts. The stack then runs as that uid (the
+  # backend's) instead of root, so the backend can read every file and report the true telemetry size.
+  observability-volumes:
+    image: alpine:3.22
+    command: chown 1654:0 /data /var/tempo
+    volumes:
+      - telemetry_data:/data
+      - telemetry_tempo:/var/tempo
+
   observability:
     image: grafana/otel-lgtm:0.41.2
+    # Group 0: the image makes its own files group-0 writable for runs as an arbitrary uid.
+    user: "1654:0"
+    depends_on:
+      observability-volumes:
+        condition: service_completed_successfully
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       # Only applied when Grafana's database is first created; later: grafana cli admin reset-admin-password.
