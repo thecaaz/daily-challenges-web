@@ -31,13 +31,13 @@ export async function refreshOnUnauthorized(error) {
 const canRefreshFor = (error, request) =>
   isUnauthorizedError(error) && !request._retry && !NO_REFRESH_URL.test(request.url || '')
 
-/** Waits for the refresh in flight; on failure surfaces this request's own 401. */
+/** Waits for the refresh in flight; on failure surfaces the error to report (see failureFor). */
 const retryAfterRefreshInFlight = (request, error) =>
   new Promise((resolve, reject) => {
     waitingRequests.push({ resolve, reject })
   }).then(
     token => retryWithToken(request, token),
-    () => Promise.reject(error)
+    refreshError => Promise.reject(failureFor(error, refreshError))
   )
 
 const refreshAndRetry = async (request, error) => {
@@ -49,7 +49,7 @@ const refreshAndRetry = async (request, error) => {
   } catch (refreshError) {
     rejectWaitingRequests(refreshError)
     if (!isRetryLaterError(refreshError)) endSession()
-    return Promise.reject(error)
+    return Promise.reject(failureFor(error, refreshError))
   } finally {
     isRefreshing = false
   }
@@ -67,6 +67,12 @@ const rejectWaitingRequests = (error) => {
   waitingRequests.forEach(waiting => waiting.reject(error))
   waitingRequests = []
 }
+
+/**
+ * The request's own 401 when the session is over; the refresh's error when it failed only for now, so callers
+ * that treat a 401 as "logged out" (e.g. fetchMe) don't drop a session that still exists.
+ */
+const failureFor = (requestError, refreshError) => (isRetryLaterError(refreshError) ? refreshError : requestError)
 
 const endSession = () => {
   setAccessToken(null)

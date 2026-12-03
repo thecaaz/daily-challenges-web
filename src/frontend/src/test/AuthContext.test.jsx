@@ -14,7 +14,7 @@ vi.mock('../api', () => ({
   AUTH_EXPIRED_EVENT: 'auth:expired',
 }))
 
-import { AuthProvider, useAuth } from '../contexts/AuthContext'
+import { AuthProvider, useAuth, RESTORE_RETRY_DELAYS_MS } from '../contexts/AuthContext'
 
 const firstRenderUsers = []
 function httpError(status) {
@@ -46,6 +46,30 @@ describe('AuthProvider', () => {
 
     expect(screen.queryByTestId('child')).toBeNull()
     expect(screen.getByText('Loading…')).toBeInTheDocument()
+  })
+
+  it('retries a restore that failed only for now instead of showing a signed-in user as logged out', async () => {
+    vi.useFakeTimers()
+    mockRefresh
+      .mockRejectedValueOnce(httpError(429))
+      .mockRejectedValueOnce(httpError(503))
+      .mockResolvedValueOnce({ accessToken: 't', user: { id: 2, username: 'bea' } })
+
+    render(<AuthProvider><Child /></AuthProvider>)
+    await act(async () => { await vi.advanceTimersByTimeAsync(RESTORE_RETRY_DELAYS_MS[0] + RESTORE_RETRY_DELAYS_MS[1]) })
+    vi.useRealTimers()
+
+    await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('hello bea'))
+    expect(mockRefresh).toHaveBeenCalledTimes(3)
+  })
+
+  it('does not retry a restore the server refused', async () => {
+    mockRefresh.mockRejectedValue(httpError(401))
+
+    render(<AuthProvider><Child /></AuthProvider>)
+
+    await waitFor(() => expect(screen.getByTestId('child')).toHaveTextContent('anonymous'))
+    expect(mockRefresh).toHaveBeenCalledTimes(1)
   })
 
   it('gives children the restored user from their very first render', async () => {

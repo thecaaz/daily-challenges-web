@@ -1,16 +1,33 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import api, { refreshSessionWithUser, setAccessToken, AUTH_EXPIRED_EVENT } from '../api'
 import { extractAccessToken } from '../api/accessToken'
-import { isUnauthorizedError } from '../api/httpStatus'
+import { isRetryLaterError, isUnauthorizedError } from '../api/httpStatus'
 import Loading from '../components/ui/Loading'
 
 const AuthContext = createContext()
 
+/** Waits before each new try of a restore that failed only for now (rate limited, server error, offline). */
+export const RESTORE_RETRY_DELAYS_MS = [1000, 2000, 4000]
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
 /**
  * Resolves to the restored session (`{ user }`, user null when the response had none), or null when the
- * refresh cookie holds no session. Never rejects.
+ * refresh cookie holds no session. A failure that says nothing about the session is retried a few times
+ * first, so a busy server doesn't show a signed-in user as logged out. Never rejects.
  */
-const restoreSession = () => refreshSessionWithUser().then(session => ({ user: session?.user ?? null }), () => null)
+async function restoreSession() {
+  for (const delay of [0, ...RESTORE_RETRY_DELAYS_MS]) {
+    if (delay) await sleep(delay)
+    try {
+      const session = await refreshSessionWithUser()
+      return { user: session?.user ?? null }
+    } catch (error) {
+      if (!isRetryLaterError(error)) return null
+    }
+  }
+  return null
+}
 
 /**
  * Provides `{ user, loading, login, register, logout, changePassword, fetchMe }`.
