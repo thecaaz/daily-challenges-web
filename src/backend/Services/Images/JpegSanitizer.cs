@@ -5,8 +5,9 @@ namespace DailyChallenges.Services.Images;
 /// <summary>
 /// JPEG per ITU-T T.81 (Annex B): SOI, marker segments, entropy-coded scans (with stuffed FF00 bytes and RSTn
 /// markers), EOI. Exactly one non-hierarchical frame (SOF) is accepted; reserved, hierarchical and unknown markers
-/// make the file invalid, so no decoder can find a frame the walk skipped. Only JFIF APP0, ICC profile APP2 and
-/// Adobe APP14 survive among the application segments; everything after EOI is cut off.
+/// make the file invalid, so no decoder can find a frame the walk skipped. Among the application segments only ICC
+/// profile APP2, Adobe APP14 and a JFIF APP0 reduced to its fixed header survive (a JFIF thumbnail can show the
+/// uncropped original); everything after EOI is cut off.
 /// </summary>
 internal static class JpegSanitizer
 {
@@ -26,7 +27,11 @@ internal static class JpegSanitizer
     private static readonly byte[] IccIdentifier = "ICC_PROFILE\0"u8.ToArray();
     private static readonly byte[] AdobeIdentifier = "Adobe"u8.ToArray();
 
-    private enum SegmentKind { Keep, Drop, Frame, Scan, Invalid }
+    /// <summary>"JFIF\0", version (2), density units (1), X and Y density (2 each): the JFIF header before its thumbnail.</summary>
+    private const int JfifHeaderLength = 12;
+    private static readonly byte[] NoJfifThumbnail = [0, 0];
+
+    private enum SegmentKind { Keep, Drop, Frame, Scan, Jfif, Invalid }
 
     public static SanitizedImage? Sanitize(byte[] jpeg)
     {
@@ -76,6 +81,9 @@ internal static class JpegSanitizer
                 case SegmentKind.Keep:
                     output.Write(jpeg, offset, segmentLength);
                     break;
+                case SegmentKind.Jfif:
+                    WriteJfifWithoutThumbnail(output, payload);
+                    break;
             }
             offset += segmentLength;
         }
@@ -87,7 +95,7 @@ internal static class JpegSanitizer
         0xC0 or 0xC1 or 0xC2 or 0xC3 or 0xC9 or 0xCA or 0xCB => SegmentKind.Frame,
         0xC4 or 0xCC or 0xDB or 0xDC or 0xDD => SegmentKind.Keep,
         StartOfScan => SegmentKind.Scan,
-        0xE0 => KeepIfStartsWith(payload, JfifIdentifier),
+        0xE0 => payload.StartsWith(JfifIdentifier) && payload.Length >= JfifHeaderLength + NoJfifThumbnail.Length ? SegmentKind.Jfif : SegmentKind.Drop,
         0xE2 => KeepIfStartsWith(payload, IccIdentifier),
         0xEE => KeepIfStartsWith(payload, AdobeIdentifier),
         >= 0xE1 and <= 0xEF or 0xFE => SegmentKind.Drop,
@@ -96,6 +104,14 @@ internal static class JpegSanitizer
 
     private static SegmentKind KeepIfStartsWith(ReadOnlySpan<byte> payload, byte[] identifier) =>
         payload.StartsWith(identifier) ? SegmentKind.Keep : SegmentKind.Drop;
+
+    private static void WriteJfifWithoutThumbnail(MemoryStream output, ReadOnlySpan<byte> payload)
+    {
+        var length = MarkerLength + JfifHeaderLength + NoJfifThumbnail.Length;
+        output.Write([MarkerPrefix, 0xE0, (byte)(length >> 8), (byte)length]);
+        output.Write(payload[..JfifHeaderLength]);
+        output.Write(NoJfifThumbnail);
+    }
 
     /// <summary>
     /// The offset of the marker that ends the scan data starting at <paramref name="start"/>: the first FF not

@@ -39,6 +39,19 @@ public class ImageSanitizerTests
     }
 
     [Fact]
+    public void Jpeg_keeps_only_the_jfif_header_of_app0_and_drops_its_thumbnail()
+    {
+        byte[] jfifWithThumbnail = [.. "JFIF\0"u8, 1, 2, 1, 0, 72, 0, 72, 2, 1, .. new byte[2 * 1 * 3], .. Secret];
+        byte[] jpeg = [0xFF, 0xD8, .. JpegSegment(0xE0, jfifWithThumbnail), .. JpegSegment(0xE0, [.. "JFXX\0"u8, 0x10, .. Secret]),
+            .. JpegFrame(8, 8), .. JpegScan, 0xFF, 0xD9];
+
+        var image = ImageSanitizer.Sanitize(jpeg, "image/jpeg")!;
+
+        byte[] expected = [0xFF, 0xD8, .. JpegSegment(0xE0, [.. "JFIF\0"u8, 1, 2, 1, 0, 72, 0, 72, 0, 0]), .. JpegFrame(8, 8), .. JpegScan, 0xFF, 0xD9];
+        Assert.Equal(expected, image.Data);
+    }
+
+    [Fact]
     public void Jpeg_progressive_scans_with_tables_between_them_and_restart_markers_are_kept()
     {
         byte[] scanWithRestart = [.. JpegScan, 0xFF, 0xD0, 0x56, 0xFF, 0xFF, 0xD1, 0x78];
