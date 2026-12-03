@@ -1,16 +1,19 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.Options;
 
 namespace DailyChallenges.Services;
 
 /// <summary>
 /// The refresh token travels only in this HttpOnly, SameSite=Strict cookie (Secure everywhere except
-/// Development), scoped to <see cref="Path"/> so it goes only to the auth endpoints, not with every API call
-/// or page load. The access token is never a cookie; clients send it as a Bearer header.
+/// Development), scoped to the auth endpoints' path (<see cref="JwtOptions.RefreshCookiePath"/>) so it doesn't go
+/// out with every API call or page load. The access token is never a cookie; clients send it as a Bearer header.
 /// </summary>
-public sealed class RefreshTokenCookie(IWebHostEnvironment environment)
+public sealed class RefreshTokenCookie(IWebHostEnvironment environment, IOptions<JwtOptions> options)
 {
     public const string Name = "refresh_token";
-    public const string Path = "/api/auth";
+    public const string DefaultPath = "/api/auth";
+
+    private readonly string _path = string.IsNullOrWhiteSpace(options.Value.RefreshCookiePath) ? DefaultPath : options.Value.RefreshCookiePath;
 
     /// <summary>Where the cookie lived before it was scoped; writing or deleting the cookie also expires that one.</summary>
     private const string LegacyPath = "/";
@@ -21,13 +24,13 @@ public sealed class RefreshTokenCookie(IWebHostEnvironment environment)
     public void Write(HttpResponse response, IssuedToken token)
     {
         ExpireLegacyCookie(response);
-        response.Cookies.Append(Name, token.Value, BuildOptions(Path, token.ExpiresAt));
+        response.Cookies.Append(Name, token.Value, BuildOptions(_path, token.ExpiresAt));
     }
 
     public void Delete(HttpResponse response)
     {
         ExpireLegacyCookie(response);
-        response.Cookies.Delete(Name, BuildOptions(Path, expires: null));
+        response.Cookies.Delete(Name, BuildOptions(_path, expires: null));
     }
 
     /// <summary>
