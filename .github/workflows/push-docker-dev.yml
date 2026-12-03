@@ -20,10 +20,20 @@ jobs:
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
     steps:
+      # Only a branch of this repository: no tags, SHAs or refs/pull/* (fork code), which would otherwise be
+      # built and pushed as :dev and deployed to the test stack.
+      - name: Validate branch name
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          if [[ ! "$BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ || "$BRANCH" == refs/* || "$BRANCH" == *..* ]]; then
+            echo "::error::'$BRANCH' is not a branch name"
+            exit 1
+          fi
       - name: Checkout target branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.branch }}
+          ref: refs/heads/${{ inputs.branch }}
           persist-credentials: false
       - name: Resolve commit
         id: sha
