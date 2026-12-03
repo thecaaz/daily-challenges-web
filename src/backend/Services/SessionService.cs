@@ -13,6 +13,7 @@ public sealed class SessionService(
     RefreshTokenRevocations revocations,
     SessionIssuer sessions,
     SessionRefreshLimiter refreshLimit,
+    KnownDeviceCookie knownDevices,
     ILogger<SessionService> logger) : ISessionService
 {
     private const string TooManyRefreshesMessage = "Too many session refreshes. Please try again in a minute.";
@@ -53,6 +54,7 @@ public sealed class SessionService(
             await revocations.TryRevokeAsync(token, RevokedRefreshTokenReason.Logout, ct);
 
         cookie.Delete(response);
+        knownDevices.Delete(response);
     }
 
     private RefreshTokenClaims? ReadPresentedToken(HttpRequest request) =>

@@ -38,15 +38,16 @@ public sealed class LoginService(
         var isCorrect = await passwords.VerifyAsync(password ?? string.Empty, user?.PasswordHash ?? UnknownUserPasswordHash.Value, ct);
         if (user is null || !isCorrect) throw new AuthenticationFailedException(InvalidCredentialsMessage);
 
-        knownDevices.Write(response, user.Id);
+        knownDevices.Write(response, user);
         return sessions.Issue(user, response);
     }
 
     private bool TryStartAttempt(string name, User? user, HttpContext context)
     {
         var client = context.Connection.RemoteIpAddress;
-        return user is not null && knownDevices.IsKnownFor(context.Request, user.Id)
-            ? attempts.TryStartAttemptFromKnownDevice(name, client)
-            : attempts.TryStartAttempt(name, client);
+        var deviceId = user is null ? null : knownDevices.DeviceIdFor(context.Request, user);
+        return deviceId is null
+            ? attempts.TryStartAttempt(name, client)
+            : attempts.TryStartAttemptFromKnownDevice(name, client, deviceId);
     }
 }

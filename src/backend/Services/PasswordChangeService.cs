@@ -33,15 +33,17 @@ public sealed class PasswordChangeService(
         await users.UpdateAsync(user, ct);
 
         logger.LogInformation("User {UserId} changed their password", user.Id);
+        knownDevices.Write(response, user);
         return sessions.Issue(user, response);
     }
 
     private async Task RequireCurrentPasswordAsync(User user, string? currentPassword, HttpContext context, CancellationToken ct)
     {
         var client = context.Connection.RemoteIpAddress;
-        var isAllowed = knownDevices.IsKnownFor(context.Request, user.Id)
-            ? attempts.TryStartAttemptFromKnownDevice(user.Username, client)
-            : attempts.TryStartAttempt(user.Username, client);
+        var deviceId = knownDevices.DeviceIdFor(context.Request, user);
+        var isAllowed = deviceId is null
+            ? attempts.TryStartAttempt(user.Username, client)
+            : attempts.TryStartAttemptFromKnownDevice(user.Username, client, deviceId);
         if (!isAllowed) throw new TooManyRequestsException(TooManyAttemptsMessage);
         if (!await passwords.VerifyAsync(currentPassword ?? string.Empty, user.PasswordHash, ct))
             throw new ValidationException(WrongCurrentPasswordMessage);

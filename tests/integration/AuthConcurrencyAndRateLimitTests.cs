@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
+using static DailyChallenges.IntegrationTests.Infrastructure.HttpResponseJson;
+
 namespace DailyChallenges.IntegrationTests;
 
 /// <summary>
@@ -315,5 +317,45 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
             Assert.Equal(HttpStatusCode.Unauthorized, (await PostFromAsync($"192.0.2.{120 + i}", "/api/auth/refresh", refreshCookie: loggedOut)).StatusCode);
 
         Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.130", "/api/auth/refresh", refreshCookie: stillActive)).StatusCode);
+    }
+
+    /// <summary>
+    /// The copied cookie's own budget runs out however many addresses use it. After the password change the old
+    /// cookie no longer counts as a known device, so its spent budget no longer applies to the login that uses it.
+    /// </summary>
+    [Fact]
+    public async Task A_known_device_cookie_ends_with_a_password_change_and_cannot_be_multiplied_across_addresses()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.140", "/api/auth/register", new { username = "device-owner", password = "password-123" })).StatusCode);
+        var login = await LoginFromAsync("192.0.2.141", "device-owner", "password-123");
+        var device = KnownDeviceCookieFrom(login)!;
+
+        var guessesWithCopiedCookie = new List<HttpStatusCode>();
+        for (var i = 0; i <= RateLimitedApiFactory.LoginAttemptsPerUsername; i++)
+            guessesWithCopiedCookie.Add((await LoginFromAsync($"198.51.100.{150 + i}", "device-owner", "wrong-guess", device)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, guessesWithCopiedCookie[^1]);
+
+        var accessToken = (await ReadJsonAsync(login)).GetProperty("accessToken").GetString();
+        var change = new HttpRequestMessage(HttpMethod.Post, "/api/auth/password") { Content = JsonContent.Create(new { currentPassword = "password-123", newPassword = "password-456" }) };
+        change.Headers.Add("X-Forwarded-For", "192.0.2.142");
+        change.Headers.Authorization = new("Bearer", accessToken);
+        var changed = await _factory.CreateCookielessClient().SendAsync(change);
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        var renewed = KnownDeviceCookieFrom(changed)!;
+        Assert.NotEqual(device, renewed);
+        var withStaleCookie = await LoginFromAsync("192.0.2.143", "device-owner", "password-456", device);
+        Assert.Equal(HttpStatusCode.OK, withStaleCookie.StatusCode);
+        Assert.NotEqual(device, KnownDeviceCookieFrom(withStaleCookie));
+    }
+
+    [Fact]
+    public async Task Logout_deletes_the_known_device_cookie()
+    {
+        var res = await PostFromAsync("192.0.2.150", "/api/auth/logout");
+
+        var deletion = Assert.Single(res.Headers.GetValues("Set-Cookie"), c => c.StartsWith("known_device=", StringComparison.Ordinal));
+        Assert.Contains("expires=thu, 01 jan 1970", deletion.ToLowerInvariant());
+        Assert.DoesNotContain("max-age", deletion.ToLowerInvariant());
     }
 }

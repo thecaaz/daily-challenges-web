@@ -10,8 +10,9 @@ namespace DailyChallenges.Services;
 /// <see cref="AuthRateLimitOptions.LoginAttemptsPerClient"/> attempts from one client and
 /// <see cref="AuthRateLimitOptions.LoginAttemptsPerUsername"/> from all clients together. The per-client limit is
 /// the tight one, so nobody can lock a user out from a single address; the per-username ceiling stops guesses
-/// spread over many addresses. A browser the user has logged in from before (<see cref="KnownDeviceCookie"/>) is
-/// exempt from that ceiling, so it can't be used to lock the user out of it. Unknown usernames are counted the same
+/// spread over many addresses. A browser the user has logged in from before (<see cref="KnownDeviceCookie"/>) gets a
+/// ceiling of its own instead of the shared one, so others can't lock the user out of it, and a copied cookie still
+/// allows no more guesses than one account's ceiling, however many addresses it is used from. Unknown usernames are counted the same
 /// way, so a refusal reveals nothing.
 /// Enabled and disabled together with the per-client request limit.
 /// </summary>
@@ -44,9 +45,15 @@ public sealed class LoginAttemptLimiter : IDisposable
         return usernameLease.IsAcquired;
     }
 
-    /// <summary>Like <see cref="TryStartAttempt"/>, from a browser the user logged in from before: no per-username ceiling.</summary>
-    public bool TryStartAttemptFromKnownDevice(string username, IPAddress? client) =>
-        !_isEnabled || TryAcquirePerClient(UsernameKeyFor(username), client);
+    /// <summary>Like <see cref="TryStartAttempt"/>, from a known browser: its own ceiling instead of the shared one.</summary>
+    public bool TryStartAttemptFromKnownDevice(string username, IPAddress? client, string deviceId)
+    {
+        if (!_isEnabled) return true;
+
+        if (!TryAcquirePerClient(UsernameKeyFor(username), client)) return false;
+        using var deviceLease = _perUsername.AttemptAcquire($"device|{deviceId}");
+        return deviceLease.IsAcquired;
+    }
 
     private bool TryAcquirePerClient(string name, IPAddress? client)
     {
