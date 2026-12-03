@@ -1,5 +1,6 @@
 using DailyChallenges.DTOs;
 using DailyChallenges.Exceptions;
+using DailyChallenges.Models;
 using DailyChallenges.Repositories.Contracts;
 using DailyChallenges.Services.Contracts;
 
@@ -9,6 +10,7 @@ public sealed class LoginService(
     IUserRepository users,
     SessionIssuer sessions,
     LoginAttemptLimiter attempts,
+    KnownDeviceCookie knownDevices,
     PasswordHasher passwords) : ILoginService
 {
     private const string InvalidCredentialsMessage = "Invalid credentials";
@@ -23,18 +25,28 @@ public sealed class LoginService(
 
     /// <summary>
     /// Username lookups are case-insensitive (NOCASE column). An attempt over the limits of
-    /// <see cref="LoginAttemptLimiter"/> is refused (429) before any password check.
+    /// <see cref="LoginAttemptLimiter"/> is refused (429) before any password check. A successful login marks the
+    /// browser as a known device of the user.
     /// </summary>
     public async Task<AuthResultDto> LoginAsync(string username, string password, HttpResponse response, CancellationToken ct)
     {
         var name = CredentialRules.NormalizeUsername(username);
-        if (!attempts.TryStartAttempt(name, response.HttpContext.Connection.RemoteIpAddress))
+        var user = await users.GetByUsernameAsync(name, ct);
+        if (!TryStartAttempt(name, user, response.HttpContext))
             throw new TooManyRequestsException(TooManyAttemptsMessage);
 
-        var user = await users.GetByUsernameAsync(name, ct);
         var isCorrect = await passwords.VerifyAsync(password ?? string.Empty, user?.PasswordHash ?? UnknownUserPasswordHash.Value, ct);
         if (user is null || !isCorrect) throw new AuthenticationFailedException(InvalidCredentialsMessage);
 
+        knownDevices.Write(response, user.Id);
         return sessions.Issue(user, response);
+    }
+
+    private bool TryStartAttempt(string name, User? user, HttpContext context)
+    {
+        var client = context.Connection.RemoteIpAddress;
+        return user is not null && knownDevices.IsKnownFor(context.Request, user.Id)
+            ? attempts.TryStartAttemptFromKnownDevice(name, client)
+            : attempts.TryStartAttempt(name, client);
     }
 }

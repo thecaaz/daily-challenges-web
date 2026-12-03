@@ -14,6 +14,7 @@ public sealed class PasswordChangeService(
     IUserRepository users,
     SessionIssuer sessions,
     LoginAttemptLimiter attempts,
+    KnownDeviceCookie knownDevices,
     PasswordHasher passwords,
     ILogger<PasswordChangeService> logger) : IPasswordChangeService
 {
@@ -37,8 +38,11 @@ public sealed class PasswordChangeService(
 
     private async Task RequireCurrentPasswordAsync(User user, string? currentPassword, HttpContext context, CancellationToken ct)
     {
-        if (!attempts.TryStartAttempt(user.Username, context.Connection.RemoteIpAddress))
-            throw new TooManyRequestsException(TooManyAttemptsMessage);
+        var client = context.Connection.RemoteIpAddress;
+        var isAllowed = knownDevices.IsKnownFor(context.Request, user.Id)
+            ? attempts.TryStartAttemptFromKnownDevice(user.Username, client)
+            : attempts.TryStartAttempt(user.Username, client);
+        if (!isAllowed) throw new TooManyRequestsException(TooManyAttemptsMessage);
         if (!await passwords.VerifyAsync(currentPassword ?? string.Empty, user.PasswordHash, ct))
             throw new ValidationException(WrongCurrentPasswordMessage);
     }

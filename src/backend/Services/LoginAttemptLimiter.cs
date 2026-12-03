@@ -10,7 +10,9 @@ namespace DailyChallenges.Services;
 /// <see cref="AuthRateLimitOptions.LoginAttemptsPerClient"/> attempts from one client and
 /// <see cref="AuthRateLimitOptions.LoginAttemptsPerUsername"/> from all clients together. The per-client limit is
 /// the tight one, so nobody can lock a user out from a single address; the per-username ceiling stops guesses
-/// spread over many addresses. Unknown usernames are counted the same way, so a refusal reveals nothing.
+/// spread over many addresses. A browser the user has logged in from before (<see cref="KnownDeviceCookie"/>) is
+/// exempt from that ceiling, so it can't be used to lock the user out of it. Unknown usernames are counted the same
+/// way, so a refusal reveals nothing.
 /// Enabled and disabled together with the per-client request limit.
 /// </summary>
 public sealed class LoginAttemptLimiter : IDisposable
@@ -37,10 +39,19 @@ public sealed class LoginAttemptLimiter : IDisposable
         if (!_isEnabled) return true;
 
         var name = UsernameKeyFor(username);
-        using var clientLease = _perClient.AttemptAcquire($"{name}|{ClientAddressPartition.KeyFor(client)}");
-        if (!clientLease.IsAcquired) return false;
+        if (!TryAcquirePerClient(name, client)) return false;
         using var usernameLease = _perUsername.AttemptAcquire(name);
         return usernameLease.IsAcquired;
+    }
+
+    /// <summary>Like <see cref="TryStartAttempt"/>, from a browser the user logged in from before: no per-username ceiling.</summary>
+    public bool TryStartAttemptFromKnownDevice(string username, IPAddress? client) =>
+        !_isEnabled || TryAcquirePerClient(UsernameKeyFor(username), client);
+
+    private bool TryAcquirePerClient(string name, IPAddress? client)
+    {
+        using var clientLease = _perClient.AttemptAcquire($"{name}|{ClientAddressPartition.KeyFor(client)}");
+        return clientLease.IsAcquired;
     }
 
     public void Dispose()

@@ -36,6 +36,7 @@ public static class AuthServiceCollectionExtensions
         services.AddSingleton<JwtTokenFactory>();
         services.AddSingleton<RefreshTokenReader>();
         services.AddSingleton<RefreshTokenCookie>();
+        services.AddSingleton<KnownDeviceCookie>();
         services.AddSingleton<LoginAttemptLimiter>();
         services.AddSingleton<SessionRefreshLimiter>();
         services.AddSingleton<PasswordHasher>();

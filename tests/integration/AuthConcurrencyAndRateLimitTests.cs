@@ -268,4 +268,36 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
         Assert.Null(RefreshCookie.ValueFrom(limited));
         Assert.Equal(RateLimitedApiFactory.RefreshesPerUser, await _factory.QueryDbAsync(db => db.RevokedRefreshTokens.CountAsync()));
     }
+
+    private async Task<HttpResponseMessage> LoginFromAsync(string clientIp, string username, string password, string? knownDeviceCookie = null)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login") { Content = JsonContent.Create(new { username, password }) };
+        req.Headers.Add("X-Forwarded-For", clientIp);
+        if (knownDeviceCookie is not null) req.Headers.Add("Cookie", $"known_device={knownDeviceCookie}");
+        return await _factory.CreateCookielessClient().SendAsync(req);
+    }
+
+    private static string? KnownDeviceCookieFrom(HttpResponseMessage response) =>
+        response.Headers.TryGetValues("Set-Cookie", out var cookies)
+            ? cookies.Where(c => c.StartsWith("known_device=", StringComparison.Ordinal)).Select(c => c["known_device=".Length..].Split(';')[0]).FirstOrDefault()
+            : null;
+
+    [Fact]
+    public async Task A_browser_the_user_logged_in_from_is_not_locked_out_by_guesses_from_other_addresses()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.100", "/api/auth/register", new { username = "known-user", password = "password-123" })).StatusCode);
+        var firstLogin = await LoginFromAsync("192.0.2.101", "known-user", "password-123");
+        var knownDevice = KnownDeviceCookieFrom(firstLogin);
+        Assert.NotNull(knownDevice);
+        for (var i = 1; i < RateLimitedApiFactory.LoginAttemptsPerUsername; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginFromAsync($"198.51.100.{60 + i}", "known-user", "wrong-guess")).StatusCode);
+
+        var newBrowser = await LoginFromAsync("192.0.2.102", "known-user", "password-123");
+        var knownBrowser = await LoginFromAsync("192.0.2.103", "known-user", "password-123", knownDevice);
+        var forgedDevice = await LoginFromAsync("192.0.2.104", "known-user", "password-123", knownDevice![..^1] + (knownDevice[^1] == '0' ? '1' : '0'));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, newBrowser.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, knownBrowser.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, forgedDevice.StatusCode);
+    }
 }

@@ -13,7 +13,11 @@ public sealed class RefreshTokenCookie(IWebHostEnvironment environment, IOptions
     public const string Name = "refresh_token";
     public const string DefaultPath = "/api/auth";
 
-    private readonly string _path = string.IsNullOrWhiteSpace(options.Value.RefreshCookiePath) ? DefaultPath : options.Value.RefreshCookiePath;
+    private readonly string _path = PathFor(options.Value);
+
+    /// <summary>The path the auth cookies are sent to: Jwt:RefreshCookiePath, or <see cref="DefaultPath"/>.</summary>
+    public static string PathFor(JwtOptions options) =>
+        string.IsNullOrWhiteSpace(options.RefreshCookiePath) ? DefaultPath : options.RefreshCookiePath;
 
     /// <summary>Where the cookie lived before it was scoped; writing or deleting the cookie also expires that one.</summary>
     private const string LegacyPath = "/";
