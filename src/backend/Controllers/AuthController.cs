@@ -40,6 +40,7 @@ public sealed class AuthController(
 
     [HttpPost("refresh")]
     [AllowAnonymous]
+    [EnableRateLimiting(AuthRateLimitOptions.RefreshPolicyName)]
     public async Task<IActionResult> Refresh(CancellationToken ct)
     {
         var result = await sessions.RefreshAsync(Request, Response, ct);

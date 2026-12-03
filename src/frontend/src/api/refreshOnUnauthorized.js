@@ -1,7 +1,7 @@
 import { api } from './clients'
 import { setAccessToken, withBearer } from './accessToken'
 import { refreshSession } from './sessionRefresh'
-import { isUnauthorizedError } from './httpStatus'
+import { isRetryLaterError, isUnauthorizedError } from './httpStatus'
 
 /** Fired on window when the session can't be refreshed; AuthContext clears the user. */
 export const AUTH_EXPIRED_EVENT = 'auth:expired'
@@ -17,7 +17,8 @@ let waitingRequests = []
  * Response error interceptor: on a 401 refreshes the session once and retries
  * the request with the new token; requests failing meanwhile wait for that
  * refresh. When the refresh fails the token is cleared and
- * AUTH_EXPIRED_EVENT fires.
+ * AUTH_EXPIRED_EVENT fires, unless it failed only for now (rate limited,
+ * server error, offline): the session is kept and the request just fails.
  */
 export async function refreshOnUnauthorized(error) {
   const request = error.config
@@ -47,8 +48,7 @@ const refreshAndRetry = async (request, error) => {
     resolveWaitingRequests(newToken)
   } catch (refreshError) {
     rejectWaitingRequests(refreshError)
-    setAccessToken(null)
-    notifyAuthExpired()
+    if (!isRetryLaterError(refreshError)) endSession()
     return Promise.reject(error)
   } finally {
     isRefreshing = false
@@ -66,6 +66,11 @@ const resolveWaitingRequests = (token) => {
 const rejectWaitingRequests = (error) => {
   waitingRequests.forEach(waiting => waiting.reject(error))
   waitingRequests = []
+}
+
+const endSession = () => {
+  setAccessToken(null)
+  notifyAuthExpired()
 }
 
 const notifyAuthExpired = () => {

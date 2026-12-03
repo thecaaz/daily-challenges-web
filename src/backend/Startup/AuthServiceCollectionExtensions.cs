@@ -83,7 +83,8 @@ public static class AuthServiceCollectionExtensions
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = WriteRateLimitedResponseAsync;
-            options.AddPolicy(AuthRateLimitOptions.PolicyName, GetAuthPartition);
+            options.AddPolicy(AuthRateLimitOptions.PolicyName, context => GetClientPartition(context, settings => settings.PermitLimit));
+            options.AddPolicy(AuthRateLimitOptions.RefreshPolicyName, context => GetClientPartition(context, settings => settings.RefreshPermitLimit));
         });
         return services;
     }
@@ -125,8 +126,11 @@ public static class AuthServiceCollectionExtensions
         await context.HttpContext.Response.WriteAsJsonAsync(new { message = RateLimitedMessage }, ct);
     }
 
-    /// <summary>Enabled unless configured otherwise, except in the Testing environment.</summary>
-    private static RateLimitPartition<string> GetAuthPartition(HttpContext httpContext)
+    /// <summary>
+    /// A fixed window per client and policy (each policy keeps its own partitions). Enabled unless configured
+    /// otherwise, except in the Testing environment.
+    /// </summary>
+    private static RateLimitPartition<string> GetClientPartition(HttpContext httpContext, Func<AuthRateLimitOptions, int> permitLimit)
     {
         var cfg = httpContext.RequestServices.GetRequiredService<IOptions<AuthRateLimitOptions>>().Value;
         if (!cfg.IsEnabledIn(httpContext.RequestServices.GetRequiredService<IHostEnvironment>()))
@@ -135,7 +139,7 @@ public static class AuthServiceCollectionExtensions
         var client = ClientAddressPartition.KeyFor(httpContext.Connection.RemoteIpAddress);
         return RateLimitPartition.GetFixedWindowLimiter(client, _ => new FixedWindowRateLimiterOptions
         {
-            PermitLimit = Math.Max(MinPermitLimit, cfg.PermitLimit),
+            PermitLimit = Math.Max(MinPermitLimit, permitLimit(cfg)),
             Window = TimeSpan.FromSeconds(Math.Max(MinWindowSeconds, cfg.WindowSeconds)),
             QueueLimit = 0,
             AutoReplenishment = true

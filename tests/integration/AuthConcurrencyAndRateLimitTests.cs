@@ -84,6 +84,7 @@ public sealed class RateLimitedApiFactory : ApiFactory
 {
     public const int PermitLimit = 3;
     public const int FailedLoginLimit = 4;
+    public const int RefreshPermitLimit = 2;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -92,6 +93,7 @@ public sealed class RateLimitedApiFactory : ApiFactory
         builder.UseSetting("RateLimiting:Auth:PermitLimit", PermitLimit.ToString());
         builder.UseSetting("RateLimiting:Auth:WindowSeconds", "60");
         builder.UseSetting("RateLimiting:Auth:FailedLoginLimit", FailedLoginLimit.ToString());
+        builder.UseSetting("RateLimiting:Auth:RefreshPermitLimit", RefreshPermitLimit.ToString());
     }
 }
 
@@ -189,5 +191,27 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
         var fromFreshIp = await LoginAsync("198.51.100.200", "TARGETED-user");
 
         Assert.Equal(HttpStatusCode.TooManyRequests, fromFreshIp.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> RefreshAsync(string clientIp)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/auth/refresh");
+        req.Headers.Add("X-Forwarded-For", clientIp);
+        return _factory.CreateClient().SendAsync(req);
+    }
+
+    [Fact]
+    public async Task Refresh_is_limited_per_client_in_its_own_window()
+    {
+        for (var i = 0; i < RateLimitedApiFactory.RefreshPermitLimit; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync("203.0.113.30")).StatusCode);
+
+        var limited = await RefreshAsync("203.0.113.30");
+        var loginFromSameClient = await LoginAsync("203.0.113.30");
+        var otherClient = await RefreshAsync("203.0.113.31");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, loginFromSameClient.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, otherClient.StatusCode);
     }
 }
