@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, afterAll } from 'vitest'
-import { loadContentScripts } from './loadExtensionScript'
+import { loadContentScripts, readManifest } from './loadExtensionScript'
 
 const APP_URL = 'http://localhost:3000/'
 const APP_ORIGIN = 'http://localhost:3000'
@@ -42,7 +42,7 @@ async function scoreOn(url, html = '') {
 }
 
 beforeAll(() => {
-  globalThis.browser = { runtime: { sendMessage: sendToBackground } }
+  globalThis.browser = { runtime: { sendMessage: sendToBackground, getManifest: readManifest } }
   loadContentScripts()
 })
 
@@ -282,8 +282,8 @@ describe('content script capture', () => {
     sendMessage({ type: 'SCOREBRIDGE_ARM', nonce })
   }
 
-  function requestCapture({ nonce = NONCE, rect = { width: 600, height: 500 }, source = iframe.contentWindow } = {}) {
-    sendMessage({ type: 'SCOREBRIDGE_VISIBLE_TAB_CAPTURE', nonce, rect }, { origin: 'https://maptap.gg', source })
+  function requestCapture({ nonce = NONCE, rect = { width: 600, height: 500 }, source = iframe.contentWindow, origin = 'https://maptap.gg' } = {}) {
+    sendMessage({ type: 'SCOREBRIDGE_VISIBLE_TAB_CAPTURE', nonce, rect }, { origin, source })
   }
 
   async function captureResponse() {
@@ -303,6 +303,21 @@ describe('content script capture', () => {
       APP_ORIGIN,
     ])
     expect(sendToBackground).toHaveBeenCalledWith({ type: 'CAPTURE_TAB', rect: expectedRect })
+  })
+
+  it.each([
+    ['a site the extension does not run on', 'https://evil.example'],
+    ['a host that merely contains a game host', 'https://maptap.gg.evil.example'],
+    ['a game host over plain http', 'http://maptap.gg'],
+  ])('ignores an armed capture request from %s', async (_, origin) => {
+    sendToBackground.mockResolvedValue({ ok: true, dataUrl: DATA_URL })
+
+    arm()
+    requestCapture({ origin })
+    await flushMessages()
+
+    expect(sendToBackground).not.toHaveBeenCalled()
+    expect(postToApp).not.toHaveBeenCalled()
   })
 
   it('ignores a child rect that is not a positive number', async () => {
