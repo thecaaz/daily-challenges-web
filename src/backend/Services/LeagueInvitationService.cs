@@ -15,6 +15,7 @@ public sealed class LeagueInvitationService(
     ILeagueInvitationRepository invitations,
     IUserProfileRepository users,
     INotificationRepository notifications,
+    IFriendRepository friends,
     ILeagueService leagueViews,
     TimeProvider time) : ILeagueInvitationService
 {
@@ -27,7 +28,10 @@ public sealed class LeagueInvitationService(
     /// </summary>
     public static readonly TimeSpan InviteNotificationCooldown = TimeSpan.FromMinutes(15);
 
-    /// <summary>How many pending invitations one user may have from all leagues together.</summary>
+    /// <summary>
+    /// How many pending invitations one user may have from all leagues together. Invitations from the user's friends
+    /// don't count against it, so strangers filling the list can't block invitations from people the user knows.
+    /// </summary>
     public const int MaxPendingInvitationsPerInvitee = 50;
 
     /// <summary>How many pending invitations one inviter may have sent to the same user, across their leagues.</summary>
@@ -153,9 +157,12 @@ public sealed class LeagueInvitationService(
         var pending = await invitations.CountPendingInvitationsToAsync(invitee.Id, inviterId, ct);
         if (pending.FromInviter >= MaxPendingInvitationsFromOneInviter)
             throw new ConflictException($"{invitee.Username} already has {MaxPendingInvitationsFromOneInviter} pending invitations from you.");
-        if (pending.Total >= MaxPendingInvitationsPerInvitee)
+        if (pending.Total >= MaxPendingInvitationsPerInvitee && !await AreFriendsAsync(inviterId, invitee.Id, ct))
             throw new ConflictException($"{invitee.Username} has too many pending invitations right now. Try again later.");
     }
+
+    private async Task<bool> AreFriendsAsync(int userId, int otherUserId, CancellationToken ct) =>
+        (await friends.GetExistingAsync(userId, otherUserId, ct))?.Status == FriendRequestStatus.Accepted;
 
     private async Task RequireReinviteCooldownElapsedAsync(int leagueId, User invitee, DateTime nowUtc, CancellationToken ct)
     {
