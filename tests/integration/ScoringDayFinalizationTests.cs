@@ -1,5 +1,6 @@
 using DailyChallenges.IntegrationTests.Infrastructure;
 using DailyChallenges.Models;
+using DailyChallenges.Observability;
 using DailyChallenges.Repositories;
 using DailyChallenges.Services;
 using DailyChallenges.Services.Contracts;
@@ -199,7 +200,8 @@ public class ScoringDayFinalizationTests
     // ── Background service catch-up ───────────────────────────────────────────
 
     private static ScoringDayBackgroundService Background(FixedClockApiFactory factory) =>
-        new(factory.Services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScoringDayBackgroundService>.Instance, factory.Clock);
+        new(factory.Services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScoringDayBackgroundService>.Instance, factory.Clock,
+            factory.Services.GetRequiredService<AppMetrics>());
 
     private static Task<Seed> SeedThreeMissedDaysAndTodayAsync(FixedClockApiFactory factory) =>
         SeedDayAsync(factory, Today.AddDays(-3), Today.AddDays(-2), Yesterday, Today);

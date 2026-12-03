@@ -1,4 +1,5 @@
 using DailyChallenges.Data;
+using DailyChallenges.Observability;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using DailyChallenges.Services;
@@ -86,9 +87,12 @@ public sealed class DatabaseMaintenanceTests : IDisposable
         }
         using var services = new ServiceCollection()
             .AddDbContext<AppDbContext>(options => options.UseSqlite($"Data Source={DatabasePath}"))
+            .AddMetrics()
+            .AddSingleton<AppMetrics>()
             .BuildServiceProvider();
         var maintenance = new ScoringDayBackgroundService(
-            services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScoringDayBackgroundService>.Instance, TimeProvider.System);
+            services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScoringDayBackgroundService>.Instance, TimeProvider.System,
+            services.GetRequiredService<AppMetrics>());
 
         await maintenance.TruncateWalAsync(CancellationToken.None);
 
