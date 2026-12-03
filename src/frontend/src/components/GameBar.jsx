@@ -1,13 +1,15 @@
-import React, { useState } from 'react'
+import React, { Suspense, lazy, useState } from 'react'
 import './gamebar.css'
 import { AppBar, Toolbar, Box, IconButton } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import NavDrawer from './NavDrawer'
-import VersionBadge from './VersionBadge'
 import BrandLogo from './AppHeader/BrandLogo'
 import XpStatus from './AppHeader/XpStatus'
 import AccountActions, { GuestActions } from './AppHeader/AccountActions'
 import { useAuth } from '../contexts/AuthContext'
+
+/** Not needed for the first paint; it loads (and asks for the release info) right after. */
+const VersionBadge = lazy(() => import('./VersionBadge'))
 
 const toolbarSx = { gap: { xs: 0.5, sm: 1 }, minHeight: { xs: 56, sm: 64 } }
 const menuButtonSx = { mr: { xs: 0, sm: 1 } }
@@ -36,7 +38,9 @@ export default function GameBar() {
         <BrandLogo />
         <Box sx={versionSlotSx}>
           <Box sx={versionBadgeSx}>
-            <VersionBadge />
+            <Suspense fallback={null}>
+              <VersionBadge />
+            </Suspense>
           </Box>
         </Box>
         {user && <XpStatus user={user} />}
