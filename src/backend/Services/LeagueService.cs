@@ -16,6 +16,8 @@ public sealed class LeagueService(ILeagueRepository leagues, IUserProfileReposit
     /// <summary>How many leagues one user may own; each one is also a way to send invitations.</summary>
     public const int MaxOwnedLeagues = 25;
 
+    private const string HiddenCharactersMessage = "League name may not contain invisible or text-direction characters.";
+
     public async Task<LeagueDto> CreateLeagueAsync(int ownerId, string name, CancellationToken ct)
     {
         var leagueName = RequireValidName(name);
@@ -96,6 +98,8 @@ public sealed class LeagueService(ILeagueRepository leagues, IUserProfileReposit
         var trimmed = name.Trim();
         if (trimmed.Length is 0 or > MaxNameLength)
             throw new ValidationException($"League name must be between 1 and {MaxNameLength} characters.");
+        if (DisplayText.HasHiddenCharacters(trimmed))
+            throw new ValidationException(HiddenCharactersMessage);
         return trimmed;
     }
 

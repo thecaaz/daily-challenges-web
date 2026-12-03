@@ -245,6 +245,18 @@ public class LeaguesAndSocialTests
     }
 
     [Fact]
+    public async Task League_names_with_text_direction_overrides_are_refused()
+    {
+        using var factory = new FixedClockApiFactory();
+        var ids = await SeedUsersAsync(factory, "trickster");
+        var owner = factory.CreateAuthenticatedClient(ids[0], "trickster");
+
+        var res = await owner.PostAsJsonAsync("/api/leagues", new { name = "\u202Enimda morf etivni" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+    }
+
+    [Fact]
     public async Task A_user_can_own_a_limited_number_of_leagues()
     {
         using var factory = new FixedClockApiFactory();
