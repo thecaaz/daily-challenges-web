@@ -166,7 +166,7 @@ jobs:
             echo "Tag ${TAG} (${COMMIT}) is not on main" >&2
             exit 1
           fi
-          NEWEST=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          NEWEST=$(git tag --merged origin/main --list 'v*' --sort=-v:refname | head -n 1)
           if [ "$TAG" = "$NEWEST" ]; then
             echo "latest=true" >> "$GITHUB_OUTPUT"
           else
