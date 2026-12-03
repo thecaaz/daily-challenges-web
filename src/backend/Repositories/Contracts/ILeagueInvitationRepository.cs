@@ -12,6 +12,9 @@ public enum AcceptInvitationResult
     AlreadyMember
 }
 
+/// <summary>Counts of <see cref="ILeagueInvitationRepository.CountPendingInvitationsToAsync"/>.</summary>
+public sealed record PendingInvitationCounts(int Total, int FromInviter);
+
 /// <summary>League invitations: direct (by username) and link-based (by token).</summary>
 public interface ILeagueInvitationRepository
 {
@@ -25,6 +28,12 @@ public interface ILeagueInvitationRepository
 
     /// <summary>Pending invite links of the league that have not expired at <paramref name="nowUtc"/>.</summary>
     Task<int> CountActiveInviteLinksAsync(int leagueId, DateTime nowUtc, CancellationToken ct);
+
+    /// <summary>
+    /// Pending direct invitations to <paramref name="inviteeId"/> across all leagues: how many in total, and how many
+    /// of them come from <paramref name="inviterId"/>.
+    /// </summary>
+    Task<PendingInvitationCounts> CountPendingInvitationsToAsync(int inviteeId, int inviterId, CancellationToken ct);
 
     /// <summary>When the invitee last declined an invitation to this league, or null if never.</summary>
     Task<DateTime?> GetLastDeclinedAtAsync(int leagueId, int inviteeId, CancellationToken ct);

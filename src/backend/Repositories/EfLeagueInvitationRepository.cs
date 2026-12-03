@@ -42,6 +42,15 @@ public sealed class EfLeagueInvitationRepository(AppDbContext db) : ILeagueInvit
         db.LeagueInvitations.CountAsync(i =>
             i.LeagueId == leagueId && i.InviteeId == null && i.Status == LeagueInvitationStatus.Pending && i.ExpiresAt > nowUtc, ct);
 
+    public async Task<PendingInvitationCounts> CountPendingInvitationsToAsync(int inviteeId, int inviterId, CancellationToken ct)
+    {
+        var inviters = await db.LeagueInvitations
+            .Where(i => i.InviteeId == inviteeId && i.Status == LeagueInvitationStatus.Pending)
+            .Select(i => i.InviterId)
+            .ToListAsync(ct);
+        return new PendingInvitationCounts(inviters.Count, inviters.Count(id => id == inviterId));
+    }
+
     public async Task<DateTime?> GetLastDeclinedAtAsync(int leagueId, int inviteeId, CancellationToken ct) =>
         await db.LeagueInvitations
             .Where(i => i.LeagueId == leagueId && i.InviteeId == inviteeId && i.Status == LeagueInvitationStatus.Declined)

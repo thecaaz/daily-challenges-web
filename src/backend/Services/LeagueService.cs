@@ -13,11 +13,16 @@ public sealed class LeagueService(ILeagueRepository leagues, IUserProfileReposit
 {
     private const int MaxNameLength = 100;
 
+    /// <summary>How many leagues one user may own; each one is also a way to send invitations.</summary>
+    public const int MaxOwnedLeagues = 25;
+
     public async Task<LeagueDto> CreateLeagueAsync(int ownerId, string name, CancellationToken ct)
     {
         var leagueName = RequireValidName(name);
         var owner = await users.GetByIdAsync(ownerId, ct)
             ?? throw new NotFoundException("User not found.");
+        if (await leagues.CountOwnedByAsync(ownerId, ct) >= MaxOwnedLeagues)
+            throw new ConflictException($"You can own at most {MaxOwnedLeagues} leagues. Delete one before creating another.");
 
         var league = await leagues.CreateAsync(NewLeagueOwnedBy(ownerId, leagueName), ct);
 

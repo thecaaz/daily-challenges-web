@@ -27,6 +27,12 @@ public sealed class LeagueInvitationService(
     /// </summary>
     public static readonly TimeSpan InviteNotificationCooldown = TimeSpan.FromMinutes(15);
 
+    /// <summary>How many pending invitations one user may have from all leagues together.</summary>
+    public const int MaxPendingInvitationsPerInvitee = 50;
+
+    /// <summary>How many pending invitations one inviter may have sent to the same user, across their leagues.</summary>
+    public const int MaxPendingInvitationsFromOneInviter = 3;
+
     /// <summary>How many unexpired, unused invite links a league may have at once.</summary>
     public const int MaxActiveInviteLinks = 20;
 
@@ -48,6 +54,7 @@ public sealed class LeagueInvitationService(
 
         RequireNotSelfOrMember(league, invitee, username);
         await RequireNoPendingInvitationAsync(leagueId, invitee, ct);
+        await RequireInviteeCanTakeMoreInvitationsAsync(invitee, inviterId, ct);
         var nowUtc = UtcNow;
         await RequireReinviteCooldownElapsedAsync(leagueId, invitee, nowUtc, ct);
         var inviter = await users.GetByIdAsync(inviterId, ct)
@@ -138,6 +145,16 @@ public sealed class LeagueInvitationService(
     {
         if (await invitations.GetPendingInvitationAsync(leagueId, invitee.Id, ct) != null)
             throw PendingInvitationExists(invitee);
+    }
+
+    /// <summary>Keeps anyone (or a set of throwaway accounts) from burying a user's invitation list.</summary>
+    private async Task RequireInviteeCanTakeMoreInvitationsAsync(User invitee, int inviterId, CancellationToken ct)
+    {
+        var pending = await invitations.CountPendingInvitationsToAsync(invitee.Id, inviterId, ct);
+        if (pending.FromInviter >= MaxPendingInvitationsFromOneInviter)
+            throw new ConflictException($"{invitee.Username} already has {MaxPendingInvitationsFromOneInviter} pending invitations from you.");
+        if (pending.Total >= MaxPendingInvitationsPerInvitee)
+            throw new ConflictException($"{invitee.Username} has too many pending invitations right now. Try again later.");
     }
 
     private async Task RequireReinviteCooldownElapsedAsync(int leagueId, User invitee, DateTime nowUtc, CancellationToken ct)

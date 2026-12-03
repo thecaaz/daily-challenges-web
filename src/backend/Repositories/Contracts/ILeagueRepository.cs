@@ -17,6 +17,8 @@ public interface ILeagueRepository
 
     Task<List<League>> GetByUserAsync(int userId, CancellationToken ct);
 
+    Task<int> CountOwnedByAsync(int ownerId, CancellationToken ct);
+
     /// <summary>Inserts the league together with its initial <see cref="League.Members"/> in one SaveChanges (one transaction).</summary>
     Task<League> CreateAsync(League league, CancellationToken ct);
 

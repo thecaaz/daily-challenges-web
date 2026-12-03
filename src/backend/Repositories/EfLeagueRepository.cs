@@ -32,6 +32,9 @@ public sealed class EfLeagueRepository(AppDbContext db) : ILeagueRepository
             .Select(m => m.League!)
             .ToListAsync(ct);
 
+    public Task<int> CountOwnedByAsync(int ownerId, CancellationToken ct) =>
+        db.Leagues.CountAsync(l => l.OwnerId == ownerId, ct);
+
     /// <inheritdoc />
     public async Task<League> CreateAsync(League league, CancellationToken ct)
     {

@@ -244,6 +244,20 @@ public class LeaguesAndSocialTests
         Assert.DoesNotContain(pending.EnumerateArray(), i => i.GetProperty("id").GetInt32() == cancelled);
     }
 
+    [Fact]
+    public async Task A_user_can_own_a_limited_number_of_leagues()
+    {
+        using var factory = new FixedClockApiFactory();
+        var ids = await SeedUsersAsync(factory, "collector");
+        var owner = factory.CreateAuthenticatedClient(ids[0], "collector");
+        for (var i = 0; i < LeagueService.MaxOwnedLeagues; i++)
+            await CreateLeagueAsync(owner, $"League {i}");
+
+        var oneTooMany = await owner.PostAsJsonAsync("/api/leagues", new { name = "One too many" });
+
+        Assert.Equal(HttpStatusCode.Conflict, oneTooMany.StatusCode);
+    }
+
     // ── Game summaries ────────────────────────────────────────────────────────
 
     [Fact]

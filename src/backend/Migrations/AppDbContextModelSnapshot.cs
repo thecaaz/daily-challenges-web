@@ -15,7 +15,7 @@ namespace DailyChallenges.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("DailyChallenges.Models.Favorite", b =>
                 {
@@ -176,8 +176,6 @@ namespace DailyChallenges.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InviteeId");
-
                     b.HasIndex("InviterId");
 
                     b.HasIndex("LeagueId");
@@ -185,6 +183,8 @@ namespace DailyChallenges.Migrations
                     b.HasIndex("Token")
                         .IsUnique()
                         .HasFilter("[Token] IS NOT NULL");
+
+                    b.HasIndex("InviteeId", "Status");
 
                     b.HasIndex("LeagueId", "InviteeId")
                         .IsUnique()
