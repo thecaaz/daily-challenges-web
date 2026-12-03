@@ -19,6 +19,9 @@ public class DisplayTextTests
     [InlineData("⠓⠑⠇⠇⠕\u2800⠺⠕⠗⠇⠙")]
     [InlineData("\uD83D\uDFE9\u2B1B grid")]
     [InlineData("Café\u0301 accent")]
+    [InlineData("\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC73\uDB40\uDC63\uDB40\uDC74\uDB40\uDC7F Scotland")]
+    [InlineData("\uD83C\uDFF3\uFE0F\u200D\uD83C\uDF08 rainbow")]
+    [InlineData("हि\u094D\u200Dन्दी")]
     public void Real_text_with_emoji_sequences_variation_sequences_and_joiner_scripts_is_allowed(string text) =>
         Assert.False(DisplayText.HasHiddenCharacters(text));
 
@@ -45,6 +48,14 @@ public class DisplayTextTests
     [InlineData("\uFFFF")]
     [InlineData("\u0301")]
     [InlineData("\uFE0FClub")]
+    [InlineData("Bob\u200C\uDB40\uDD00\u200C\uDB40\uDD00\u200C\uDB40\uDD00")]
+    [InlineData("Bob\u200D\uFE0F")]
+    [InlineData("Ali\u200Dce")]
+    [InlineData("Café\uFE00")]
+    [InlineData("Zoë\uFE0F")]
+    [InlineData("\uD834\uDD59")]
+    [InlineData("Alice\u2800\u2800⠁x")]
+    [InlineData("\uD83C\uDFF4\uDB40\uDC61\uDB40\uDC7F flag")]
     [InlineData("line one" + "\x2028" + "line two")]
     public void Invisible_direction_changing_ill_formed_and_blank_text_is_refused(string text) =>
         Assert.True(DisplayText.HasHiddenCharacters(text));
