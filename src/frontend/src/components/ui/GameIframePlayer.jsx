@@ -7,9 +7,9 @@ import { MAXIMIZED_PLAYER_Z_INDEX } from '../../styles/zIndex'
 // Games may run scripts, keep their own origin (storage/cookies), submit forms,
 // open popups, show alert/confirm dialogs and download files (e.g. a result
 // image), but can't navigate the app's top window.
-const IFRAME_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads'
+export const IFRAME_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads'
 /** Send only our origin: some games check which site embeds them. */
-const ORIGIN_ONLY_REFERRER = 'strict-origin-when-cross-origin'
+export const ORIGIN_ONLY_REFERRER = 'strict-origin-when-cross-origin'
 /** Stacking order inside the player: the iframe covers the loading overlay once loaded. */
 const LAYER = { loadingOverlay: 0, iframe: 1, restoreButton: 2 }
 
