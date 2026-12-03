@@ -22,6 +22,7 @@ public sealed class RegistrationService(
     IHostEnvironment environment) : IRegistrationService
 {
     private const string UsernameTakenMessage = "Username already taken";
+    private const int MaxInitialTokenVersion = 1 << 30;
 
     /// <summary>The password is hashed before the transaction starts, so the write lock isn't held for the BCrypt work.</summary>
     public async Task<UserDto> RegisterAsync(string username, string password, CancellationToken ct)
@@ -70,9 +71,9 @@ public sealed class RegistrationService(
     /// <summary>
     /// A random start, not 0: SQLite table rebuilds (EF AlterColumn) reset the Users AUTOINCREMENT counter, so a
     /// deleted user's id can be handed out again, and the deleted user's refresh cookie (id + tv) must not fit
-    /// the new account.
+    /// the new account. Below 2^30, so the version can be incremented (in C# or in SQL) without leaving the int range.
     /// </summary>
-    private static int NewTokenVersion() => RandomNumberGenerator.GetInt32(int.MaxValue);
+    private static int NewTokenVersion() => RandomNumberGenerator.GetInt32(MaxInitialTokenVersion);
 
     /// <summary>
     /// With Admin:BootstrapUsername set, that username becomes admin while there is no admin yet. Without it,
