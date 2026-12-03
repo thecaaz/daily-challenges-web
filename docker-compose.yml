@@ -62,7 +62,9 @@ services:
         condition: service_completed_successfully
     environment:
       # Keep 14 days of metrics and logs. Tempo keeps traces for 14 days by default.
-      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=14d
+      # created-timestamp-zero-ingestion: a counter's first export also stores a 0 at its start time, so
+      # increase() counts the events before that export (after a backend restart, a game's first submission).
+      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=14d --enable-feature=created-timestamp-zero-ingestion
       LOKI_EXTRA_ARGS: -store.retention=14d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
       # Health checks of the backend and frontend (httpcheck receiver), see observability/otelcol-extra.yaml.
       OTELCOL_EXTRA_ARGS: --config=file:/otel-lgtm/otelcol-extra.yaml
