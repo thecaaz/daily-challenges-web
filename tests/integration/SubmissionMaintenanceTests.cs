@@ -25,7 +25,7 @@ public class SubmissionMaintenanceTests
     private const int WinXp = 100;
     private const int SubmissionXp = 50;
 
-    private static readonly byte[] Png = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52 };
+    private static readonly byte[] Png = TestImages.Png;
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -497,6 +497,20 @@ public class SubmissionMaintenanceTests
 
         var id = created.GetProperty("id").GetInt32();
         Assert.Equal("image/png", await factory.QueryDbAsync(db => db.Games.Where(g => g.Id == id).Select(g => g.ScreenshotContentType).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task Screenshot_declaring_a_huge_canvas_is_rejected()
+    {
+        using var factory = new FixedClockApiFactory();
+        var (gameId, alice, _) = await SeedGameAndUsersAsync(factory);
+
+        var res = await factory.CreateAuthenticatedClient(alice.Id, alice.Username)
+            .PostAsync("/api/submissions", SubmissionForm(gameId, "5", TestImages.PngOfSize(20000, 20000), "image/png"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Contains("too large", await res.Content.ReadAsStringAsync());
+        Assert.False(await factory.QueryDbAsync(db => db.Submissions.AnyAsync()));
     }
 
     [Fact]

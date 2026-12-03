@@ -11,9 +11,16 @@ public sealed class LocalFileStorage(IFileValidator validator) : IFileStorage
     {
         if (file == null || file.Length == 0) return (null, null);
 
-        var contentType = validator.ValidateImage(file);
+        validator.RequireWithinSizeLimit(file);
+        var data = await ReadAllBytesAsync(file);
+        var contentType = validator.ValidateImage(data);
+        return (data, contentType);
+    }
+
+    private static async Task<byte[]> ReadAllBytesAsync(IFormFile file)
+    {
         using var buffer = new MemoryStream();
         await file.CopyToAsync(buffer);
-        return (buffer.ToArray(), contentType);
+        return buffer.ToArray();
     }
 }
