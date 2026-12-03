@@ -18,8 +18,8 @@ public sealed class EfLeagueRepository(AppDbContext db) : ILeagueRepository
         await db.Leagues
             .Include(l => l.Owner)
             .Include(l => l.Members).ThenInclude(m => m.User)
-            .Include(l => l.Invitations).ThenInclude(i => i.Invitee)
-            .Include(l => l.Invitations).ThenInclude(i => i.Inviter)
+            .Include(l => l.Invitations.Where(i => i.Status == LeagueInvitationStatus.Pending)).ThenInclude(i => i.Invitee)
+            .Include(l => l.Invitations.Where(i => i.Status == LeagueInvitationStatus.Pending)).ThenInclude(i => i.Inviter)
             .AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == leagueId, ct);
 

@@ -27,6 +27,9 @@ public sealed class LeagueInvitationService(
     /// </summary>
     public static readonly TimeSpan InviteNotificationCooldown = TimeSpan.FromMinutes(15);
 
+    /// <summary>How many unexpired, unused invite links a league may have at once.</summary>
+    public const int MaxActiveInviteLinks = 20;
+
     /// <summary>How long an invite link can be used.</summary>
     public static readonly TimeSpan InviteLinkLifetime = TimeSpan.FromDays(7);
 
@@ -72,6 +75,7 @@ public sealed class LeagueInvitationService(
     {
         var league = await leagues.GetExistingWithMembersAsync(leagueId, ct);
         league.RequireOwner(inviterId);
+        await RequireInviteLinkCapacityAsync(leagueId, ct);
 
         var invitation = await CreateLinkInvitationAsync(leagueId, inviterId, ct);
 
@@ -141,6 +145,12 @@ public sealed class LeagueInvitationService(
         var lastDeclinedAt = await invitations.GetLastDeclinedAtAsync(leagueId, invitee.Id, ct);
         if (lastDeclinedAt > nowUtc - ReinviteCooldown)
             throw new ConflictException($"{invitee.Username} declined an invitation to this league recently. Try again after {ReinviteCooldown.TotalHours:0} hours.");
+    }
+
+    private async Task RequireInviteLinkCapacityAsync(int leagueId, CancellationToken ct)
+    {
+        if (await invitations.CountActiveInviteLinksAsync(leagueId, UtcNow, ct) >= MaxActiveInviteLinks)
+            throw new ConflictException($"This league already has {MaxActiveInviteLinks} active invite links. Cancel one before creating another.");
     }
 
     /// <summary>The filtered unique index also catches a concurrent request that created the pending invite first.</summary>

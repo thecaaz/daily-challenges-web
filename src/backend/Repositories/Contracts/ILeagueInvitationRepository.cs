@@ -23,6 +23,9 @@ public interface ILeagueInvitationRepository
 
     Task<List<LeagueInvitation>> GetPendingInvitationsForUserAsync(int userId, CancellationToken ct);
 
+    /// <summary>Pending invite links of the league that have not expired at <paramref name="nowUtc"/>.</summary>
+    Task<int> CountActiveInviteLinksAsync(int leagueId, DateTime nowUtc, CancellationToken ct);
+
     /// <summary>When the invitee last declined an invitation to this league, or null if never.</summary>
     Task<DateTime?> GetLastDeclinedAtAsync(int leagueId, int inviteeId, CancellationToken ct);
 
