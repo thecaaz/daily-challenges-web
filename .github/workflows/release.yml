@@ -150,7 +150,29 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
+
+      # A manual run must not publish a tag pointing at unreviewed code, nor move
+      # :latest back to an older release.
+      - name: Verify the tag is a release of main
+        id: latest
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          COMMIT=$(git rev-parse "refs/tags/${TAG}^{commit}")
+          if ! git merge-base --is-ancestor "$COMMIT" origin/main; then
+            echo "Tag ${TAG} (${COMMIT}) is not on main" >&2
+            exit 1
+          fi
+          NEWEST=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          if [ "$TAG" = "$NEWEST" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "${TAG} is not the newest release (${NEWEST}); :latest stays where it is"
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Create src/backend/release-info.json
         env:
@@ -188,8 +210,8 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            caaz/daily-challenge-web-backend:latest
             caaz/daily-challenge-web-backend:${{ steps.tag.outputs.version }}
+            ${{ steps.latest.outputs.latest == 'true' && 'caaz/daily-challenge-web-backend:latest' || '' }}
 
       - name: Build and push frontend
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -199,5 +221,5 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            caaz/daily-challenge-web-frontend:latest
             caaz/daily-challenge-web-frontend:${{ steps.tag.outputs.version }}
+            ${{ steps.latest.outputs.latest == 'true' && 'caaz/daily-challenge-web-frontend:latest' || '' }}
