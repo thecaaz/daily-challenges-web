@@ -106,9 +106,9 @@ describe('GameBar', () => {
     expect(await screen.findByText('Friends')).toBeInTheDocument()
   })
 
-  function fillPasswordDialog(currentPassword, newPassword) {
+  async function fillPasswordDialog(currentPassword, newPassword) {
     fireEvent.click(screen.getByRole('button', { name: 'Change password' }))
-    fireEvent.change(screen.getByLabelText('Current password'), { target: { value: currentPassword } })
+    fireEvent.change(await screen.findByLabelText('Current password'), { target: { value: currentPassword } })
     fireEvent.change(screen.getByLabelText('New password'), { target: { value: newPassword } })
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Change password' }))
   }
@@ -117,7 +117,7 @@ describe('GameBar', () => {
     mockChangePassword.mockResolvedValue({})
     renderBar()
 
-    fillPasswordDialog('old-password', 'new-password-1')
+    await fillPasswordDialog('old-password', 'new-password-1')
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(mockChangePassword).toHaveBeenCalledWith('old-password', 'new-password-1')
@@ -127,7 +127,7 @@ describe('GameBar', () => {
     mockChangePassword.mockRejectedValue({ response: { status: 400, data: { message: 'Current password is incorrect' } } })
     renderBar()
 
-    fillPasswordDialog('old-password', 'short')
+    await fillPasswordDialog('old-password', 'short')
     expect(screen.getByText(/Password must be/)).toBeInTheDocument()
     expect(mockChangePassword).not.toHaveBeenCalled()
 

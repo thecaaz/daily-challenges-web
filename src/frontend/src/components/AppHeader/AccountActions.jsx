@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { Suspense, lazy, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Box, Typography, IconButton } from '@mui/material'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
@@ -7,10 +7,11 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import KeyIcon from '@mui/icons-material/Key'
 import AppButton from '../ui/AppButton'
 import NotificationBell from '../NotificationBell'
-import ChangePasswordDialog from './ChangePasswordDialog'
-import useChangePasswordDialog from '../../hooks/useChangePasswordDialog'
 import { useAuth } from '../../contexts/AuthContext'
 import { useThemeMode } from '../../contexts/ThemeContext'
+
+/** Loaded on first use: most visits never open it, so it stays out of the initial bundle. */
+const ChangePasswordDialog = lazy(() => import('./ChangePasswordDialog'))
 
 const profileLinkSx = { textDecoration: 'none', color: 'inherit', mx: 1, display: { xs: 'none', md: 'block' } }
 /** Phones get an icon-only logout button so the header fits. */
@@ -36,7 +37,7 @@ export default function AccountActions({ user }) {
   const { logout } = useAuth()
   const { mode, toggleMode } = useThemeMode()
   const navigate = useNavigate()
-  const passwordDialog = useChangePasswordDialog()
+  const [isChangingPassword, setIsChangingPassword] = useState(false)
 
   const handleLogout = async () => {
     try {
@@ -58,10 +59,14 @@ export default function AccountActions({ user }) {
           {user.username}
         </Typography>
       </Box>
-      <IconButton aria-label="Change password" size="small" onClick={passwordDialog.open} sx={{ color: 'inherit' }}>
+      <IconButton aria-label="Change password" size="small" onClick={() => setIsChangingPassword(true)} sx={{ color: 'inherit' }}>
         <KeyIcon />
       </IconButton>
-      <ChangePasswordDialog dialog={passwordDialog} />
+      {isChangingPassword && (
+        <Suspense fallback={null}>
+          <ChangePasswordDialog onClose={() => setIsChangingPassword(false)} />
+        </Suspense>
+      )}
       <AppButton variant="contained" color="primary" size="small" onClick={handleLogout} aria-label="Logout" sx={logoutButtonSx}>
         <LogoutIcon fontSize="small" sx={logoutIconSx} />
         <Box component="span" sx={logoutLabelSx}>Logout</Box>

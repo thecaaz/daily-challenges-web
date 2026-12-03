@@ -1,12 +1,13 @@
 import React from 'react'
 import { Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material'
 import AppButton from '../ui/AppButton'
+import useChangePasswordDialog from '../../hooks/useChangePasswordDialog'
 
 const fieldStyle = { marginTop: 8 }
 
-/** `dialog` is the state returned by useChangePasswordDialog. */
-export default function ChangePasswordDialog({ dialog }) {
-  const { isOpen, close, form, setField, error, isSaving, submit } = dialog
+/** Rendered only while open; loaded lazily by AccountActions. */
+export default function ChangePasswordDialog({ onClose }) {
+  const { form, setField, error, isSaving, submit } = useChangePasswordDialog(onClose)
 
   const handleSubmit = event => {
     event.preventDefault()
@@ -14,7 +15,7 @@ export default function ChangePasswordDialog({ dialog }) {
   }
 
   return (
-    <Dialog open={isOpen} onClose={close} maxWidth="xs" fullWidth>
+    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
       <form onSubmit={handleSubmit}>
         <DialogTitle>Change password</DialogTitle>
         <DialogContent>
@@ -41,7 +42,7 @@ export default function ChangePasswordDialog({ dialog }) {
           />
         </DialogContent>
         <DialogActions>
-          <AppButton variant="text" onClick={close}>Cancel</AppButton>
+          <AppButton variant="text" onClick={onClose}>Cancel</AppButton>
           <AppButton variant="contained" type="submit" disabled={isSaving}>Change password</AppButton>
         </DialogActions>
       </form>

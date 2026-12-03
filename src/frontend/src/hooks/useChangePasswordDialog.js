@@ -7,22 +7,15 @@ import { isValidPasswordLength, PASSWORD_LENGTH_MESSAGE } from '../utils/credent
 const EMPTY_FORM = { currentPassword: '', newPassword: '' }
 
 /**
- * State of the "Change password" dialog for the logged-in user. Validation and API errors are shown in the
- * dialog; editing a field clears them.
+ * Form state of the open "Change password" dialog for the logged-in user. Validation and API errors are shown
+ * in the dialog; editing a field clears them. `onClose` runs after a successful change.
  */
-export default function useChangePasswordDialog() {
+export default function useChangePasswordDialog(onClose) {
   const { changePassword } = useAuth()
   const { showSnackbar } = useSnackbar()
-  const [isOpen, setIsOpen] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
   const [error, setError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
-
-  const reset = nextIsOpen => {
-    setIsOpen(nextIsOpen)
-    setForm(EMPTY_FORM)
-    setError('')
-  }
 
   const setField = (field, value) => {
     setForm(previous => ({ ...previous, [field]: value }))
@@ -38,7 +31,7 @@ export default function useChangePasswordDialog() {
     try {
       await changePassword(form.currentPassword, form.newPassword)
       showSnackbar('Password changed. Other devices were logged out.', 'success')
-      reset(false)
+      onClose()
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to change password'))
     } finally {
@@ -47,9 +40,6 @@ export default function useChangePasswordDialog() {
   }
 
   return {
-    isOpen,
-    open: () => reset(true),
-    close: () => reset(false),
     form,
     setField,
     error,
