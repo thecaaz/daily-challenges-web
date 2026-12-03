@@ -162,11 +162,26 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         Assert.Equal(me, refreshBody.GetProperty("user").GetRawText());
     }
 
+    /// <summary>
+    /// A logout posted from another site arrives without the SameSite=Strict refresh cookie: it must change no
+    /// cookie, or any page could log the user out (and strip cookies a response can delete cross-site).
+    /// </summary>
+    [Fact]
+    public async Task Logout_without_the_refresh_cookie_changes_no_cookies()
+    {
+        var res = await _factory.CreateCookielessClient().PostAsync("/api/auth/logout", null);
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.False(res.Headers.Contains("Set-Cookie"));
+    }
+
     [Fact]
     public async Task Logout_expires_the_refresh_cookie_with_the_same_attributes()
     {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/logout");
+        request.Headers.Add("Cookie", "refresh_token=any-session");
 
-        var res = await _factory.CreateCookielessClient().PostAsync("/api/auth/logout", null);
+        var res = await _factory.CreateCookielessClient().SendAsync(request);
 
         var body = await ReadJsonAsync(res);
         Assert.True(body.GetProperty("success").GetBoolean());

@@ -13,7 +13,6 @@ public sealed class SessionService(
     RefreshTokenRevocations revocations,
     SessionIssuer sessions,
     SessionRefreshLimiter refreshLimit,
-    KnownDeviceCookie knownDevices,
     ILogger<SessionService> logger) : ISessionService
 {
     private const string TooManyRefreshesMessage = "Too many session refreshes. Please try again in a minute.";
@@ -47,14 +46,21 @@ public sealed class SessionService(
         return null;
     }
 
+    /// <summary>
+    /// Only a request that carries the refresh cookie gets it deleted. The cookie is SameSite=Strict, so a logout
+    /// posted from another site (a cross-site form) arrives without it and changes nothing; otherwise any page could
+    /// log the user out. The known-device cookie stays: it is bound to TokenVersion and has its own attempt budget,
+    /// and deleting it would remove the lockout protection exactly when the user next logs in.
+    /// </summary>
     public async Task LogoutAsync(HttpRequest request, HttpResponse response, CancellationToken ct)
     {
-        var token = ReadPresentedToken(request);
+        if (!cookie.TryRead(request, out var refreshToken)) return;
+
+        var token = reader.Read(refreshToken);
         if (token != null)
             await revocations.TryRevokeAsync(token, RevokedRefreshTokenReason.Logout, ct);
 
         cookie.Delete(response);
-        knownDevices.Delete(response);
     }
 
     private RefreshTokenClaims? ReadPresentedToken(HttpRequest request) =>

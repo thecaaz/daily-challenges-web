@@ -350,12 +350,14 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
     }
 
     [Fact]
-    public async Task Logout_deletes_the_known_device_cookie()
+    public async Task Logout_keeps_the_known_device_cookie()
     {
-        var res = await PostFromAsync("192.0.2.150", "/api/auth/logout");
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.160", "/api/auth/register", new { username = "keeps-device", password = "password-123" })).StatusCode);
+        var session = RefreshCookie.ValueFrom(await LoginFromAsync("192.0.2.161", "keeps-device", "password-123"))!;
 
-        var deletion = Assert.Single(res.Headers.GetValues("Set-Cookie"), c => c.StartsWith("known_device=", StringComparison.Ordinal));
-        Assert.Contains("expires=thu, 01 jan 1970", deletion.ToLowerInvariant());
-        Assert.DoesNotContain("max-age", deletion.ToLowerInvariant());
+        var res = await PostFromAsync("192.0.2.161", "/api/auth/logout", refreshCookie: session);
+
+        Assert.NotNull(RefreshCookie.AllSetCookieHeadersFrom(res).FirstOrDefault());
+        Assert.DoesNotContain(res.Headers.GetValues("Set-Cookie"), c => c.StartsWith("known_device=", StringComparison.Ordinal));
     }
 }

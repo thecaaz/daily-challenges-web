@@ -11,8 +11,9 @@ namespace DailyChallenges.Services;
 /// HMAC-SHA256 with a key derived (HKDF) from Jwt:Key. A client presenting a valid one for the account it logs into
 /// gets a budget of its own instead of the shared per-username login ceiling (see <see cref="LoginAttemptLimiter"/>),
 /// so strangers guessing from many addresses can't lock the user out of browsers they already use. It is bound to
-/// the user's TokenVersion, so a password change or a detected token theft revokes every such cookie, and logging
-/// out deletes it. HttpOnly, SameSite=Strict, sent only to the auth endpoints, kept for a year.
+/// the user's TokenVersion, so a password change or a detected token theft revokes every such cookie. Logging out
+/// keeps it (see SessionService.LogoutAsync). HttpOnly, SameSite=Strict, sent only to the auth endpoints, kept for a
+/// year.
 /// </summary>
 public sealed class KnownDeviceCookie(IWebHostEnvironment environment, IOptions<JwtOptions> options)
 {
@@ -45,19 +46,16 @@ public sealed class KnownDeviceCookie(IWebHostEnvironment environment, IOptions<
         var (id, version) = (Text(user.Id), Text(user.TokenVersion));
         var deviceId = Convert.ToHexString(RandomNumberGenerator.GetBytes(NonceBytes));
         var value = string.Join(Separator, id, version, deviceId, Convert.ToHexString(Sign(id, version, deviceId)));
-        response.Cookies.Append(Name, value, BuildOptions(Lifetime));
+        response.Cookies.Append(Name, value, BuildOptions());
     }
 
-    /// <summary>Without Max-Age: browsers prefer it to the past Expires that deleting sets.</summary>
-    public void Delete(HttpResponse response) => response.Cookies.Delete(Name, BuildOptions(maxAge: null));
-
-    private CookieOptions BuildOptions(TimeSpan? maxAge) => new()
+    private CookieOptions BuildOptions() => new()
     {
         HttpOnly = true,
         Secure = !environment.IsDevelopment(),
         SameSite = SameSiteMode.Strict,
         Path = _path,
-        MaxAge = maxAge
+        MaxAge = Lifetime
     };
 
     private byte[] Sign(string userId, string tokenVersion, string deviceId) =>
