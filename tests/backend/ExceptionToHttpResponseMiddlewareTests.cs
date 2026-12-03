@@ -31,6 +31,7 @@ public class ExceptionToHttpResponseMiddlewareTests
         { new ValidationException("va"), 400 },
         { new AuthenticationFailedException("af"), 401 },
         { new TooManyRequestsException("tm"), 429 },
+        { new ServiceBusyException("busy"), 503 },
     };
 
     public static TheoryData<Exception, int> FrameworkMappings => new()
