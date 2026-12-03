@@ -24,6 +24,8 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
     /// <summary>Messages withheld: framework messages can carry key values and parameter names.</summary>
     private const string KeyNotFoundMessage = "The requested item was not found.";
     private const string InvalidArgumentMessage = "The request contains an invalid value.";
+    private const string RequestTooLargeMessage = "The request is too large.";
+    private const string MalformedRequestMessage = "The request could not be read.";
 
     private const string JsonContentType = "application/json";
 
@@ -65,11 +67,16 @@ public sealed class ExceptionToHttpResponseMiddleware(RequestDelegate next, ILog
         ValidationException => (StatusCodes.Status400BadRequest, ex.Message),
         AuthenticationFailedException => (StatusCodes.Status401Unauthorized, ex.Message),
         TooManyRequestsException => (StatusCodes.Status429TooManyRequests, ex.Message),
+        BadHttpRequestException badRequest => (badRequest.StatusCode, BadHttpRequestMessage(badRequest.StatusCode)),
         KeyNotFoundException => (StatusCodes.Status404NotFound, KeyNotFoundMessage),
         ArgumentException => (StatusCodes.Status400BadRequest, InvalidArgumentMessage),
         InvalidOperationException => (StatusCodes.Status400BadRequest, InvalidOperationMessage),
         _ => (StatusCodes.Status500InternalServerError, GenericErrorMessage)
     };
+
+    /// <summary>Kestrel's own rejections of a request it could not read, e.g. a body over the size limit (413).</summary>
+    private static string BadHttpRequestMessage(int status) =>
+        status == StatusCodes.Status413PayloadTooLarge ? RequestTooLargeMessage : MalformedRequestMessage;
 
     /// <summary>
     /// InvalidOperationException is a temporary fallback to 400: every expected failure should throw a

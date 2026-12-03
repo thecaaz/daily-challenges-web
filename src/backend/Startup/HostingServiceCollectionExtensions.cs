@@ -4,6 +4,7 @@ using DailyChallenges.Data;
 using DailyChallenges.Json;
 using DailyChallenges.Repositories;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace DailyChallenges.Startup;
@@ -33,7 +34,11 @@ public static class HostingServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddApiControllers(this IServiceCollection services)
     {
-        services.AddControllers(o => o.Filters.Add<RequireCurrentUserIdFilter>()).AddJsonOptions(o =>
+        services.AddControllers(o =>
+        {
+            o.Filters.Add<RequireCurrentUserIdFilter>();
+            o.Filters.Add(new RequestSizeLimitAttribute(RequestBodyLimits.DefaultBytes));
+        }).AddJsonOptions(o =>
         {
             o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
             o.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;

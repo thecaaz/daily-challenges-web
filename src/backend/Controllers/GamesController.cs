@@ -21,6 +21,7 @@ public sealed class GamesController(
 
     [HttpPost]
     [Authorize(Roles = AuthRoles.Admin)]
+    [RequestSizeLimit(RequestBodyLimits.UploadBytes)]
     public async Task<IActionResult> Create([FromForm] GameCreateRequest request, CancellationToken ct)
     {
         RejectLegacyTimezoneOffset();
@@ -58,6 +59,7 @@ public sealed class GamesController(
 
     [HttpPut("{id}")]
     [Authorize(Roles = AuthRoles.Admin)]
+    [RequestSizeLimit(RequestBodyLimits.UploadBytes)]
     public async Task<IActionResult> Update(int id, [FromForm] GameUpdateRequest request, CancellationToken ct)
     {
         RejectLegacyTimezoneOffset();

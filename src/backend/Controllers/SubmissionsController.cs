@@ -61,6 +61,7 @@ public sealed class SubmissionsController(
 
     [HttpPost]
     [Authorize]
+    [RequestSizeLimit(RequestBodyLimits.UploadBytes)]
     public async Task<IActionResult> Create([FromForm] SubmissionCreateRequest request, CancellationToken ct)
     {
         var draft = new SubmissionDraftRequest(request.GameId, request.Score, request.Username, request.Screenshot) { Thumbnail = request.Thumbnail };
