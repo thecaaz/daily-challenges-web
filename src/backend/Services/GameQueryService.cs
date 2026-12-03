@@ -97,7 +97,8 @@ public sealed class GameQueryService(
 
     /// <summary>
     /// The failure boundary for one overview part: any exception is logged and reported in
-    /// <see cref="Errors"/> with its message, and the part falls back to its empty value so the rest of the
+    /// <see cref="Errors"/> with a fixed message (the endpoint is anonymous, and exception messages can carry
+    /// database or framework internals), and the part falls back to its empty value so the rest of the
     /// overview still renders. A cancellation of the request itself is not a part failure and is rethrown.
     /// </summary>
     private sealed class OverviewPartLoader(ILogger logger, CancellationToken requestAborted)
@@ -113,7 +114,7 @@ public sealed class GameQueryService(
             catch (Exception ex) when (!requestAborted.IsCancellationRequested)
             {
                 logger.LogWarning(ex, "Game overview part {Part} failed", part);
-                Errors.Add(new OverviewErrorDto { Part = part, Message = ex.Message });
+                Errors.Add(new OverviewErrorDto { Part = part, Message = $"Could not load {part}." });
                 return fallback;
             }
         }
