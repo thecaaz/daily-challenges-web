@@ -39,6 +39,16 @@ public class ApiSmokeTests : IClassFixture<ApiFactory>
     private const string AuthorizedEndpoint = "/api/notifications/unread-count";
 
     [Fact]
+    public async Task Api_responses_are_not_stored_unless_they_say_otherwise()
+    {
+        var json = await _factory.CreateClient().GetAsync("/api/games");
+        var error = await _factory.CreateClient().GetAsync("/api/games/999999");
+
+        Assert.True(json.Headers.CacheControl?.NoStore);
+        Assert.True(error.Headers.CacheControl?.NoStore);
+    }
+
+    [Fact]
     public async Task Endpoints_without_an_authorization_attribute_require_an_authenticated_user()
     {
         var policies = _factory.Services.GetRequiredService<IAuthorizationPolicyProvider>();

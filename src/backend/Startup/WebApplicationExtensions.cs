@@ -31,6 +31,7 @@ public static class WebApplicationExtensions
         app.UseForwardedHeaders();
 
         app.UseCors(HostingServiceCollectionExtensions.CorsPolicyName);
+        app.UseNoStoreByDefault();
         app.UseExceptionToHttpResponse();
 
         if (app.Environment.IsDevelopment())
