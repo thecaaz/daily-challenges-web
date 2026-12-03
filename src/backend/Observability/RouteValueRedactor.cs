@@ -4,10 +4,11 @@ using OpenTelemetry;
 namespace DailyChallenges.Observability;
 
 /// <summary>
-/// Hides the values in the path of routes that carry user, friend or league ids (or a league invite token):
-/// a request span on one of these routes keeps the route template as its path (<c>/api/users/{id}/profile</c>
-/// instead of <c>/api/users/9/profile</c>) and loses its query string. Every other route keeps its values,
-/// so game and submission ids stay searchable. A blocklist: a new route that carries user ids belongs here.
+/// Hides the values in the path of routes whose ids lead to a person: users, friends, leagues (and a league
+/// invite token), and single submissions and notifications, which belong to one user. A request span on one
+/// of these routes keeps the route template as its path (<c>/api/users/{id}/profile</c> instead of
+/// <c>/api/users/9/profile</c>) and loses its query string. Every other route keeps its values,
+/// so game ids stay searchable. A blocklist: a new route whose ids lead to a person belongs here.
 /// </summary>
 public sealed class RouteValueRedactor : BaseProcessor<Activity>
 {
@@ -15,7 +16,9 @@ public sealed class RouteValueRedactor : BaseProcessor<Activity>
     private const string PathTag = "url.path";
     private const string QueryTag = "url.query";
 
-    private static readonly string[] HiddenRoutePrefixes = ["api/users/", "api/admin/users/", "api/friends/", "api/leagues/"];
+    private static readonly string[] HiddenRoutePrefixes = [
+        "api/users/", "api/admin/users/", "api/friends/", "api/leagues/", "api/submissions/{id}", "api/notifications/{id}",
+    ];
 
     public override void OnEnd(Activity activity)
     {

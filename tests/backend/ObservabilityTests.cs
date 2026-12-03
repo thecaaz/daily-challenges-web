@@ -11,6 +11,8 @@ public class ObservabilityTests
     [InlineData("api/admin/users/{id}/xp")]
     [InlineData("api/friends/status/{targetUserId:int}")]
     [InlineData("api/leagues/join/{token}")]
+    [InlineData("api/Submissions/{id}/screenshot")]
+    [InlineData("api/Notifications/{id}/read")]
     public void RouteValueRedactor_HiddenRoute_KeepsTheTemplateAsPathAndDropsTheQuery(string route)
     {
         using var span = new Activity("request").SetTag("http.route", route).SetTag("url.path", "/api/concrete/9").SetTag("url.query", "?a=1");
@@ -23,7 +25,7 @@ public class ObservabilityTests
 
     [Theory]
     [InlineData("api/games/{id}")]
-    [InlineData("api/submissions/game/{gameId}")]
+    [InlineData("api/Submissions/game/{gameId}")]
     public void RouteValueRedactor_OtherRoute_KeepsItsValues(string route)
     {
         using var span = new Activity("request").SetTag("http.route", route).SetTag("url.path", "/api/games/4");
