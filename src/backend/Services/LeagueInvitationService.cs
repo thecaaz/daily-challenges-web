@@ -21,6 +21,12 @@ public sealed class LeagueInvitationService(
     /// <summary>How long after a declined invitation the same user cannot be invited to the league again.</summary>
     public static readonly TimeSpan ReinviteCooldown = TimeSpan.FromHours(24);
 
+    /// <summary>
+    /// How long the same inviter cannot notify the same user about an invitation again while the previous
+    /// notification is unread, so invite, cancel, invite again (in one league or many) cannot spam them.
+    /// </summary>
+    public static readonly TimeSpan InviteNotificationCooldown = TimeSpan.FromMinutes(15);
+
     /// <summary>How long an invite link can be used.</summary>
     public static readonly TimeSpan InviteLinkLifetime = TimeSpan.FromDays(7);
 
@@ -54,7 +60,7 @@ public sealed class LeagueInvitationService(
                 CreatedAt = nowUtc
             },
             invitee, ct);
-        await NotifyInviteeAsync(league, inviter, invitee);
+        await NotifyInviteeUnlessRecentlyNotifiedAsync(league, inviter, invitee);
 
         invitation.League = league;
         invitation.Inviter = inviter;
@@ -218,6 +224,16 @@ public sealed class LeagueInvitationService(
 
         await NotifyOwnerOfJoinAsync(league, userId);
         return await leagueViews.GetLeagueDetailAsync(league.Id, userId, ct);
+    }
+
+    /// <summary>The invitation itself is always created; only its notification is skipped during the cooldown.</summary>
+    private async Task NotifyInviteeUnlessRecentlyNotifiedAsync(League league, User inviter, User invitee)
+    {
+        var recentNotification = new RecentNotificationQuery(
+            invitee.Id, NotificationTypes.LeagueInvite, inviter.Id, UtcNow - InviteNotificationCooldown);
+        if (await notifications.HasRecentUnreadFromActorAsync(recentNotification, CancellationToken.None)) return;
+
+        await NotifyInviteeAsync(league, inviter, invitee);
     }
 
     private async Task NotifyInviteeAsync(League league, User inviter, User invitee) =>

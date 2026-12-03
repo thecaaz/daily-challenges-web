@@ -58,6 +58,27 @@ public class LeagueInvitationServiceTests
     }
 
     [Fact]
+    public async Task InviteByUsername_RecentlyNotifiedByTheSameInviter_CreatesInvitationWithoutNotifying()
+    {
+        var sut = Build();
+        var league = MakeLeague(1, ownerId: 10);
+        sut.LeagueRepo.Setup(r => r.GetByIdWithMembersAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(league);
+        sut.UserRepo.Setup(r => r.GetByUsernameAsync("bob", It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(20, "bob"));
+        sut.UserRepo.Setup(r => r.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(10, "owner"));
+        sut.InvitationRepo.Setup(r => r.CreateInvitationAsync(It.IsAny<LeagueInvitation>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((LeagueInvitation i, CancellationToken _) => { i.Id = 6; return i; });
+        sut.NotifRepo.Setup(r => r.HasRecentUnreadFromActorAsync(
+                It.Is<RecentNotificationQuery>(q => q.UserId == 20 && q.ActorUserId == 10 && q.Type == NotificationTypes.LeagueInvite),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        var result = await sut.Service.InviteByUsernameAsync(1, inviterId: 10, username: "bob", CancellationToken.None);
+
+        Assert.Equal(6, result.Id);
+        sut.NotifRepo.Verify(r => r.CreateBatchAsync(It.IsAny<List<Notification>>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task InviteByUsername_AlreadyMember_Throws()
     {
         var sut = Build();
