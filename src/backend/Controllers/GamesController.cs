@@ -36,7 +36,7 @@ public sealed class GamesController(
         if (data == null || data.Length == 0) return NotFound();
 
         Response.Headers.CacheControl = ImageResponseHeaders.RevalidateEveryTime;
-        return File(data, string.IsNullOrWhiteSpace(contentType) ? ContentTypes.OctetStream : contentType,
+        return File(data, ContentTypes.ForStoredImage(contentType),
             lastModified: null, ImageResponseHeaders.ContentTagOf(data));
     }
 
