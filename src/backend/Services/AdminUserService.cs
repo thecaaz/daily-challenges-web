@@ -15,6 +15,7 @@ public sealed class AdminUserService(
     LevelCalculator levels,
     ITransactionRunner transactions,
     IAchievementService achievements,
+    IAdminAuditRepository audit,
     TimeProvider time,
     ILogger<AdminUserService> logger) : IAdminUserService
 {
@@ -50,8 +51,11 @@ public sealed class AdminUserService(
         return DtoMapper.ToDto(user, levels, TodayUtc);
     }
 
-    /// <summary>Bumping TokenVersion ends every existing session of the user (refresh tokens carry the old version).</summary>
-    public async Task SetPasswordAsync(int userId, string? newPassword, int? requestingAdminId, CancellationToken ct)
+    /// <summary>
+    /// Bumping TokenVersion ends every existing session of the user (refresh tokens carry the old version).
+    /// The new password and the audit entry naming the admin are saved together or not at all.
+    /// </summary>
+    public async Task SetPasswordAsync(int userId, string? newPassword, int requestingAdminId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(newPassword)) throw new ValidationException(PasswordRequiredMessage);
         CredentialRules.ValidatePassword(newPassword);
@@ -62,10 +66,23 @@ public sealed class AdminUserService(
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
         user.TokenVersion++;
-        await users.UpdateAsync(user, ct);
+        await transactions.RunAsync(async () =>
+        {
+            await users.UpdateAsync(user, ct);
+            await audit.AddAsync(AuditEntry(requestingAdminId, AdminAuditActions.PasswordReset, userId), ct);
+            return true;
+        }, ct);
 
         logger.LogInformation("An admin reset the password of a user");
     }
+
+    private AdminAuditEntry AuditEntry(int adminUserId, string action, int targetUserId) => new()
+    {
+        CreatedAt = time.GetUtcNow().UtcDateTime,
+        AdminUserId = adminUserId,
+        Action = action,
+        TargetUserId = targetUserId,
+    };
 
     private async Task<User> GetExistingUserAsync(int userId, CancellationToken ct) =>
         await users.GetByIdAsync(userId, ct) ?? throw new NotFoundException($"User {userId} not found");
