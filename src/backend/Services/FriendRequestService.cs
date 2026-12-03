@@ -85,7 +85,8 @@ public sealed class FriendRequestService(
         if (request.Status != FriendRequestStatus.Pending)
             throw new ConflictException("Only pending requests can be cancelled.");
 
-        await friends.DeleteAsync(request.Id, ct);
+        if (!await friends.TryDeleteAsync(request.Id, FriendRequestStatus.Pending, ct))
+            throw new ConflictException(NoLongerPendingMessage);
     }
 
     /// <summary>At most one row exists per pair of users, in either direction (unique index).</summary>

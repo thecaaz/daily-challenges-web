@@ -83,14 +83,8 @@ public sealed class EfFriendRepository(AppDbContext db) : IFriendRepository
         return rows == 1;
     }
 
-    public async Task DeleteAsync(int id, CancellationToken ct)
-    {
-        var fr = await db.FriendRequests.FirstOrDefaultAsync(f => f.Id == id, ct);
-        if (fr == null) return;
-
-        db.FriendRequests.Remove(fr);
-        await db.SaveChangesAsync(ct);
-    }
+    public async Task<bool> TryDeleteAsync(int id, FriendRequestStatus expectedStatus, CancellationToken ct) =>
+        await db.FriendRequests.Where(f => f.Id == id && f.Status == expectedStatus).ExecuteDeleteAsync(ct) == 1;
 
     private IQueryable<FriendRequest> WithUsers() =>
         db.FriendRequests

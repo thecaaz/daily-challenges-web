@@ -209,7 +209,7 @@ public class EfFriendRepositoryTests
     // ── DeleteAsync ───────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task Delete_RemovesFriendRequest()
+    public async Task Delete_RemovesAFriendRequestWithTheExpectedStatus()
     {
         await using var db = new TestDb();
         db.Ctx.SeedUser(1);
@@ -217,20 +217,24 @@ public class EfFriendRepositoryTests
         var fr = SeedFriendRequest(db.Ctx, 1, 2);
         var repo = new EfFriendRepository(db.Ctx);
 
-        await repo.DeleteAsync(fr.Id, CancellationToken.None);
+        Assert.True(await repo.TryDeleteAsync(fr.Id, FriendRequestStatus.Pending, CancellationToken.None));
 
         Assert.Equal(0, db.Ctx.FriendRequests.Count());
     }
 
     [Fact]
-    public async Task Delete_NonExistentId_DoesNotThrow()
+    public async Task Delete_KeepsARequestWhoseStatusChanged_AndIgnoresAMissingId()
     {
         await using var db = new TestDb();
+        db.Ctx.SeedUser(1);
+        db.Ctx.SeedUser(2);
+        var accepted = SeedFriendRequest(db.Ctx, 1, 2, FriendRequestStatus.Accepted);
         var repo = new EfFriendRepository(db.Ctx);
 
-        const int missingRequestId = 9999;
+        Assert.False(await repo.TryDeleteAsync(accepted.Id, FriendRequestStatus.Pending, CancellationToken.None));
+        Assert.False(await repo.TryDeleteAsync(9999, FriendRequestStatus.Pending, CancellationToken.None));
 
-        await repo.DeleteAsync(missingRequestId, CancellationToken.None);
+        Assert.Equal(1, db.Ctx.FriendRequests.Count());
     }
 
     // ── One row per pair; Declined ────────────────────────────────────────────

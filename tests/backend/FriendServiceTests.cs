@@ -459,7 +459,7 @@ public class FriendServiceTests
         await sut.Requests.DeclineRequestAsync(1, 2, CancellationToken.None);
 
         sut.FriendRepo.Verify(r => r.TryAnswerPendingAsync(1, 2, FriendRequestStatus.Declined, Now, It.IsAny<CancellationToken>()), Times.Once);
-        sut.FriendRepo.Verify(r => r.DeleteAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+        sut.FriendRepo.Verify(r => r.TryDeleteAsync(It.IsAny<int>(), It.IsAny<FriendRequestStatus>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -525,11 +525,21 @@ public class FriendServiceTests
     {
         var sut = Build();
         sut.FriendRepo.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(PendingRequest(1, 1, 2));
-        sut.FriendRepo.Setup(r => r.DeleteAsync(1, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        sut.FriendRepo.Setup(r => r.TryDeleteAsync(1, FriendRequestStatus.Pending, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         await sut.Requests.CancelRequestAsync(1, 1, CancellationToken.None);
 
-        sut.FriendRepo.Verify(r => r.DeleteAsync(1, It.IsAny<CancellationToken>()), Times.Once);
+        sut.FriendRepo.Verify(r => r.TryDeleteAsync(1, FriendRequestStatus.Pending, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CancelRequest_AnsweredConcurrently_ThrowsConflict()
+    {
+        var sut = Build();
+        sut.FriendRepo.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(PendingRequest(1, 1, 2));
+        sut.FriendRepo.Setup(r => r.TryDeleteAsync(1, FriendRequestStatus.Pending, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+        await Assert.ThrowsAsync<ConflictException>(() => sut.Requests.CancelRequestAsync(1, 1, CancellationToken.None));
     }
 
     // ── RemoveFriendAsync ─────────────────────────────────────────────────────
@@ -558,10 +568,10 @@ public class FriendServiceTests
         var sut = Build();
         sut.FriendRepo.Setup(r => r.GetExistingAsync(1, 2, It.IsAny<CancellationToken>())).ReturnsAsync(new FriendRequest
             { Id = 5, SenderId = 1, ReceiverId = 2, Status = FriendRequestStatus.Accepted });
-        sut.FriendRepo.Setup(r => r.DeleteAsync(5, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        sut.FriendRepo.Setup(r => r.TryDeleteAsync(5, FriendRequestStatus.Accepted, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         await sut.Friendships.RemoveFriendAsync(1, 2, CancellationToken.None);
 
-        sut.FriendRepo.Verify(r => r.DeleteAsync(5, It.IsAny<CancellationToken>()), Times.Once);
+        sut.FriendRepo.Verify(r => r.TryDeleteAsync(5, FriendRequestStatus.Accepted, It.IsAny<CancellationToken>()), Times.Once);
     }
 }

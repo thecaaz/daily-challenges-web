@@ -25,7 +25,11 @@ public interface IFriendRepository
     /// created at <paramref name="nowUtc"/>. Returns false when the row is no longer Declined.
     /// </summary>
     Task<bool> ReopenDeclinedAsync(int id, FriendRequestDirection direction, DateTime nowUtc, CancellationToken ct);
-    Task DeleteAsync(int id, CancellationToken ct);
+    /// <summary>
+    /// Deletes the request only while it still has <paramref name="expectedStatus"/>, in one conditional delete,
+    /// so a concurrent answer can't be undone. Returns false when it no longer has that status or is gone.
+    /// </summary>
+    Task<bool> TryDeleteAsync(int id, FriendRequestStatus expectedStatus, CancellationToken ct);
 }
 
 /// <summary>Who asks whom in a friend request.</summary>
