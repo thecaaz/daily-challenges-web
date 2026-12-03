@@ -12,10 +12,11 @@ namespace DailyChallenges.Services;
 /// characters (Hangul fillers, the musical null notehead) and ill-formed UTF-16. Those make two different names
 /// look identical, carry hidden data or make a name look empty.
 /// Joiners and variation selectors are allowed only where they change how real text renders (approximated with
-/// code point ranges): ZWJ inside an emoji sequence or after a virama or an Arabic-family letter; ZWNJ after a
-/// virama, an Indic or an Arabic-family letter; VS15/VS16 after an emoji-capable character or in a keycap; the
-/// other standardized variation selectors after math symbols and Myanmar letters; ideographic variation selectors
-/// after CJK ideographs; Mongolian variation selectors after Mongolian letters. Tag characters only form the three
+/// code point ranges): ZWJ inside an emoji sequence, after a virama or a joining-script letter, or between an Indic
+/// letter and a virama; ZWNJ after a virama, an Indic or a joining-script letter; VS15/VS16 after an emoji-capable
+/// character or in a keycap; the other standardized variation selectors after non-ASCII math symbols, math script letters,
+/// Myanmar letters and (FE00-FE02) CJK ideographs; ideographic variation selectors after CJK ideographs; Mongolian
+/// variation selectors after Mongolian letters. Tag characters only form the three
 /// emoji subdivision flags (England, Scotland, Wales); the blank Braille pattern needs a Braille neighbour.
 /// Checked per code point, so characters outside the BMP are seen too. ZWJ between two emoji that form no defined
 /// emoji sequence still passes; telling those apart needs the full emoji sequence data.
@@ -51,15 +52,26 @@ public static class DisplayText
         (0x2B05, 0x2B55), (0x3030, 0x3030), (0x303D, 0x303D), (0x3297, 0x3297), (0x3299, 0x3299), (0x1F000, 0x1FAFF)
     ];
 
+    /// <summary>Scripts whose letters join (Arabic, Syriac, N'Ko, Mandaic, Mongolian, Hanifi Rohingya, Adlam).</summary>
     private static readonly (int First, int Last)[] ArabicFamilyRanges =
     [
-        (0x0600, 0x06FF), (0x0700, 0x074F), (0x0750, 0x077F), (0x07C0, 0x07FF), (0x0860, 0x08FF), (0x1800, 0x18AF),
-        (0xFB50, 0xFDFF), (0xFE70, 0xFEFF)
+        (0x0600, 0x06FF), (0x0700, 0x074F), (0x0750, 0x077F), (0x07C0, 0x07FF), (0x0840, 0x085F), (0x0860, 0x08FF),
+        (0x1800, 0x18AF), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF), (0x10D00, 0x10D3F), (0x1E900, 0x1E95F)
     ];
 
     private static readonly (int First, int Last)[] CjkIdeographRanges =
     [
-        (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x20000, 0x3134F), (0x2F800, 0x2FA1F)
+        (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x20000, 0x323AF), (0x2EBF0, 0x2EE5F), (0x2F800, 0x2FA1F)
+    ];
+
+    /// <summary>
+    /// Bases with standardized variants for FE00-FE0D besides CJK and math symbols: Myanmar (incl. Extended-A/B) and
+    /// the mathematical script letters (chancery/roundhand variants), not other styled letters such as math bold.
+    /// </summary>
+    private static readonly (int First, int Last)[] StandardizedVariantRanges =
+    [
+        (0x1000, 0x109F), (0xA9E0, 0xA9FF), (0xAA60, 0xAA7F), (0x210A, 0x210B), (0x2110, 0x2110), (0x2112, 0x2112),
+        (0x211B, 0x211B), (0x212C, 0x212C), (0x212F, 0x2131), (0x2134, 0x2134), (0x1D49C, 0x1D4CF)
     ];
 
     private static readonly HashSet<int> Viramas =
@@ -154,27 +166,44 @@ public static class DisplayText
         return selector switch
         {
             TextPresentationSelector or EmojiPresentationSelector => IsEmoji(previous.Value) || IsKeycap(runes, selectorIndex),
-            >= 0xFE00 and <= 0xFE0D => Rune.GetUnicodeCategory(previous) == UnicodeCategory.MathSymbol || previous.Value is >= 0x1000 and <= 0x109F,
+            >= 0xFE00 and <= 0xFE0D => HasStandardizedVariantBase(previous, selector),
             >= 0xE0100 => InRanges(previous.Value, CjkIdeographRanges),
             _ => previous.Value is >= 0x1820 and <= 0x18AF
         };
     }
+
+    /// <summary>
+    /// Non-ASCII math symbols (no ASCII or Latin-1 symbol has variants), math script letters, Myanmar letters, and CJK
+    /// ideographs for the compatibility variants FE00-FE02.
+    /// </summary>
+    private static bool HasStandardizedVariantBase(Rune previous, int selector) =>
+        (Rune.GetUnicodeCategory(previous) == UnicodeCategory.MathSymbol && previous.Value > 0xFF)
+        || InRanges(previous.Value, StandardizedVariantRanges)
+        || (selector <= 0xFE02 && InRanges(previous.Value, CjkIdeographRanges));
 
     /// <summary>An ASCII digit, # or * followed by VS16 and the combining keycap.</summary>
     private static bool IsKeycap(List<Rune> runes, int selectorIndex) =>
         runes[selectorIndex - 1].Value is >= '0' and <= '9' or '#' or '*'
         && selectorIndex + 1 < runes.Count && runes[selectorIndex + 1].Value == CombiningEnclosingKeycap;
 
-    /// <summary>Inside an emoji sequence (emoji on both sides), or after a virama or an Arabic-family letter.</summary>
+    /// <summary>
+    /// Inside an emoji sequence (emoji on both sides), after a virama or a joining-script letter, or between an
+    /// Indic letter and a virama (Bengali ra + ya-phala, Sinhala touching letters).
+    /// </summary>
     private static bool IsMeaningfulJoiner(List<Rune> runes, int joinerIndex)
     {
         if (joinerIndex == 0) return false;
         var previous = runes[joinerIndex - 1].Value;
         if (Viramas.Contains(previous) || InRanges(previous, ArabicFamilyRanges)) return true;
+        var hasNext = joinerIndex + 1 < runes.Count;
+        if (IsIndicLetter(previous) && hasNext && Viramas.Contains(runes[joinerIndex + 1].Value)) return true;
 
         var emojiBase = EmojiBaseBefore(runes, joinerIndex);
-        return emojiBase >= 0 && joinerIndex + 1 < runes.Count && IsEmoji(runes[joinerIndex + 1].Value);
+        return emojiBase >= 0 && hasNext && IsEmoji(runes[joinerIndex + 1].Value);
     }
+
+    /// <summary>Devanagari to Sinhala, Myanmar and Khmer.</summary>
+    private static bool IsIndicLetter(int value) => value is >= 0x0900 and <= 0x0DFF or >= 0x1000 and <= 0x109F or >= 0x1780 and <= 0x17FF;
 
     /// <summary>After a virama, an Indic letter (Devanagari to Malayalam) or an Arabic-family letter.</summary>
     private static bool IsMeaningfulNonJoiner(List<Rune> runes, int nonJoinerIndex)

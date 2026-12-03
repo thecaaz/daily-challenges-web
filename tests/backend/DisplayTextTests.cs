@@ -34,8 +34,14 @@ public class DisplayTextTests
     [InlineData("\u0989\u09A4\u09CD\u200D")]
     [InlineData("\u0639\u200D")]
     [InlineData("\u0DC1\u0DCA\u200D\u0DBB\u0DD3")]
-    [InlineData("\u2269\uFE00 math")]
     [InlineData("\u5F71\uDB40\uDD00")]
+    [InlineData("\u09B0\u200D\u09CD\u09AF\u09BE\u09AC")]
+    [InlineData("\u0D9A\u200D\u0DCA\u0DC2")]
+    [InlineData("\u349E\uFE00")]
+    [InlineData("\uD835\uDC9C\uFE00")]
+    [InlineData("\uAA60\uFE00")]
+    [InlineData("\u0840\u200D")]
+    [InlineData("\uD83A\uDD00\u200D")]
     public void Real_text_with_emoji_sequences_variation_sequences_and_joiner_scripts_is_allowed(string text) =>
         Assert.False(DisplayText.HasHiddenCharacters(text));
 
@@ -84,6 +90,8 @@ public class DisplayTextTests
     [InlineData("\u0299\u200D\u1D0F\u0299")]
     [InlineData("L\u0251\u200D\u0251la")]
     [InlineData("\u212A\u200Delvin")]
+    [InlineData("A=\uFE00B")]
+    [InlineData("x<\uFE00y")]
     [InlineData("line one" + "\x2028" + "line two")]
     public void Invisible_direction_changing_ill_formed_and_blank_text_is_refused(string text) =>
         Assert.True(DisplayText.HasHiddenCharacters(text));
