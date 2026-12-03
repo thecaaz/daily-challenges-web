@@ -360,4 +360,18 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
         Assert.NotNull(RefreshCookie.AllSetCookieHeadersFrom(res).FirstOrDefault());
         Assert.DoesNotContain(res.Headers.GetValues("Set-Cookie"), c => c.StartsWith("known_device=", StringComparison.Ordinal));
     }
+
+    /// <summary>The neighbour's guesses use up this address's attempts for the username, not the known browser's.</summary>
+    [Fact]
+    public async Task Others_behind_the_same_address_cannot_use_up_a_known_browsers_logins()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.170", "/api/auth/register", new { username = "shared-nat", password = "password-123" })).StatusCode);
+        var device = KnownDeviceCookieFrom(await LoginFromAsync("192.0.2.171", "shared-nat", "password-123"))!;
+        for (var i = 0; i < RateLimitedApiFactory.LoginAttemptsPerClient; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginFromAsync("192.0.2.172", "shared-nat", "wrong-guess")).StatusCode);
+
+        var ownerWithCookie = await LoginFromAsync("192.0.2.172", "shared-nat", "password-123", device);
+
+        Assert.Equal(HttpStatusCode.OK, ownerWithCookie.StatusCode);
+    }
 }

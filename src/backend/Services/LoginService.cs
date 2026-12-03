@@ -48,6 +48,6 @@ public sealed class LoginService(
         var deviceId = user is null ? null : knownDevices.DeviceIdFor(context.Request, user);
         return deviceId is null
             ? attempts.TryStartAttempt(name, client)
-            : attempts.TryStartAttemptFromKnownDevice(name, client, deviceId);
+            : attempts.TryStartAttemptFromKnownDevice(deviceId);
     }
 }

@@ -46,12 +46,14 @@ public sealed class LoginAttemptLimiter : IDisposable
         return usernameLease.IsAcquired;
     }
 
-    /// <summary>Like <see cref="TryStartAttempt"/>, from a known browser: its own ceiling instead of the shared one.</summary>
-    public bool TryStartAttemptFromKnownDevice(string username, IPAddress? client, string deviceId)
+    /// <summary>
+    /// Like <see cref="TryStartAttempt"/>, from a known browser: only its own budget counts, not the per-client or
+    /// per-username ones, so nobody else (not even someone behind the same address) can use it up.
+    /// </summary>
+    public bool TryStartAttemptFromKnownDevice(string deviceId)
     {
         if (!_isEnabled) return true;
 
-        if (!TryAcquirePerClient(UsernameKeyFor(username), client)) return false;
         using var deviceLease = _perClient.AttemptAcquire($"device|{deviceId}");
         return deviceLease.IsAcquired;
     }

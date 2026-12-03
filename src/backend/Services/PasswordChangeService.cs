@@ -43,7 +43,7 @@ public sealed class PasswordChangeService(
         var deviceId = knownDevices.DeviceIdFor(context.Request, user);
         var isAllowed = deviceId is null
             ? attempts.TryStartAttempt(user.Username, client)
-            : attempts.TryStartAttemptFromKnownDevice(user.Username, client, deviceId);
+            : attempts.TryStartAttemptFromKnownDevice(deviceId);
         if (!isAllowed) throw new TooManyRequestsException(TooManyAttemptsMessage);
         if (!await passwords.VerifyAsync(currentPassword ?? string.Empty, user.PasswordHash, ct))
             throw new ValidationException(WrongCurrentPasswordMessage);
