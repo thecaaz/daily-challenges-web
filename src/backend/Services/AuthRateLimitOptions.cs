@@ -26,6 +26,9 @@ public sealed class AuthRateLimitOptions
     /// </summary>
     public int RefreshPermitLimit { get; set; } = 60;
 
+    /// <summary>Session refreshes allowed per user per minute, from all clients together (see SessionRefreshLimiter).</summary>
+    public int RefreshesPerUser { get; set; } = 20;
+
     /// <summary>Login attempts allowed per username from one client per login-attempt window.</summary>
     public int LoginAttemptsPerClient { get; set; } = 10;
 

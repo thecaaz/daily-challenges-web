@@ -1,4 +1,5 @@
 using DailyChallenges.DTOs;
+using DailyChallenges.Exceptions;
 using DailyChallenges.Models;
 using DailyChallenges.Repositories.Contracts;
 using DailyChallenges.Services.Contracts;
@@ -11,9 +12,15 @@ public sealed class SessionService(
     RefreshTokenReader reader,
     RefreshTokenRevocations revocations,
     SessionIssuer sessions,
+    SessionRefreshLimiter refreshLimit,
     ILogger<SessionService> logger) : ISessionService
 {
-    /// <summary>Rotation: the presented token is consumed; a replayed (stolen or old) token is rejected.</summary>
+    private const string TooManyRefreshesMessage = "Too many session refreshes. Please try again in a minute.";
+
+    /// <summary>
+    /// Rotation: the presented token is consumed; a replayed (stolen or old) token is rejected. A user over the
+    /// refresh limit gets 429 before the token is consumed, so the client can retry with the same cookie.
+    /// </summary>
     public async Task<AuthResultDto?> RefreshAsync(HttpRequest request, HttpResponse response, CancellationToken ct)
     {
         var token = ReadPresentedToken(request);
@@ -22,6 +29,7 @@ public sealed class SessionService(
         var user = await users.GetByIdAsync(token.UserId, ct);
         if (user == null) return null;
         if (IsFromOlderTokenVersion(token, user)) return null;
+        if (!refreshLimit.TryStartRefresh(user.Id)) throw new TooManyRequestsException(TooManyRefreshesMessage);
 
         if (!await revocations.TryRevokeAsync(token, RevokedRefreshTokenReason.Rotated, ct))
         {

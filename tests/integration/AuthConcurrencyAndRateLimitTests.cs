@@ -86,6 +86,7 @@ public sealed class RateLimitedApiFactory : ApiFactory
     public const int LoginAttemptsPerClient = 2;
     public const int LoginAttemptsPerUsername = 4;
     public const int RefreshPermitLimit = 2;
+    public const int RefreshesPerUser = 2;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -96,6 +97,7 @@ public sealed class RateLimitedApiFactory : ApiFactory
         builder.UseSetting("RateLimiting:Auth:LoginAttemptsPerClient", LoginAttemptsPerClient.ToString());
         builder.UseSetting("RateLimiting:Auth:LoginAttemptsPerUsername", LoginAttemptsPerUsername.ToString());
         builder.UseSetting("RateLimiting:Auth:RefreshPermitLimit", RefreshPermitLimit.ToString());
+        builder.UseSetting("RateLimiting:Auth:RefreshesPerUser", RefreshesPerUser.ToString());
     }
 }
 
@@ -238,5 +240,32 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, loginFromSameClient.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, otherClient.StatusCode);
+    }
+
+    private async Task<HttpResponseMessage> PostFromAsync(string clientIp, string path, object? body = null, string? refreshCookie = null)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Post, path) { Content = body is null ? null : JsonContent.Create(body) };
+        req.Headers.Add("X-Forwarded-For", clientIp);
+        if (refreshCookie is not null) req.Headers.Add("Cookie", $"refresh_token={refreshCookie}");
+        return await _factory.CreateCookielessClient().SendAsync(req);
+    }
+
+    [Fact]
+    public async Task Refreshes_of_one_user_are_limited_across_clients_without_consuming_the_token()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await PostFromAsync("192.0.2.70", "/api/auth/register", new { username = "refresher", password = "password-123" })).StatusCode);
+        var cookie = RefreshCookie.ValueFrom(await PostFromAsync("192.0.2.71", "/api/auth/login", new { username = "refresher", password = "password-123" }))!;
+        for (var i = 0; i < RateLimitedApiFactory.RefreshesPerUser; i++)
+        {
+            var refreshed = await PostFromAsync($"192.0.2.{80 + i}", "/api/auth/refresh", refreshCookie: cookie);
+            Assert.Equal(HttpStatusCode.OK, refreshed.StatusCode);
+            cookie = RefreshCookie.ValueFrom(refreshed)!;
+        }
+
+        var limited = await PostFromAsync("192.0.2.90", "/api/auth/refresh", refreshCookie: cookie);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        Assert.Null(RefreshCookie.ValueFrom(limited));
+        Assert.Equal(RateLimitedApiFactory.RefreshesPerUser, await _factory.QueryDbAsync(db => db.RevokedRefreshTokens.CountAsync()));
     }
 }

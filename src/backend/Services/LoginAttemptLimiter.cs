@@ -15,7 +15,6 @@ namespace DailyChallenges.Services;
 /// </summary>
 public sealed class LoginAttemptLimiter : IDisposable
 {
-    private const int MinPermitLimit = 1;
     private const int MinWindowMinutes = 1;
     private const int MaxUsernameKeyLength = 64;
 
@@ -28,8 +27,8 @@ public sealed class LoginAttemptLimiter : IDisposable
         var settings = options.Value;
         var window = TimeSpan.FromMinutes(Math.Max(MinWindowMinutes, settings.LoginAttemptWindowMinutes));
         _isEnabled = settings.IsEnabledIn(environment);
-        _perClient = CreateLimiter(settings.LoginAttemptsPerClient, window);
-        _perUsername = CreateLimiter(settings.LoginAttemptsPerUsername, window);
+        _perClient = FixedWindowPartitions.Create(settings.LoginAttemptsPerClient, window);
+        _perUsername = FixedWindowPartitions.Create(settings.LoginAttemptsPerUsername, window);
     }
 
     /// <summary>Counts an attempt for <paramref name="username"/> from <paramref name="client"/>; false when over a limit.</summary>
@@ -49,16 +48,6 @@ public sealed class LoginAttemptLimiter : IDisposable
         _perClient.Dispose();
         _perUsername.Dispose();
     }
-
-    private static PartitionedRateLimiter<string> CreateLimiter(int permitLimit, TimeSpan window) =>
-        PartitionedRateLimiter.Create<string, string>(key =>
-            RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = Math.Max(MinPermitLimit, permitLimit),
-                Window = window,
-                QueueLimit = 0,
-                AutoReplenishment = true
-            }));
 
     /// <summary>Longer names can't be registered anyway; truncating keeps oversized input from bloating memory.</summary>
     private static string UsernameKeyFor(string username) =>
