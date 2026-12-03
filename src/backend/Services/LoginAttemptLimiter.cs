@@ -11,8 +11,9 @@ namespace DailyChallenges.Services;
 /// <see cref="AuthRateLimitOptions.LoginAttemptsPerUsername"/> from all clients together. The per-client limit is
 /// the tight one, so nobody can lock a user out from a single address; the per-username ceiling stops guesses
 /// spread over many addresses. A browser the user has logged in from before (<see cref="KnownDeviceCookie"/>) gets a
-/// ceiling of its own instead of the shared one, so others can't lock the user out of it, and a copied cookie still
-/// allows no more guesses than one account's ceiling, however many addresses it is used from. Unknown usernames are counted the same
+/// budget of its own instead of the shared ceiling, the size of the per-client limit, so others can't lock the user
+/// out of it, and a copied cookie (e.g. from a shared computer) adds no more than that many guesses per window,
+/// however many addresses it is used from. Unknown usernames are counted the same
 /// way, so a refusal reveals nothing.
 /// Enabled and disabled together with the per-client request limit.
 /// </summary>
@@ -51,7 +52,7 @@ public sealed class LoginAttemptLimiter : IDisposable
         if (!_isEnabled) return true;
 
         if (!TryAcquirePerClient(UsernameKeyFor(username), client)) return false;
-        using var deviceLease = _perUsername.AttemptAcquire($"device|{deviceId}");
+        using var deviceLease = _perClient.AttemptAcquire($"device|{deviceId}");
         return deviceLease.IsAcquired;
     }
 

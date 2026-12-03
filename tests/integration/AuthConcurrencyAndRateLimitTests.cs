@@ -320,7 +320,7 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
     }
 
     /// <summary>
-    /// The copied cookie's own budget runs out however many addresses use it. After the password change the old
+    /// The copied cookie's own budget (the per-client size) runs out however many addresses use it. After the password change the old
     /// cookie no longer counts as a known device, so its spent budget no longer applies to the login that uses it.
     /// </summary>
     [Fact]
@@ -331,10 +331,10 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
         var device = KnownDeviceCookieFrom(login)!;
 
         var guessesWithCopiedCookie = new List<HttpStatusCode>();
-        for (var i = 0; i <= RateLimitedApiFactory.LoginAttemptsPerUsername; i++)
+        for (var i = 0; i <= RateLimitedApiFactory.LoginAttemptsPerClient; i++)
             guessesWithCopiedCookie.Add((await LoginFromAsync($"198.51.100.{150 + i}", "device-owner", "wrong-guess", device)).StatusCode);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, guessesWithCopiedCookie[^1]);
+        Assert.Equal([.. Enumerable.Repeat(HttpStatusCode.Unauthorized, RateLimitedApiFactory.LoginAttemptsPerClient), HttpStatusCode.TooManyRequests], guessesWithCopiedCookie);
 
         var accessToken = (await ReadJsonAsync(login)).GetProperty("accessToken").GetString();
         var change = new HttpRequestMessage(HttpMethod.Post, "/api/auth/password") { Content = JsonContent.Create(new { currentPassword = "password-123", newPassword = "password-456" }) };
