@@ -21,4 +21,13 @@ describe('lazyOrNothing', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(container.textContent).toBe('still here')
   })
+
+  it('renders the given fallback with the same props when the chunk fails to load', async () => {
+    const Fallback = ({ label }) => <span>could not load {label}</span>
+    const Part = lazyOrNothing(() => Promise.reject(new Error('offline')), Fallback)
+
+    render(<Suspense fallback={null}><Part label="dialog" /></Suspense>)
+
+    expect(await screen.findByText('could not load dialog')).toBeInTheDocument()
+  })
 })

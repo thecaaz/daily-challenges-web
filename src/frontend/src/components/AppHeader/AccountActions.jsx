@@ -10,9 +10,10 @@ import NotificationBell from '../NotificationBell'
 import { useAuth } from '../../contexts/AuthContext'
 import { useThemeMode } from '../../contexts/ThemeContext'
 import lazyOrNothing from '../../utils/lazyOrNothing'
+import DialogLoadFailed from './DialogLoadFailed'
 
 /** Loaded on first use: most visits never open it, so it stays out of the initial bundle. */
-const ChangePasswordDialog = lazyOrNothing(() => import('./ChangePasswordDialog'))
+const ChangePasswordDialog = lazyOrNothing(() => import('./ChangePasswordDialog'), DialogLoadFailed)
 
 const profileLinkSx = { textDecoration: 'none', color: 'inherit', mx: 1, display: { xs: 'none', md: 'block' } }
 /** Phones get an icon-only logout button so the header fits. */
