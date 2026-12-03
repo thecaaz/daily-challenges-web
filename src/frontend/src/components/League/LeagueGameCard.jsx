@@ -3,7 +3,7 @@ import {
   Card, CardActionArea, CardContent, Box, Typography, Avatar, Chip
 } from '@mui/material'
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import imageUrl from '../../utils/imageUrl'
 import timeAgo from '../../utils/timeAgo'
 import formatNumber from '../../utils/formatNumber'

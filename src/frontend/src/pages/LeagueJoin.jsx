@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box, Typography, CircularProgress, Button } from '@mui/material'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router'
 import useJoinLeague from '../hooks/useJoinLeague'
 
 const centeredColumnSx = { display: 'flex', flexDirection: 'column', alignItems: 'center', mt: 8, gap: 2 }

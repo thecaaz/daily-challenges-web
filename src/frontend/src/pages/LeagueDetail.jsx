@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Box, CircularProgress, Tabs, Tab, Button } from '@mui/material'
 import ExitToAppIcon from '@mui/icons-material/ExitToApp'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router'
 import { useAuth } from '../contexts/AuthContext'
 import useRequireAuth from '../hooks/useRequireAuth'
 import useLeague from '../hooks/useLeague'

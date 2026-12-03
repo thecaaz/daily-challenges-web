@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 
 /** URL value for "all days" (an absent param means "the current scoring day"). */
 export const ALL_DAYS = 'all'

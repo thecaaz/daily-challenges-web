@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 let mockAuthValue = { user: { id: 1, username: 'me' }, loading: false, fetchMe: vi.fn() }
 vi.mock('../contexts/AuthContext', () => ({

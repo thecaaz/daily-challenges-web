@@ -1,6 +1,6 @@
 import React from 'react'
 import { Typography, List, ListItem, ListItemText, Chip, Divider } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 const leagueLinkSx = { borderRadius: 1, '&:hover': { bgcolor: 'action.hover' }, textDecoration: 'none', color: 'inherit' }
 

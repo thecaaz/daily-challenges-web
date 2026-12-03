@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import AppButton from '../components/ui/AppButton'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import CreateGameForm from '../components/Admin/CreateGameForm'

@@ -1,6 +1,6 @@
 import React from 'react'
 import { ListItemButton, ListItemIcon, ListItemText } from '@mui/material'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 
 export default function NavDrawerItem({ to, icon, primary }) {
   const location = useLocation()

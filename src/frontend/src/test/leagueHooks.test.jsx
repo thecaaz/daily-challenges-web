@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, waitFor, act } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 
 const mockSnackbarValue = { showSnackbar: vi.fn() }
 vi.mock('../contexts/SnackbarContext', () => ({
@@ -9,7 +9,7 @@ vi.mock('../contexts/SnackbarContext', () => ({
 }))
 
 const mockNavigate = vi.fn()
-vi.mock('react-router-dom', async (importOriginal) => ({
+vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal()),
   useNavigate: () => mockNavigate,
 }))

@@ -3,7 +3,7 @@ import {
   Box, Typography, Table, TableBody, TableCell, TableHead, TableRow,
 } from '@mui/material'
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import imageUrl from '../../utils/imageUrl'
 import UserLink from '../ui/UserLink'
 import { winnerGold } from '../../styles/tokens'
