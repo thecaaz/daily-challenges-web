@@ -12,7 +12,14 @@ public class DisplayTextTests
     [InlineData("12,345 points \uD83C\uDF89")]
     [InlineData("❤\uFE0F hearts")]
     [InlineData("\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F England")]
-    public void Ordinary_text_emoji_sequences_and_scripts_needing_joiners_are_allowed(string text) =>
+    [InlineData("1\uFE0F\u20E3 keycap")]
+    [InlineData("葛\uDB40\uDD00飾区")]
+    [InlineData("≩\uFE00 math")]
+    [InlineData("ᠠ\u180Bᠡ")]
+    [InlineData("⠓⠑⠇⠇⠕\u2800⠺⠕⠗⠇⠙")]
+    [InlineData("\uD83D\uDFE9\u2B1B grid")]
+    [InlineData("Café\u0301 accent")]
+    public void Real_text_with_emoji_sequences_variation_sequences_and_joiner_scripts_is_allowed(string text) =>
         Assert.False(DisplayText.HasHiddenCharacters(text));
 
     [Theory]
@@ -20,7 +27,6 @@ public class DisplayTextTests
     [InlineData("Admin\u2066 notice\u2069")]
     [InlineData("Quiz\u200BClub")]
     [InlineData("\uFEFFQuiz Club")]
-    [InlineData("line one" + "\x2028" + "line two")]
     [InlineData("tab\tseparated")]
     [InlineData("bell\u0007")]
     [InlineData("Team\uFE00")]
@@ -31,6 +37,20 @@ public class DisplayTextTests
     [InlineData("Club\u206A")]
     [InlineData("Club\uDB40\uDC41")]
     [InlineData("\u200D")]
-    public void Invisible_direction_changing_and_blank_text_is_refused(string text) =>
+    [InlineData("Club\uD83C\uDFF4\uDB40\uDC61\uDB40\uDC64\uDB40\uDC6D\uDB40\uDC69\uDB40\uDC6E")]
+    [InlineData("\uD83C\uDFF4\uDB40\uDC7F")]
+    [InlineData("Club\uFFF9secret\uFFFAx\uFFFB")]
+    [InlineData("\uD80D\uDC30x")]
+    [InlineData("\uE000")]
+    [InlineData("\uFFFF")]
+    [InlineData("\u0301")]
+    [InlineData("\uFE0FClub")]
+    [InlineData("line one" + "\x2028" + "line two")]
+    public void Invisible_direction_changing_ill_formed_and_blank_text_is_refused(string text) =>
         Assert.True(DisplayText.HasHiddenCharacters(text));
+
+    /// <summary>Built in code: xUnit's test-data serialization would replace a lone surrogate.</summary>
+    [Fact]
+    public void Ill_formed_utf16_is_refused() =>
+        Assert.True(DisplayText.HasHiddenCharacters(new string([(char)0xD800]) + "Club"));
 }
