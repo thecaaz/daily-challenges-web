@@ -8,25 +8,26 @@ namespace DailyChallenges.Services;
 
 /// <summary>
 /// A wrong current password is a 400, not a 401, so the client does not mistake it for an expired session.
-/// Wrong guesses count towards the same per-username limit as failed logins.
+/// Every check of the current password counts towards the same limits as login attempts.
 /// </summary>
 public sealed class PasswordChangeService(
     IUserRepository users,
     SessionIssuer sessions,
-    FailedLoginLimiter failedLogins,
+    LoginAttemptLimiter attempts,
+    PasswordHasher passwords,
     ILogger<PasswordChangeService> logger) : IPasswordChangeService
 {
     private const string WrongCurrentPasswordMessage = "Current password is incorrect";
-    private const string LockedOutMessage = "Too many failed attempts for this account. Please wait a few minutes and try again.";
+    private const string TooManyAttemptsMessage = "Too many attempts for this account. Please wait a few minutes and try again.";
     private const string UnknownUserMessage = "Session expired. Please log in again.";
 
     public async Task<AuthResultDto> ChangePasswordAsync(PasswordChange change, HttpResponse response, CancellationToken ct)
     {
         CredentialRules.ValidatePassword(change.NewPassword);
         var user = await users.GetByIdAsync(change.UserId, ct) ?? throw new AuthenticationFailedException(UnknownUserMessage);
-        RequireCurrentPassword(user, change.CurrentPassword);
+        await RequireCurrentPasswordAsync(user, change.CurrentPassword, response.HttpContext, ct);
 
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(change.NewPassword);
+        user.PasswordHash = await passwords.HashAsync(change.NewPassword, ct);
         user.TokenVersion++;
         await users.UpdateAsync(user, ct);
 
@@ -34,12 +35,11 @@ public sealed class PasswordChangeService(
         return sessions.Issue(user, response);
     }
 
-    private void RequireCurrentPassword(User user, string? currentPassword)
+    private async Task RequireCurrentPasswordAsync(User user, string? currentPassword, HttpContext context, CancellationToken ct)
     {
-        if (failedLogins.IsLockedOut(user.Username)) throw new TooManyRequestsException(LockedOutMessage);
-        if (BCrypt.Net.BCrypt.Verify(currentPassword ?? string.Empty, user.PasswordHash)) return;
-
-        failedLogins.RecordFailure(user.Username);
-        throw new ValidationException(WrongCurrentPasswordMessage);
+        if (!attempts.TryStartAttempt(user.Username, context.Connection.RemoteIpAddress))
+            throw new TooManyRequestsException(TooManyAttemptsMessage);
+        if (!await passwords.VerifyAsync(currentPassword ?? string.Empty, user.PasswordHash, ct))
+            throw new ValidationException(WrongCurrentPasswordMessage);
     }
 }

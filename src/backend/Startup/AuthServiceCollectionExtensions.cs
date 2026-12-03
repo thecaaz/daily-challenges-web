@@ -36,7 +36,8 @@ public static class AuthServiceCollectionExtensions
         services.AddSingleton<JwtTokenFactory>();
         services.AddSingleton<RefreshTokenReader>();
         services.AddSingleton<RefreshTokenCookie>();
-        services.AddSingleton<FailedLoginLimiter>();
+        services.AddSingleton<LoginAttemptLimiter>();
+        services.AddSingleton<PasswordHasher>();
         return services;
     }
 
@@ -74,7 +75,7 @@ public static class AuthServiceCollectionExtensions
 
     /// <summary>
     /// Login/register brute-force protection: a fixed window per client (see <see cref="ClientAddressPartition"/>),
-    /// answered with 429 and a JSON message. The per-username failed-login limit is <see cref="FailedLoginLimiter"/>.
+    /// answered with 429 and a JSON message. The per-username login attempt limits are <see cref="LoginAttemptLimiter"/>.
     /// </summary>
     public static IServiceCollection AddAuthRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {

@@ -15,6 +15,7 @@ public sealed class AdminUserService(
     LevelCalculator levels,
     ITransactionRunner transactions,
     IAchievementService achievements,
+    PasswordHasher passwords,
     TimeProvider time,
     ILogger<AdminUserService> logger) : IAdminUserService
 {
@@ -67,7 +68,7 @@ public sealed class AdminUserService(
         if (user.IsAdmin)
             throw new ForbiddenException(userId == requestingAdminId ? OwnPasswordMessage : OtherAdminPasswordMessage);
 
-        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword);
+        user.PasswordHash = await passwords.HashAsync(newPassword, ct);
         user.TokenVersion++;
         await users.UpdateAsync(user, ct);
 

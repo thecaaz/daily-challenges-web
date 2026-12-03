@@ -83,7 +83,8 @@ public class ConcurrentRegistrationTests : IClassFixture<FileDbApiFactory>
 public sealed class RateLimitedApiFactory : ApiFactory
 {
     public const int PermitLimit = 3;
-    public const int FailedLoginLimit = 4;
+    public const int LoginAttemptsPerClient = 2;
+    public const int LoginAttemptsPerUsername = 4;
     public const int RefreshPermitLimit = 2;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -92,7 +93,8 @@ public sealed class RateLimitedApiFactory : ApiFactory
         builder.UseSetting("RateLimiting:Auth:Enabled", "true");
         builder.UseSetting("RateLimiting:Auth:PermitLimit", PermitLimit.ToString());
         builder.UseSetting("RateLimiting:Auth:WindowSeconds", "60");
-        builder.UseSetting("RateLimiting:Auth:FailedLoginLimit", FailedLoginLimit.ToString());
+        builder.UseSetting("RateLimiting:Auth:LoginAttemptsPerClient", LoginAttemptsPerClient.ToString());
+        builder.UseSetting("RateLimiting:Auth:LoginAttemptsPerUsername", LoginAttemptsPerUsername.ToString());
         builder.UseSetting("RateLimiting:Auth:RefreshPermitLimit", RefreshPermitLimit.ToString());
     }
 }
@@ -119,7 +121,7 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
     private async Task ExhaustLoginWindowAsync(string clientIp)
     {
         for (var i = 0; i < RateLimitedApiFactory.PermitLimit; i++)
-            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(clientIp)).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(clientIp, $"nobody-{clientIp}-{i}")).StatusCode);
     }
 
     [Fact]
@@ -183,14 +185,37 @@ public class AuthRateLimitTests : IClassFixture<RateLimitedApiFactory>
     }
 
     [Fact]
-    public async Task Failed_logins_for_one_username_are_limited_across_client_ips()
+    public async Task Login_attempts_for_one_username_are_limited_across_client_ips()
     {
-        for (var i = 0; i < RateLimitedApiFactory.FailedLoginLimit; i++)
+        for (var i = 0; i < RateLimitedApiFactory.LoginAttemptsPerUsername; i++)
             Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync($"198.51.100.{i + 1}", "targeted-user")).StatusCode);
 
         var fromFreshIp = await LoginAsync("198.51.100.200", "TARGETED-user");
 
         Assert.Equal(HttpStatusCode.TooManyRequests, fromFreshIp.StatusCode);
+    }
+
+    [Fact]
+    public async Task Attempts_for_one_username_from_one_client_are_limited_without_locking_out_other_clients()
+    {
+        for (var i = 0; i < RateLimitedApiFactory.LoginAttemptsPerClient; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync("192.0.2.1", "pinned-user")).StatusCode);
+
+        var sameClient = await LoginAsync("192.0.2.1", "pinned-user");
+        var otherClient = await LoginAsync("192.0.2.2", "pinned-user");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, sameClient.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, otherClient.StatusCode);
+    }
+
+    /// <summary>Attempts are counted before BCrypt runs, so simultaneous guesses can't all pass the check.</summary>
+    [Fact]
+    public async Task Concurrent_attempts_cannot_race_past_the_per_client_limit()
+    {
+        var responses = await Task.WhenAll(Enumerable.Range(0, RateLimitedApiFactory.PermitLimit).Select(_ => LoginAsync("192.0.2.50", "raced-user")));
+
+        Assert.Equal(RateLimitedApiFactory.LoginAttemptsPerClient, responses.Count(r => r.StatusCode == HttpStatusCode.Unauthorized));
+        Assert.All(responses.Where(r => r.StatusCode != HttpStatusCode.Unauthorized), r => Assert.Equal(HttpStatusCode.TooManyRequests, r.StatusCode));
     }
 
     private Task<HttpResponseMessage> RefreshAsync(string clientIp)

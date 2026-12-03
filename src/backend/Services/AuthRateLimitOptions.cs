@@ -1,8 +1,8 @@
 namespace DailyChallenges.Services;
 
 /// <summary>
-/// Fixed-window, per-client limit for /api/auth/login and /api/auth/register (IPv6 clients per /64), plus a
-/// per-username limit on failed logins (config section "RateLimiting:Auth").
+/// Fixed-window, per-client limits for the auth endpoints (IPv6 clients per /64), plus per-username login attempt
+/// limits (see LoginAttemptLimiter). Config section "RateLimiting:Auth".
 /// </summary>
 public sealed class AuthRateLimitOptions
 {
@@ -26,11 +26,14 @@ public sealed class AuthRateLimitOptions
     /// </summary>
     public int RefreshPermitLimit { get; set; } = 60;
 
-    /// <summary>Failed logins allowed per username (from any client) per failed-login window.</summary>
-    public int FailedLoginLimit { get; set; } = 10;
+    /// <summary>Login attempts allowed per username from one client per login-attempt window.</summary>
+    public int LoginAttemptsPerClient { get; set; } = 10;
 
-    /// <summary>Length of one failed-login window, in minutes.</summary>
-    public int FailedLoginWindowMinutes { get; set; } = 15;
+    /// <summary>Login attempts allowed per username from all clients together per login-attempt window.</summary>
+    public int LoginAttemptsPerUsername { get; set; } = 100;
+
+    /// <summary>Length of one login-attempt window, in minutes.</summary>
+    public int LoginAttemptWindowMinutes { get; set; } = 15;
 
     public bool IsEnabledIn(IHostEnvironment environment) => Enabled ?? !environment.IsEnvironment(TestingEnvironment);
 

@@ -17,6 +17,7 @@ public sealed class RegistrationService(
     ITransactionRunner transactions,
     LevelCalculator levels,
     TimeProvider time,
+    PasswordHasher passwords,
     IOptions<AdminBootstrapOptions> adminBootstrap,
     IHostEnvironment environment) : IRegistrationService
 {
@@ -27,7 +28,7 @@ public sealed class RegistrationService(
     {
         var name = CredentialRules.ValidateUsername(username);
         CredentialRules.ValidatePassword(password);
-        var passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
+        var passwordHash = await passwords.HashAsync(password, ct);
 
         var user = await CreateUserAsync(name, passwordHash, ct);
 
