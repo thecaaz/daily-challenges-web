@@ -60,8 +60,11 @@ docker compose build
 
 ```bash
 export JWT_KEY="$(openssl rand -base64 48)"   # required; keep it stable across restarts
+export GRAFANA_ADMIN_PASSWORD="$(openssl rand -base64 24)"   # required; Grafana's admin password
 docker compose up --detach --build
 ```
+
+- **Observability:** the `observability` service ([grafana/otel-lgtm](https://github.com/grafana/docker-otel-lgtm)) stores the backend's logs, metrics and traces for 14 days in the `telemetry_data` volume. Grafana listens only on `127.0.0.1:3000`; from another machine, open an SSH tunnel (`ssh -L 3000:localhost:3000 <server>`) and browse to `http://localhost:3000` (user `admin`). Dashboards saved as JSON in [observability/dashboards/](observability/dashboards/) are loaded into the "Daily Challenges" folder. Health endpoints: `/api/health/live` and `/api/health/ready` (backend, also through the frontend), `/health/live` and `/health/ready` (frontend). No personal data is exported: user, friend and league routes keep only their route template, and client addresses, user ids and SQL parameter values are dropped.
 
 - **Upgrading an existing deployment:** the backend container now runs as a non-root user (uid 1654), so a database volume created by an older image must be handed over once before starting the new image:
 
