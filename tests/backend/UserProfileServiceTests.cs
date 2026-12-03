@@ -16,7 +16,6 @@ public class UserProfileServiceTests
     private const int OtherViewerId = 99;
     private const int UnknownUserId = 404;
     private const int TopGames = 10;
-    private const int FewerTopGames = 5;
     private const int GameA = 1;
     private const int GameB = 2;
     private static readonly DateTime Now = new(2026, 6, 15, 10, 0, 0, DateTimeKind.Utc);
@@ -147,14 +146,30 @@ public class UserProfileServiceTests
     }
 
     [Fact]
-    public async Task GetProfileAsync_caches_each_top_games_size_separately()
+    public async Task GetProfileAsync_serves_smaller_sizes_trimmed_from_one_cached_profile()
     {
         var sut = Build(History());
 
-        await sut.Service.GetProfileAsync(OwnerId, TopGames, Viewer(OwnerId), CancellationToken.None);
-        await sut.Service.GetProfileAsync(OwnerId, FewerTopGames, Viewer(OwnerId), CancellationToken.None);
+        var full = await sut.Service.GetProfileAsync(OwnerId, TopGames, Viewer(OwnerId), CancellationToken.None);
+        var one = await sut.Service.GetProfileAsync(OwnerId, 1, Viewer(OwnerId), CancellationToken.None);
+        var again = await sut.Service.GetProfileAsync(OwnerId, TopGames, Viewer(OwnerId), CancellationToken.None);
 
-        sut.Profiles.Verify(r => r.GetByIdAsync(OwnerId, It.IsAny<CancellationToken>()), Times.Exactly(2));
+        Assert.Single(one!.TopGames);
+        Assert.Equal(full!.TopGames.Count, again!.TopGames.Count);
+        sut.Profiles.Verify(r => r.GetByIdAsync(OwnerId, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetProfileAsync_builds_every_size_over_ten_once_at_the_largest_size()
+    {
+        var sut = Build(History());
+
+        await sut.Service.GetProfileAsync(OwnerId, 11, Viewer(OwnerId), CancellationToken.None);
+        await sut.Service.GetProfileAsync(OwnerId, 37, Viewer(OwnerId), CancellationToken.None);
+        await sut.Service.GetProfileAsync(OwnerId, 50, Viewer(OwnerId), CancellationToken.None);
+
+        sut.Profiles.Verify(r => r.GetByIdAsync(OwnerId, It.IsAny<CancellationToken>()), Times.Once);
+        sut.Profiles.Verify(r => r.GetMostPlayedGamesAsync(OwnerId, 50, It.IsAny<IReadOnlyCollection<int>?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
