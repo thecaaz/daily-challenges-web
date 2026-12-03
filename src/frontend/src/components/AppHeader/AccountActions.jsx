@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react'
+import React, { Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Box, Typography, IconButton } from '@mui/material'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
@@ -9,9 +9,10 @@ import AppButton from '../ui/AppButton'
 import NotificationBell from '../NotificationBell'
 import { useAuth } from '../../contexts/AuthContext'
 import { useThemeMode } from '../../contexts/ThemeContext'
+import lazyOrNothing from '../../utils/lazyOrNothing'
 
 /** Loaded on first use: most visits never open it, so it stays out of the initial bundle. */
-const ChangePasswordDialog = lazy(() => import('./ChangePasswordDialog'))
+const ChangePasswordDialog = lazyOrNothing(() => import('./ChangePasswordDialog'))
 
 const profileLinkSx = { textDecoration: 'none', color: 'inherit', mx: 1, display: { xs: 'none', md: 'block' } }
 /** Phones get an icon-only logout button so the header fits. */
