@@ -42,8 +42,7 @@ public sealed class AdminUserService(
         var effective = adjustment with { Reason = adjustment.Reason ?? DefaultXpAdjustmentReason };
         await transactions.RunAsync(() => xp.AdjustXpAsync(effective, ct), ct);
 
-        logger.LogInformation("Admin {AdminId} adjusted XP of user {UserId} by {Delta} ({Reason})",
-            effective.AdminUserId, effective.UserId, effective.Delta, effective.Reason);
+        logger.LogInformation("An admin adjusted the XP of a user by {Delta}", effective.Delta);
 
         await achievements.CheckAndAwardAsync(effective.UserId, AchievementTrigger.LevelUp);
 
@@ -65,7 +64,7 @@ public sealed class AdminUserService(
         user.TokenVersion++;
         await users.UpdateAsync(user, ct);
 
-        logger.LogInformation("Admin {AdminId} reset the password of user {UserId}", requestingAdminId, userId);
+        logger.LogInformation("An admin reset the password of a user");
     }
 
     private async Task<User> GetExistingUserAsync(int userId, CancellationToken ct) =>

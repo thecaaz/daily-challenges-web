@@ -23,8 +23,8 @@ public sealed class AdminUserDeletionService(
         var summary = await transactions.RunAsync(() => DeleteWithDependentsAsync(userId, ct), ct);
 
         logger.LogInformation(
-            "Admin {AdminId} deleted user {UserId} ({FriendRequests} friend requests, {Invitations} invitations, {Leagues} owned leagues handled)",
-            requestingAdminId, userId, summary.FriendRequests, summary.Invitations, summary.OwnedLeagues);
+            "An admin deleted a user ({FriendRequests} friend requests, {Invitations} invitations, {Leagues} owned leagues handled)",
+            summary.FriendRequests, summary.Invitations, summary.OwnedLeagues);
     }
 
     private async Task<DeletionSummary> DeleteWithDependentsAsync(int userId, CancellationToken ct)
@@ -63,12 +63,12 @@ public sealed class AdminUserDeletionService(
         if (heir == null)
         {
             accounts.RemoveLeague(league);
-            logger.LogInformation("League {LeagueId} deleted with its only member, user {UserId}", league.Id, userId);
+            logger.LogInformation("League {LeagueId} deleted with its only member, the deleted user", league.Id);
             return;
         }
 
         league.OwnerId = heir.UserId;
         heir.Role = LeagueRole.Owner;
-        logger.LogInformation("League {LeagueId} transferred from deleted user {UserId} to user {NewOwnerId}", league.Id, userId, heir.UserId);
+        logger.LogInformation("League {LeagueId} transferred from the deleted user to another member", league.Id);
     }
 }

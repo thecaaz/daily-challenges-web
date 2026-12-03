@@ -45,7 +45,7 @@ public sealed class SubmissionCreationService(
         }
         catch (DbUpdateException ex)
         {
-            logger.LogError(ex, "Error creating submission for game {GameId} by user {UserId}", draft.GameId, draft.UserId);
+            logger.LogError(ex, "Error creating submission for game {GameId}", draft.GameId);
             throw;
         }
     }

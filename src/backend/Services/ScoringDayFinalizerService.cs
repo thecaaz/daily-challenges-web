@@ -44,9 +44,9 @@ public sealed class ScoringDayFinalizerService(
             return;
         }
 
-        logger.LogInformation("Finalized scoring day {Day} for game {GameName} (id={GameId}) — winner: {Winner}, {Count} notifications created",
+        logger.LogInformation("Finalized scoring day {Day} for game {GameName} (id={GameId}) — has winner: {HasWinner}, {Count} notifications created",
             ScoringDayCalculator.FormatScoringDay(day), game.Name, gameId,
-            outcome.WinnerName ?? outcome.WinnerUserId?.ToString() ?? "none",
+            outcome.WinnerUserId.HasValue,
             outcome.NotificationCount);
 
         await CheckWinnerAchievementsAsync(outcome.WinnerUserId);
