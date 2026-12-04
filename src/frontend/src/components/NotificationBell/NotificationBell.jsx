@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { IconButton, Badge, Popover, List, Typography, Box, Divider } from '@mui/material'
 import NotificationsIcon from '@mui/icons-material/Notifications'
 import AppButton from '../ui/AppButton'

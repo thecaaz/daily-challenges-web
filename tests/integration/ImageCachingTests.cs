@@ -122,9 +122,22 @@ public class ImageCachingTests : IClassFixture<HiddenScoresFixture>
         Assert.Equal(new byte[] { 7, 8, 9 }, await after.Content.ReadAsByteArrayAsync());
     }
 
-    private async Task<int> SeedGameWithImageAsync(byte[] image)
+    [Theory]
+    [InlineData("text/html", "application/octet-stream")]
+    [InlineData("image/svg+xml", "application/octet-stream")]
+    [InlineData("image/webp", "image/webp")]
+    public async Task Images_are_served_only_as_known_image_types(string storedType, string servedType)
     {
-        var game = new Game { Name = $"Image game {Guid.NewGuid():N}", ScreenshotData = image, ScreenshotContentType = "image/png" };
+        var id = await SeedGameWithImageAsync("<script>alert(1)</script>"u8.ToArray(), storedType);
+
+        var res = await ImageClient().GetAsync($"/api/games/{id}/image");
+
+        Assert.Equal(servedType, res.Content.Headers.ContentType?.MediaType);
+    }
+
+    private async Task<int> SeedGameWithImageAsync(byte[] image, string contentType = "image/png")
+    {
+        var game = new Game { Name = $"Image game {Guid.NewGuid():N}", ScreenshotData = image, ScreenshotContentType = contentType };
         await _fx.Factory.WithDbAsync(async db =>
         {
             db.Games.Add(game);

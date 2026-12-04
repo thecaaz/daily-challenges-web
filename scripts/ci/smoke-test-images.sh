@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Starts the backend and frontend images the way docker-compose does and checks what only a running
 # nginx can show: the config loads, the app and API are reachable through the proxy, text responses
-# are gzip-compressed for clients that accept it, and the cache headers are unchanged.
+# are gzip-compressed for clients that accept it, the cache headers are unchanged and the security
+# headers are sent.
 #
 # Usage: scripts/ci/smoke-test-images.sh <backend-image> <frontend-image>
 set -euo pipefail
@@ -78,6 +79,11 @@ expect "app bundle varies by Accept-Encoding" '^vary: accept-encoding' "${GZIP[@
 expect_not "clients without gzip get it uncompressed" '^content-encoding' "$BASE_URL$ENTRY_SCRIPT"
 expect "API JSON is gzip-compressed through the proxy" '^content-encoding: gzip' "${GZIP[@]}" "$BASE_URL/api/achievements"
 expect "API answers through the proxy" '^HTTP/[0-9.]+ 200' "$BASE_URL/api/achievements"
+expect "index.html has a strict script policy" "^content-security-policy: default-src 'self'; script-src 'self';" "$BASE_URL/"
+expect "the app may not be framed" "^content-security-policy: .*frame-ancestors 'none'" "$BASE_URL/"
+expect "API responses carry the security headers too" '^content-security-policy:' "$BASE_URL/api/achievements"
+expect "HSTS is sent" '^strict-transport-security: max-age=' "$BASE_URL/"
+expect "the theme script is a file, not inline" '^HTTP/[0-9.]+ 200' "$BASE_URL/theme-init.js"
 
 if (( FAILURES > 0 )); then
   echo "$FAILURES smoke check(s) failed"

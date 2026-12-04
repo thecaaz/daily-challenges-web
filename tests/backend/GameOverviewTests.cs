@@ -31,7 +31,7 @@ public class GameOverviewTests
         NullLogger<GameQueryService>.Instance);
 
     [Fact]
-    public async Task GetOverviewAsync_PartsFail_ReportsEachFailedPartAndFallsBack()
+    public async Task GetOverviewAsync_PartsFail_ReportsEachFailedPartWithoutItsExceptionMessageAndFallsBack()
     {
         _submissionQueries.Setup(q => q.GetAvailableDatesAsync(GameId, It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("dates broke"));
         _submissionQueries.Setup(q => q.HasUserSubmittedForLatestAsync(GameId, It.IsAny<ClaimsPrincipal?>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException("check broke"));
@@ -42,8 +42,8 @@ public class GameOverviewTests
         Assert.False(overview.HasSubmittedForLatest);
         Assert.NotNull(overview.Errors);
         Assert.Collection(overview.Errors!,
-            e => { Assert.Equal("availableDates", e.Part); Assert.Equal("dates broke", e.Message); },
-            e => { Assert.Equal("hasSubmitted", e.Part); Assert.Equal("check broke", e.Message); });
+            e => { Assert.Equal("availableDates", e.Part); Assert.Equal("Could not load availableDates.", e.Message); },
+            e => { Assert.Equal("hasSubmitted", e.Part); Assert.Equal("Could not load hasSubmitted.", e.Message); });
     }
 
     [Fact]

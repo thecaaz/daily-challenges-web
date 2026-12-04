@@ -129,7 +129,7 @@ describe('api.js request handling', () => {
       const first = api.post('/a')
       const second = api.post('/b')
       await vi.waitFor(() => expect(apiAdapter).toHaveBeenCalledTimes(2))
-      refresh.reject(httpError({}, 500))
+      refresh.reject(httpError({}, 401))
 
       await expect(first).rejects.toMatchObject({ config: expect.objectContaining({ url: '/a' }) })
       await expect(second).rejects.toMatchObject({ config: expect.objectContaining({ url: '/b' }) })

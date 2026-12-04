@@ -1,7 +1,7 @@
 import { api } from './clients'
 import { setAccessToken, withBearer } from './accessToken'
 import { refreshSession } from './sessionRefresh'
-import { isUnauthorizedError } from './httpStatus'
+import { isRetryLaterError, isUnauthorizedError } from './httpStatus'
 
 /** Fired on window when the session can't be refreshed; AuthContext clears the user. */
 export const AUTH_EXPIRED_EVENT = 'auth:expired'
@@ -17,7 +17,8 @@ let waitingRequests = []
  * Response error interceptor: on a 401 refreshes the session once and retries
  * the request with the new token; requests failing meanwhile wait for that
  * refresh. When the refresh fails the token is cleared and
- * AUTH_EXPIRED_EVENT fires.
+ * AUTH_EXPIRED_EVENT fires, unless it failed only for now (rate limited,
+ * server error, offline): the session is kept and the request just fails.
  */
 export async function refreshOnUnauthorized(error) {
   const request = error.config
@@ -30,13 +31,13 @@ export async function refreshOnUnauthorized(error) {
 const canRefreshFor = (error, request) =>
   isUnauthorizedError(error) && !request._retry && !NO_REFRESH_URL.test(request.url || '')
 
-/** Waits for the refresh in flight; on failure surfaces this request's own 401. */
+/** Waits for the refresh in flight; on failure surfaces the error to report (see failureFor). */
 const retryAfterRefreshInFlight = (request, error) =>
   new Promise((resolve, reject) => {
     waitingRequests.push({ resolve, reject })
   }).then(
     token => retryWithToken(request, token),
-    () => Promise.reject(error)
+    refreshError => Promise.reject(failureFor(error, refreshError))
   )
 
 const refreshAndRetry = async (request, error) => {
@@ -47,9 +48,8 @@ const refreshAndRetry = async (request, error) => {
     resolveWaitingRequests(newToken)
   } catch (refreshError) {
     rejectWaitingRequests(refreshError)
-    setAccessToken(null)
-    notifyAuthExpired()
-    return Promise.reject(error)
+    if (!isRetryLaterError(refreshError)) endSession()
+    return Promise.reject(failureFor(error, refreshError))
   } finally {
     isRefreshing = false
   }
@@ -66,6 +66,17 @@ const resolveWaitingRequests = (token) => {
 const rejectWaitingRequests = (error) => {
   waitingRequests.forEach(waiting => waiting.reject(error))
   waitingRequests = []
+}
+
+/**
+ * The request's own 401 when the session is over; the refresh's error when it failed only for now, so callers
+ * that treat a 401 as "logged out" (e.g. fetchMe) don't drop a session that still exists.
+ */
+const failureFor = (requestError, refreshError) => (isRetryLaterError(refreshError) ? refreshError : requestError)
+
+const endSession = () => {
+  setAccessToken(null)
+  notifyAuthExpired()
 }
 
 const notifyAuthExpired = () => {

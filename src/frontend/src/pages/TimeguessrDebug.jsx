@@ -1,6 +1,7 @@
 import React, { useRef } from 'react'
 import { Box, Typography } from '@mui/material'
 import AppButton from '../components/ui/AppButton'
+import { IFRAME_SANDBOX, ORIGIN_ONLY_REFERRER } from '../components/ui/GameIframePlayer'
 import { useScoreCapture } from '../hooks/useScoreCapture'
 import useObjectUrl from '../hooks/useObjectUrl'
 import { imageFrame } from '../styles/tokens'
@@ -25,6 +26,8 @@ export default function TimeguessrDebug() {
           src={GAME_URL}
           style={{ width: '100%', height: 800, border: 0 }}
           title="Timeguessr"
+          sandbox={IFRAME_SANDBOX}
+          referrerPolicy={ORIGIN_ONLY_REFERRER}
         />
       </Box>
       {captureError && <Typography color="error" sx={{ mt: 1 }}>Capture failed: {captureError}</Typography>}

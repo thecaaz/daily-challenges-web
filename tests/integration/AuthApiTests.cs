@@ -291,6 +291,65 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Admin_password_reset_ends_existing_access_tokens_immediately()
+    {
+        await RegisterAsync("reset-access-user");
+        var (accessToken, _, userId) = await LoginAsync("reset-access-user");
+
+        await ResetPasswordAsAdminAsync(userId);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(accessToken)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Access_token_with_an_admin_role_the_user_no_longer_has_is_rejected()
+    {
+        var demoted = await SeedUserAsync("demoted-admin", isAdmin: false);
+        var staleAdminToken = TestAuth.CreateToken(_factory.Services, demoted.Id, "demoted-admin", isAdmin: true);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(staleAdminToken)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Rejected_tokens_get_no_error_details_in_the_challenge()
+    {
+        var jwt = _factory.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
+        var expired = TestAuth.CreateToken(jwt, 1, "anyone", lifetime: TimeSpan.FromHours(-1));
+
+        var res = await ChangePasswordAsync(expired, Password, "changed-pass-1");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, res.StatusCode);
+        var challenge = Assert.Single(res.Headers.WwwAuthenticate);
+        Assert.Equal("Bearer", challenge.Scheme);
+        Assert.Null(challenge.Parameter);
+    }
+
+    private Task<HttpResponseMessage> MeAsync(string accessToken)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        request.Headers.Authorization = new("Bearer", accessToken);
+        return Client().SendAsync(request);
+    }
+
+    [Fact]
+    public async Task A_deleted_users_refresh_token_does_not_fit_a_new_account_that_reuses_the_id()
+    {
+        await RegisterAsync("gone-user");
+        var (_, oldSession, oldId) = await LoginAsync("gone-user");
+        await _factory.WithDbAsync(async db =>
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM Users WHERE Id = {oldId}");
+            await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE sqlite_sequence SET seq = {oldId - 1} WHERE name = 'Users'");
+        });
+
+        await RegisterAsync("new-owner");
+        var (_, _, newId) = await LoginAsync("new-owner");
+
+        Assert.Equal(oldId, newId);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(oldSession)).StatusCode);
+    }
+
+    [Fact]
     public async Task Admin_password_reset_rejects_the_old_password()
     {
         await RegisterAsync("reset-old-user");
@@ -314,6 +373,12 @@ public class AuthApiTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, (await RefreshAsync(fresh)).StatusCode);
     }
 
+    private async Task<HttpClient> SeedAdminClientAsync(string username)
+    {
+        var admin = await SeedUserAsync(username, isAdmin: true);
+        return _factory.CreateAuthenticatedClient(admin.Id, username, isAdmin: true);
+    }
+
     private async Task<User> SeedUserAsync(string username, bool isAdmin = false)
     {
         var user = new User { Username = username, PasswordHash = "x", IsAdmin = isAdmin };
@@ -329,7 +394,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     public async Task Admin_password_reset_of_another_admin_is_forbidden()
     {
         var otherAdmin = await SeedUserAsync("other-admin", isAdmin: true);
-        var admin = _factory.CreateAuthenticatedClient(userId: 900_002, username: "acting-admin", isAdmin: true);
+        var admin = await SeedAdminClientAsync("acting-admin-other");
 
         var forbidden = await admin.PostAsJsonAsync($"/api/admin/users/{otherAdmin.Id}/password", new { newPassword = "long-enough-1" });
 
@@ -341,7 +406,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     public async Task Admin_password_reset_rejects_a_too_short_password()
     {
         var plain = await SeedUserAsync("plain-target");
-        var admin = _factory.CreateAuthenticatedClient(userId: 900_002, username: "acting-admin", isAdmin: true);
+        var admin = await SeedAdminClientAsync("acting-admin-short");
 
         var tooShort = await admin.PostAsJsonAsync($"/api/admin/users/{plain.Id}/password", new { newPassword = "short" });
 
@@ -349,20 +414,69 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Admin_may_reset_their_own_password_which_ends_their_sessions()
+    public async Task Admin_cannot_reset_their_own_password_without_the_current_one()
     {
         var selfAdmin = await SeedUserAsync("self-admin", isAdmin: true);
         var self = _factory.CreateAuthenticatedClient(userId: selfAdmin.Id, username: "self-admin", isAdmin: true);
 
         var res = await self.PostAsJsonAsync($"/api/admin/users/{selfAdmin.Id}/password", new { newPassword = "long-enough-1" });
 
-        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
         await _factory.WithDbAsync(async db =>
+            Assert.Equal(0, (await db.Users.AsNoTracking().SingleAsync(u => u.Id == selfAdmin.Id)).TokenVersion));
+    }
+
+    [Fact]
+    public async Task Password_change_ends_other_sessions_and_returns_a_working_one()
+    {
+        await RegisterAsync("changer");
+        var (oldAccess, otherSession, _) = await LoginAsync("changer");
+
+        var res = await ChangePasswordAsync(oldAccess, Password, "changed-pass-1");
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var newAccess = (await ReadJsonAsync(res)).GetProperty("accessToken").GetString()!;
+        Assert.NotNull(RefreshCookie.ValueFrom(res));
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(newAccess)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await MeAsync(oldAccess)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(otherSession)).StatusCode);
+        await LoginAsync("changer", "changed-pass-1");
+    }
+
+    [Fact]
+    public async Task Password_change_with_a_wrong_current_password_is_400_and_changes_nothing()
+    {
+        await RegisterAsync("wrong-current");
+        var (access, _, _) = await LoginAsync("wrong-current");
+
+        var res = await ChangePasswordAsync(access, "not-my-password", "changed-pass-1");
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await MeAsync(access)).StatusCode);
+        await LoginAsync("wrong-current");
+    }
+
+    [Fact]
+    public async Task Password_change_rejects_a_too_short_new_password_and_anonymous_callers()
+    {
+        await RegisterAsync("short-new");
+        var (access, _, _) = await LoginAsync("short-new");
+
+        var tooShort = await ChangePasswordAsync(access, Password, "short");
+        var anonymous = await Client().PostAsJsonAsync("/api/auth/password", new { currentPassword = Password, newPassword = "changed-pass-1" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooShort.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+    }
+
+    private Task<HttpResponseMessage> ChangePasswordAsync(string accessToken, string currentPassword, string newPassword)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/password")
         {
-            var stored = await db.Users.AsNoTracking().SingleAsync(u => u.Id == selfAdmin.Id);
-            Assert.Equal(1, stored.TokenVersion);
-            Assert.True(BCrypt.Net.BCrypt.Verify("long-enough-1", stored.PasswordHash));
-        });
+            Content = JsonContent.Create(new { currentPassword, newPassword })
+        };
+        request.Headers.Authorization = new("Bearer", accessToken);
+        return Client().SendAsync(request);
     }
 
     [Fact]
@@ -373,7 +487,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
             db.Users.Add(new User { Username = "MixedCaseSearch", PasswordHash = "x" });
             await db.SaveChangesAsync();
         });
-        var admin = _factory.CreateAuthenticatedClient(userId: 900_003, isAdmin: true);
+        var admin = await SeedAdminClientAsync("search-admin");
 
         var json = await ReadJsonAsync(await admin.GetAsync("/api/admin/users?search=mixedcases"));
 
@@ -382,12 +496,13 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Expired_revoked_tokens_are_purged()
+    public async Task Expired_revoked_tokens_are_purged_once_outside_the_refresh_clock_skew()
     {
         await _factory.WithDbAsync(async db =>
         {
             db.RevokedRefreshTokens.AddRange(
                 new RevokedRefreshToken { Jti = "expired-jti", ExpiresAt = DateTime.UtcNow.AddDays(-1) },
+                new RevokedRefreshToken { Jti = "within-skew-jti", ExpiresAt = DateTime.UtcNow.AddSeconds(-5) },
                 new RevokedRefreshToken { Jti = "live-jti", ExpiresAt = DateTime.UtcNow.AddDays(1) });
             await db.SaveChangesAsync();
         });
@@ -399,6 +514,7 @@ public class AuthApiTests : IClassFixture<ApiFactory>
         await _factory.WithDbAsync(async db =>
         {
             Assert.False(await db.RevokedRefreshTokens.AnyAsync(t => t.Jti == "expired-jti"));
+            Assert.True(await db.RevokedRefreshTokens.AnyAsync(t => t.Jti == "within-skew-jti"));
             Assert.True(await db.RevokedRefreshTokens.AnyAsync(t => t.Jti == "live-jti"));
         });
     }

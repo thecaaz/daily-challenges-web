@@ -1,3 +1,4 @@
+using DailyChallenges.Services;
 using System.Net;
 using System.Net.Http.Json;
 using DailyChallenges.Data;
@@ -220,6 +221,53 @@ public class LeaguesAndSocialTests
         Assert.Equal(3, await factory.QueryDbAsync(db => db.LeagueMembers.CountAsync(m => m.LeagueId == leagueId)));
         var notifications = await factory.QueryDbAsync(db => db.Notifications.Where(n => n.Type == "league_joined").Select(n => n.ActorUserId).ToListAsync());
         Assert.Equal(new int?[] { ids[1], ids[2] }, notifications.OrderBy(x => x));
+    }
+
+    [Fact]
+    public async Task League_detail_lists_only_pending_invitations_and_links_are_capped()
+    {
+        using var factory = new FixedClockApiFactory();
+        var ids = await SeedUsersAsync(factory, "owner", "bob");
+        var owner = factory.CreateAuthenticatedClient(ids[0], "owner");
+        var leagueId = await CreateLeagueAsync(owner);
+        var cancelled = await InviteAsync(owner, leagueId, "bob");
+        Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"/api/leagues/invitations/{cancelled}")).StatusCode);
+        for (var i = 0; i < LeagueInvitationService.MaxActiveInviteLinks; i++)
+            await ReadSuccessJsonAsync(await owner.PostAsync($"/api/leagues/{leagueId}/invite-link", null));
+
+        var overCap = await owner.PostAsync($"/api/leagues/{leagueId}/invite-link", null);
+        var detail = await ReadSuccessJsonAsync(await owner.GetAsync($"/api/leagues/{leagueId}"));
+
+        Assert.Equal(HttpStatusCode.Conflict, overCap.StatusCode);
+        var pending = detail.GetProperty("pendingInvitations");
+        Assert.Equal(LeagueInvitationService.MaxActiveInviteLinks, pending.GetArrayLength());
+        Assert.DoesNotContain(pending.EnumerateArray(), i => i.GetProperty("id").GetInt32() == cancelled);
+    }
+
+    [Fact]
+    public async Task League_names_with_text_direction_overrides_are_refused()
+    {
+        using var factory = new FixedClockApiFactory();
+        var ids = await SeedUsersAsync(factory, "trickster");
+        var owner = factory.CreateAuthenticatedClient(ids[0], "trickster");
+
+        var res = await owner.PostAsJsonAsync("/api/leagues", new { name = "\u202Enimda morf etivni" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_user_can_own_a_limited_number_of_leagues()
+    {
+        using var factory = new FixedClockApiFactory();
+        var ids = await SeedUsersAsync(factory, "collector");
+        var owner = factory.CreateAuthenticatedClient(ids[0], "collector");
+        for (var i = 0; i < LeagueService.MaxOwnedLeagues; i++)
+            await CreateLeagueAsync(owner, $"League {i}");
+
+        var oneTooMany = await owner.PostAsJsonAsync("/api/leagues", new { name = "One too many" });
+
+        Assert.Equal(HttpStatusCode.Conflict, oneTooMany.StatusCode);
     }
 
     // ── Game summaries ────────────────────────────────────────────────────────

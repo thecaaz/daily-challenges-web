@@ -61,6 +61,17 @@ describe('api.js 401 handling', () => {
     expect(expired).toHaveBeenCalledTimes(1)
   })
 
+  it.each([[429], [503]])('keeps the session when the refresh fails with %i, failing this request with that status', async (status) => {
+    apiAdapter.mockImplementationOnce(failWith(401))
+    refreshAdapter.mockImplementation(failWith(status))
+
+    await expect(api.post('/things')).rejects.toMatchObject({ response: { status } })
+
+    expect(expired).not.toHaveBeenCalled()
+    apiAdapter.mockImplementationOnce(echoAuthorization)
+    expect((await api.post('/again')).data.ok).toBe('Bearer old-token')
+  })
+
   it('retries a refresh 401 once before the session counts as expired', async () => {
     apiAdapter.mockImplementation(failWith(401))
     refreshAdapter.mockImplementation(failWith(401))

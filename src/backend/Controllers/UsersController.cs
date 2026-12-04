@@ -14,6 +14,7 @@ public sealed class UsersController(IUserProfileService profiles, IHeadToHeadSer
     private const int MaxTopGames = 50;
 
     [HttpGet("{id}/profile")]
+    [AllowAnonymous]
     public Task<ActionResult<UserProfileDto>> GetProfile(int id, int topGames = DefaultTopGames, CancellationToken ct = default) =>
         GetProfileResultAsync(id, topGames, ct);
 
@@ -23,6 +24,7 @@ public sealed class UsersController(IUserProfileService profiles, IHeadToHeadSer
         GetProfileResultAsync(userId, topGames, ct);
 
     [HttpGet("{id}/head-to-head/{opponentId}")]
+    [AllowAnonymous]
     public async Task<ActionResult<HeadToHeadDto>> GetHeadToHead(int id, int opponentId, CancellationToken ct) =>
         Ok(await headToHead.GetHeadToHeadAsync(new HeadToHeadPair(id, opponentId), User, ct));
 

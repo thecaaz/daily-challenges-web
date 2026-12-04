@@ -1,9 +1,10 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 const mockLogout = vi.fn()
+const mockChangePassword = vi.fn()
 let mockAuthValue
 vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => mockAuthValue,
@@ -35,7 +36,7 @@ describe('GameBar', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockMode = 'light'
-    mockAuthValue = { user: player, logout: mockLogout }
+    mockAuthValue = { user: player, logout: mockLogout, changePassword: mockChangePassword }
   })
 
   afterEach(() => {
@@ -103,6 +104,37 @@ describe('GameBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'open navigation' }))
 
     expect(await screen.findByText('Friends')).toBeInTheDocument()
+  })
+
+  async function fillPasswordDialog(currentPassword, newPassword) {
+    fireEvent.click(screen.getByRole('button', { name: 'Change password' }))
+    fireEvent.change(await screen.findByLabelText('Current password'), { target: { value: currentPassword } })
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: newPassword } })
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Change password' }))
+  }
+
+  it('changes the password with the current one and closes the dialog', async () => {
+    mockChangePassword.mockResolvedValue({})
+    renderBar()
+
+    await fillPasswordDialog('old-password', 'new-password-1')
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(mockChangePassword).toHaveBeenCalledWith('old-password', 'new-password-1')
+  })
+
+  it('keeps the password dialog open with the error when the change fails or is too short', async () => {
+    mockChangePassword.mockRejectedValue({ response: { status: 400, data: { message: 'Current password is incorrect' } } })
+    renderBar()
+
+    await fillPasswordDialog('old-password', 'short')
+    expect(screen.getByText(/Password must be/)).toBeInTheDocument()
+    expect(mockChangePassword).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'new-password-1' } })
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Change password' }))
+
+    expect(await screen.findByText('Current password is incorrect')).toBeInTheDocument()
   })
 
   function gainXp(rerender) {

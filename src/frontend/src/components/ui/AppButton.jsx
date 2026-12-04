@@ -1,6 +1,6 @@
 import React from 'react'
 import { Button as MuiButton } from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink } from 'react-router'
 
 const NEW_TAB = '_blank'
 const SAFE_NEW_TAB_REL = 'noopener noreferrer'

@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 namespace DailyChallenges.Repositories;
 
 /// <summary>
-/// Reads are untracked and include both users: <see cref="UpdateAsync"/> attaches only the request itself,
-/// so the loaded Sender/Receiver users are never written back.
+/// Reads are untracked and include both users. Status changes are conditional set-based updates of the request
+/// row alone, so loaded Sender/Receiver users are never written back.
 /// </summary>
 public sealed class EfFriendRepository(AppDbContext db) : IFriendRepository
 {
@@ -60,14 +60,14 @@ public sealed class EfFriendRepository(AppDbContext db) : IFriendRepository
         return await GetSavedAsync(fr.Id, ct);
     }
 
-    /// <summary>Marks only the request itself as modified (not its Sender/Receiver graph).</summary>
-    public async Task<FriendRequest> UpdateAsync(FriendRequest fr, CancellationToken ct)
+    public async Task<bool> TryAnswerPendingAsync(int id, int receiverId, FriendRequestStatus status, DateTime nowUtc, CancellationToken ct)
     {
-        var entry = db.Entry(fr);
-        if (entry.State == EntityState.Detached) entry.State = EntityState.Modified;
-        await db.SaveChangesAsync(ct);
-        entry.State = EntityState.Detached;
-        return await GetSavedAsync(fr.Id, ct);
+        var rows = await db.FriendRequests
+            .Where(fr => fr.Id == id && fr.ReceiverId == receiverId && fr.Status == FriendRequestStatus.Pending)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(fr => fr.Status, status)
+                .SetProperty(fr => fr.UpdatedAt, nowUtc), ct);
+        return rows == 1;
     }
 
     public async Task<bool> ReopenDeclinedAsync(int id, FriendRequestDirection direction, DateTime nowUtc, CancellationToken ct)
@@ -83,14 +83,8 @@ public sealed class EfFriendRepository(AppDbContext db) : IFriendRepository
         return rows == 1;
     }
 
-    public async Task DeleteAsync(int id, CancellationToken ct)
-    {
-        var fr = await db.FriendRequests.FirstOrDefaultAsync(f => f.Id == id, ct);
-        if (fr == null) return;
-
-        db.FriendRequests.Remove(fr);
-        await db.SaveChangesAsync(ct);
-    }
+    public async Task<bool> TryDeleteAsync(int id, FriendRequestStatus expectedStatus, CancellationToken ct) =>
+        await db.FriendRequests.Where(f => f.Id == id && f.Status == expectedStatus).ExecuteDeleteAsync(ct) == 1;
 
     private IQueryable<FriendRequest> WithUsers() =>
         db.FriendRequests

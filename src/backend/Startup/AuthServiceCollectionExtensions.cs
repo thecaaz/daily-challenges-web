@@ -16,29 +16,36 @@ public static class AuthServiceCollectionExtensions
 {
     private const string RateLimitedMessage = "Too many attempts. Please wait a minute and try again.";
     private const string RateLimitDisabledPartition = "disabled";
-    private const string UnknownClientIp = "unknown";
-    private const string TestingEnvironment = "Testing";
     private const string NotAnAccessTokenMessage = "Not an access token";
+    private const string StaleSessionMessage = "Session ended";
     private const int MinPermitLimit = 1;
     private const int MinWindowSeconds = 1;
 
-    public static IServiceCollection AddSessionServices(this IServiceCollection services)
+    public static IServiceCollection AddSessionServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddOptions<AdminBootstrapOptions>().Bind(configuration.GetSection(AdminBootstrapOptions.SectionName));
         services.AddScoped<IRegistrationService, RegistrationService>();
         services.AddScoped<ILoginService, LoginService>();
         services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<IPasswordChangeService, PasswordChangeService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<SessionIssuer>();
         services.AddScoped<RefreshTokenRevocations>();
+        services.AddScoped<AccessTokenValidator>();
         services.AddScoped<ISessionRepository, EfSessionRepository>();
         services.AddSingleton<JwtTokenFactory>();
         services.AddSingleton<RefreshTokenReader>();
         services.AddSingleton<RefreshTokenCookie>();
+        services.AddSingleton<KnownDeviceCookie>();
+        services.AddSingleton<LoginAttemptLimiter>();
+        services.AddSingleton<SessionRefreshLimiter>();
+        services.AddSingleton<PasswordHasher>();
         return services;
     }
 
     /// <summary>
-    /// Binds <see cref="JwtOptions"/> (the key guard, including the Production fail-fast, lives in
+    /// Endpoints without [Authorize] or [AllowAnonymous] require an authenticated user (fallback policy), so a
+    /// new endpoint is never public by accident. Binds <see cref="JwtOptions"/> (the key guard, including the Production fail-fast, lives in
     /// <see cref="JwtOptionsValidator"/>) and configures the bearer handler from <c>IOptions&lt;JwtOptions&gt;</c>
     /// rather than reading it eagerly, so test hosts can override the Jwt settings.
     /// </summary>
@@ -60,14 +67,18 @@ public static class AuthServiceCollectionExtensions
             .Configure<IOptions<JwtOptions>>((options, jwt) =>
             {
                 options.TokenValidationParameters = BuildTokenValidationParameters(jwt.Value);
-                options.Events = new JwtBearerEvents { OnTokenValidated = RejectNonAccessTokens };
+                options.IncludeErrorDetails = false;
+                options.Events = new JwtBearerEvents { OnTokenValidated = RejectUnusableTokensAsync };
             });
 
-        services.AddAuthorization();
+        services.AddAuthorization(options => options.FallbackPolicy = options.DefaultPolicy);
         return services;
     }
 
-    /// <summary>Login/register brute-force protection: a fixed window per client IP, answered with 429 and a JSON message.</summary>
+    /// <summary>
+    /// Login/register brute-force protection: a fixed window per client (see <see cref="ClientAddressPartition"/>),
+    /// answered with 429 and a JSON message. The per-username login attempt limits are <see cref="LoginAttemptLimiter"/>.
+    /// </summary>
     public static IServiceCollection AddAuthRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<AuthRateLimitOptions>().Bind(configuration.GetSection(AuthRateLimitOptions.SectionName));
@@ -75,7 +86,8 @@ public static class AuthServiceCollectionExtensions
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = WriteRateLimitedResponseAsync;
-            options.AddPolicy(AuthRateLimitOptions.PolicyName, GetAuthPartition);
+            options.AddPolicy(AuthRateLimitOptions.PolicyName, context => GetClientPartition(context, settings => settings.PermitLimit));
+            options.AddPolicy(AuthRateLimitOptions.RefreshPolicyName, context => GetClientPartition(context, settings => settings.RefreshPermitLimit));
         });
         return services;
     }
@@ -94,13 +106,20 @@ public static class AuthServiceCollectionExtensions
 
     /// <summary>
     /// Only access tokens authenticate API calls. Refresh tokens (and tokens issued before token_use existed)
-    /// are rejected; the client then refreshes or logs in again.
+    /// are rejected, and so are access tokens of an ended session (see <see cref="AccessTokenValidator"/>);
+    /// the client then refreshes or logs in again.
     /// </summary>
-    private static Task RejectNonAccessTokens(TokenValidatedContext context)
+    private static async Task RejectUnusableTokensAsync(TokenValidatedContext context)
     {
         if (context.Principal?.FindFirst(TokenClaims.TokenUse)?.Value != TokenClaims.Access)
+        {
             context.Fail(NotAnAccessTokenMessage);
-        return Task.CompletedTask;
+            return;
+        }
+
+        var validator = context.HttpContext.RequestServices.GetRequiredService<AccessTokenValidator>();
+        if (!await validator.IsCurrentAsync(context.Principal, context.HttpContext.RequestAborted))
+            context.Fail(StaleSessionMessage);
     }
 
     private static async ValueTask WriteRateLimitedResponseAsync(OnRejectedContext context, CancellationToken ct)
@@ -110,17 +129,20 @@ public static class AuthServiceCollectionExtensions
         await context.HttpContext.Response.WriteAsJsonAsync(new { message = RateLimitedMessage }, ct);
     }
 
-    /// <summary>Enabled unless configured otherwise, except in the Testing environment.</summary>
-    private static RateLimitPartition<string> GetAuthPartition(HttpContext httpContext)
+    /// <summary>
+    /// A fixed window per client and policy (each policy keeps its own partitions). Enabled unless configured
+    /// otherwise, except in the Testing environment.
+    /// </summary>
+    private static RateLimitPartition<string> GetClientPartition(HttpContext httpContext, Func<AuthRateLimitOptions, int> permitLimit)
     {
         var cfg = httpContext.RequestServices.GetRequiredService<IOptions<AuthRateLimitOptions>>().Value;
-        var isEnabled = cfg.Enabled ?? !httpContext.RequestServices.GetRequiredService<IHostEnvironment>().IsEnvironment(TestingEnvironment);
-        if (!isEnabled) return RateLimitPartition.GetNoLimiter(RateLimitDisabledPartition);
+        if (!cfg.IsEnabledIn(httpContext.RequestServices.GetRequiredService<IHostEnvironment>()))
+            return RateLimitPartition.GetNoLimiter(RateLimitDisabledPartition);
 
-        var clientIp = httpContext.Connection.RemoteIpAddress?.ToString() ?? UnknownClientIp;
-        return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
+        var client = ClientAddressPartition.KeyFor(httpContext.Connection.RemoteIpAddress);
+        return RateLimitPartition.GetFixedWindowLimiter(client, _ => new FixedWindowRateLimiterOptions
         {
-            PermitLimit = Math.Max(MinPermitLimit, cfg.PermitLimit),
+            PermitLimit = Math.Max(MinPermitLimit, permitLimit(cfg)),
             Window = TimeSpan.FromSeconds(Math.Max(MinWindowSeconds, cfg.WindowSeconds)),
             QueueLimit = 0,
             AutoReplenishment = true

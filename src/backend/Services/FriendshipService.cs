@@ -51,6 +51,7 @@ public sealed class FriendshipService(
         if (friendship is null || friendship.Status != FriendRequestStatus.Accepted)
             throw new NotFoundException(FriendshipNotFoundMessage);
 
-        await friends.DeleteAsync(friendship.Id, ct);
+        if (!await friends.TryDeleteAsync(friendship.Id, FriendRequestStatus.Accepted, ct))
+            throw new NotFoundException(FriendshipNotFoundMessage);
     }
 }

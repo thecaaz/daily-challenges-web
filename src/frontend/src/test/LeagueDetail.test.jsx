@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 // Stable identities, like the real (memoized) providers.
 const mockAuthValue = { user: { id: 1, username: 'me' }, loading: false, fetchMe: vi.fn() }
@@ -91,7 +91,7 @@ describe('LeagueDetail page', () => {
     mockDelete.mockReset()
     mockPatch.mockReset()
     mockSnackbarValue.showSnackbar.mockReset()
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.stubGlobal('confirm', vi.fn().mockReturnValue(true))
   })
 
   it('shows owner actions and the invitations tab to the owner', async () => {

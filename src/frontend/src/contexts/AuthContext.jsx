@@ -1,19 +1,36 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import api, { refreshSessionWithUser, setAccessToken, AUTH_EXPIRED_EVENT } from '../api'
 import { extractAccessToken } from '../api/accessToken'
-import { isUnauthorizedError } from '../api/httpStatus'
+import { isRetryLaterError, isUnauthorizedError } from '../api/httpStatus'
 import Loading from '../components/ui/Loading'
 
 const AuthContext = createContext()
 
-/**
- * Resolves to the restored session (`{ user }`, user null when the response had none), or null when the
- * refresh cookie holds no session. Never rejects.
- */
-const restoreSession = () => refreshSessionWithUser().then(session => ({ user: session?.user ?? null }), () => null)
+/** Waits before each new try of a restore that failed only for now (rate limited, server error, offline). */
+export const RESTORE_RETRY_DELAYS_MS = [1000, 2000, 4000]
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 /**
- * Provides `{ user, loading, login, register, logout, fetchMe }`.
+ * Resolves to the restored session (`{ user }`, user null when the response had none), or null when the
+ * refresh cookie holds no session. A failure that says nothing about the session is retried a few times
+ * first, so a busy server doesn't show a signed-in user as logged out. Never rejects.
+ */
+async function restoreSession() {
+  for (const delay of [0, ...RESTORE_RETRY_DELAYS_MS]) {
+    if (delay) await sleep(delay)
+    try {
+      const session = await refreshSessionWithUser()
+      return { user: session?.user ?? null }
+    } catch (error) {
+      if (!isRetryLaterError(error)) return null
+    }
+  }
+  return null
+}
+
+/**
+ * Provides `{ user, loading, login, register, logout, changePassword, fetchMe }`.
  *
  * Children render only after the session was restored from the refresh
  * cookie, so the first requests are already authenticated. The refresh and
@@ -21,7 +38,8 @@ const restoreSession = () => refreshSessionWithUser().then(session => ({ user: s
  * not (`adoptUser`). `fetchMe` treats only a 401 as "not logged in": any
  * other failure (network blip, 5xx) keeps the current user so a transient
  * error doesn't log anyone out. `logout` always drops the local session,
- * even if the server call failed.
+ * even if the server call failed. `changePassword` ends every other session
+ * and switches to the new one the server returns.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -51,13 +69,22 @@ export function AuthProvider({ children }) {
   const loading = useRestoredSession(adoptUser)
   useAuthExpiredListener(clearSession)
 
+  const adoptSession = useCallback(async (session) => {
+    const token = extractAccessToken(session)
+    if (token) setAccessToken(token)
+    await adoptUser(session?.user)
+    return session
+  }, [adoptUser])
+
   const login = useCallback(async (username, password) => {
     const response = await api.post('/auth/login', { username, password })
-    const token = extractAccessToken(response.data)
-    if (token) setAccessToken(token)
-    await adoptUser(response.data?.user)
-    return response.data
-  }, [adoptUser])
+    return adoptSession(response.data)
+  }, [adoptSession])
+
+  const changePassword = useCallback(async (currentPassword, newPassword) => {
+    const response = await api.post('/auth/password', { currentPassword, newPassword })
+    return adoptSession(response.data)
+  }, [adoptSession])
 
   const register = useCallback(async (username, password) => {
     const response = await api.post('/auth/register', { username, password })
@@ -73,8 +100,8 @@ export function AuthProvider({ children }) {
   }, [clearSession])
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, fetchMe }),
-    [user, loading, login, register, logout, fetchMe]
+    () => ({ user, loading, login, register, logout, changePassword, fetchMe }),
+    [user, loading, login, register, logout, changePassword, fetchMe]
   )
 
   return (

@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 
 const admin = { id: 1, username: 'root', isAdmin: true }
 const mockAuthValue = { user: admin, loading: false }
@@ -75,6 +75,14 @@ describe('AdminUsers', () => {
     expect(within(rowFor('bob')).getByRole('button', { name: 'Delete' })).toBeInTheDocument()
     expect(within(rowFor('eve')).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
     expect(within(rowFor('root')).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+  })
+
+  it('offers Set Password only for non-admin accounts', async () => {
+    renderPage()
+    await screen.findByText('bob')
+
+    expect(within(rowFor('bob')).getByRole('button', { name: 'Set Password' })).toBeInTheDocument()
+    expect(within(rowFor('eve')).queryByRole('button', { name: 'Set Password' })).not.toBeInTheDocument()
   })
 
   it('shows "No users found." for an empty result', async () => {

@@ -3,6 +3,7 @@ import api from '../api'
 import { useAuth } from '../contexts/AuthContext'
 import useLatestRequest from './useLatestRequest'
 import { isNotFoundError } from '../api/httpStatus'
+import apiPath from '../api/apiPath'
 
 /**
  * Loads a game's overview (game, available dates, whether the current user has
@@ -44,7 +45,7 @@ export default function useGame(gameId) {
     }
 
     try {
-      const response = await api.get(`/games/${gameId}/overview?include=availableDates,hasSubmitted`)
+      const response = await api.get(apiPath`/games/${gameId}/overview?include=availableDates,hasSubmitted`)
       if (!isLatest()) return
       const overview = response?.data || {}
       if (!overview.game) {

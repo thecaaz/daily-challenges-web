@@ -207,8 +207,6 @@ namespace DailyChallenges.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InviteeId");
-
                     b.HasIndex("InviterId");
 
                     b.HasIndex("LeagueId");
@@ -216,6 +214,8 @@ namespace DailyChallenges.Migrations
                     b.HasIndex("Token")
                         .IsUnique()
                         .HasFilter("[Token] IS NOT NULL");
+
+                    b.HasIndex("InviteeId", "Status");
 
                     b.HasIndex("LeagueId", "InviteeId")
                         .IsUnique()

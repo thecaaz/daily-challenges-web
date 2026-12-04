@@ -65,6 +65,8 @@ Backend listens on `:5000`, sets `SQLITE_PATH` env var to locate the DB. A named
 
 `docker-compose.yml` is local-only and needs no settings: it runs the backend in Development, which uses the dev-only key in `src/backend/appsettings.Development.json` (`dotnet run` picks the same profile from `src/backend/Properties/launchSettings.json`). Deployments use their own compose file; there `Jwt__Key` must be a strong secret (≥ 32 chars, e.g. `openssl rand -base64 48`), or the backend refuses to start in Production. The compose file also starts Grafana with Prometheus, Loki and Tempo (`grafana/otel-lgtm`) at `http://localhost:3000`.
 
+On a fresh database, set `ADMIN_USERNAME` (`Admin__BootstrapUsername`): the account registered with that username becomes admin while there is none. In Production nobody becomes admin without it; elsewhere the first account does.
+
 ## Architecture pointers
 
 - `src/backend/Program.cs` — composition root; calls the extension methods in `src/backend/Startup/` (DI registration per feature, auth setup, middleware pipeline, DB migration on startup)

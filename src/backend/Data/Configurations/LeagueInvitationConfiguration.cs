@@ -10,6 +10,7 @@ internal sealed class LeagueInvitationConfiguration : IEntityTypeConfiguration<L
     {
         ConfigureRelationships(invitation);
         ConfigureLeagueLookup(invitation);
+        ConfigureInviteeLookup(invitation);
         ConfigureOnePendingDirectInvitePerInvitee(invitation);
         ConfigureUniqueInviteLinkTokens(invitation);
     }
@@ -36,6 +37,10 @@ internal sealed class LeagueInvitationConfiguration : IEntityTypeConfiguration<L
     /// <summary>Invitations of a league (FK lookups, cascade delete); the filtered pending-invite index can't serve these.</summary>
     private static void ConfigureLeagueLookup(EntityTypeBuilder<LeagueInvitation> invitation) =>
         invitation.HasIndex(i => i.LeagueId);
+
+    /// <summary>An invitee's pending invitations (their list, and the per-invitee caps).</summary>
+    private static void ConfigureInviteeLookup(EntityTypeBuilder<LeagueInvitation> invitation) =>
+        invitation.HasIndex(i => new { i.InviteeId, i.Status });
 
     /// <summary>At most one pending direct invite per league and invitee. Status 0 is <see cref="LeagueInvitationStatus.Pending"/>.</summary>
     private static void ConfigureOnePendingDirectInvitePerInvitee(EntityTypeBuilder<LeagueInvitation> invitation) =>

@@ -16,7 +16,8 @@ public class LeagueInvitationServiceTests
         Mock<ILeagueRepository> LeagueRepo,
         Mock<ILeagueInvitationRepository> InvitationRepo,
         Mock<IUserProfileRepository> UserRepo,
-        Mock<INotificationRepository> NotifRepo
+        Mock<INotificationRepository> NotifRepo,
+        Mock<IFriendRepository> FriendRepo
     );
 
     private static Sut Build()
@@ -25,13 +26,16 @@ public class LeagueInvitationServiceTests
         var invitationRepo = new Mock<ILeagueInvitationRepository>();
         var userRepo = new Mock<IUserProfileRepository>();
         var notifRepo = new Mock<INotificationRepository>();
+        var friendRepo = new Mock<IFriendRepository>();
         notifRepo.Setup(r => r.CreateBatchAsync(It.IsAny<List<Notification>>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        invitationRepo.Setup(r => r.CountPendingInvitationsToAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PendingInvitationCounts(0, 0));
         var time = new FixedTimeProvider(DateTime.UtcNow);
 
         var leagueService = new LeagueService(leagueRepo.Object, userRepo.Object, time);
         var svc = new LeagueInvitationService(
-            leagueRepo.Object, invitationRepo.Object, userRepo.Object, notifRepo.Object, leagueService, time);
-        return new Sut(svc, leagueRepo, invitationRepo, userRepo, notifRepo);
+            leagueRepo.Object, invitationRepo.Object, userRepo.Object, notifRepo.Object, friendRepo.Object, leagueService, time);
+        return new Sut(svc, leagueRepo, invitationRepo, userRepo, notifRepo, friendRepo);
     }
 
     [Fact]
@@ -55,6 +59,62 @@ public class LeagueInvitationServiceTests
         Assert.Equal(10, result.InviterId);
         Assert.Equal(20, result.InviteeId);
         sut.NotifRepo.Verify(r => r.CreateBatchAsync(It.IsAny<List<Notification>>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task InviteByUsername_RecentlyNotifiedByTheSameInviter_CreatesInvitationWithoutNotifying()
+    {
+        var sut = Build();
+        var league = MakeLeague(1, ownerId: 10);
+        sut.LeagueRepo.Setup(r => r.GetByIdWithMembersAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(league);
+        sut.UserRepo.Setup(r => r.GetByUsernameAsync("bob", It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(20, "bob"));
+        sut.UserRepo.Setup(r => r.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(10, "owner"));
+        sut.InvitationRepo.Setup(r => r.CreateInvitationAsync(It.IsAny<LeagueInvitation>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((LeagueInvitation i, CancellationToken _) => { i.Id = 6; return i; });
+        sut.NotifRepo.Setup(r => r.HasRecentUnreadFromActorAsync(
+                It.Is<RecentNotificationQuery>(q => q.UserId == 20 && q.ActorUserId == 10 && q.Type == NotificationTypes.LeagueInvite),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        var result = await sut.Service.InviteByUsernameAsync(1, inviterId: 10, username: "bob", CancellationToken.None);
+
+        Assert.Equal(6, result.Id);
+        sut.NotifRepo.Verify(r => r.CreateBatchAsync(It.IsAny<List<Notification>>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(3, 3)]
+    [InlineData(50, 0)]
+    public async Task InviteByUsername_InviteeAtAPendingInvitationCap_ThrowsConflictAndCreatesNothing(int total, int fromInviter)
+    {
+        var sut = Build();
+        sut.LeagueRepo.Setup(r => r.GetByIdWithMembersAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(MakeLeague(1, ownerId: 10));
+        sut.UserRepo.Setup(r => r.GetByUsernameAsync("bob", It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(20, "bob"));
+        sut.InvitationRepo.Setup(r => r.CountPendingInvitationsToAsync(20, 10, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PendingInvitationCounts(total, fromInviter));
+
+        await Assert.ThrowsAsync<ConflictException>(() => sut.Service.InviteByUsernameAsync(1, inviterId: 10, username: "bob", CancellationToken.None));
+
+        sut.InvitationRepo.Verify(r => r.CreateInvitationAsync(It.IsAny<LeagueInvitation>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task InviteByUsername_FromAFriend_IsNotBlockedByTheInviteesFullList()
+    {
+        var sut = Build();
+        sut.LeagueRepo.Setup(r => r.GetByIdWithMembersAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(MakeLeague(1, ownerId: 10));
+        sut.UserRepo.Setup(r => r.GetByUsernameAsync("bob", It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(20, "bob"));
+        sut.UserRepo.Setup(r => r.GetByIdAsync(10, It.IsAny<CancellationToken>())).ReturnsAsync(MakeUser(10, "owner"));
+        sut.InvitationRepo.Setup(r => r.CountPendingInvitationsToAsync(20, 10, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PendingInvitationCounts(LeagueInvitationService.MaxPendingInvitationsPerInvitee, 0));
+        sut.FriendRepo.Setup(r => r.GetExistingAsync(10, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new FriendRequest { Id = 1, SenderId = 20, ReceiverId = 10, Status = FriendRequestStatus.Accepted });
+        sut.InvitationRepo.Setup(r => r.CreateInvitationAsync(It.IsAny<LeagueInvitation>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((LeagueInvitation i, CancellationToken _) => { i.Id = 7; return i; });
+
+        var result = await sut.Service.InviteByUsernameAsync(1, inviterId: 10, username: "bob", CancellationToken.None);
+
+        Assert.Equal(7, result.Id);
     }
 
     [Fact]

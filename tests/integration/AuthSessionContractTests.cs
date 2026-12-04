@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
@@ -73,7 +74,7 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         Assert.Equal(body.GetProperty("user").GetProperty("id").GetInt32().ToString(), Claim(access, ClaimTypes.NameIdentifier));
         Assert.Equal("claims-admin", Claim(access, ClaimTypes.Name));
         Assert.Equal("access", Claim(access, "token_use"));
-        Assert.Equal("0", Claim(access, "tv"));
+        Assert.Equal((await StoredTokenVersionAsync(factory, "claims-admin")).ToString(), Claim(access, "tv"));
         Assert.Equal("Admin", Claim(access, ClaimTypes.Role));
         Assert.Null(Claim(access, "jti"));
         AssertExpiresAfter(TimeSpan.FromMinutes(30), before, after, access.ValidTo);
@@ -92,7 +93,7 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         var refresh = new JwtSecurityTokenHandler().ReadJwtToken(RefreshCookieValue(res));
         Assert.Equal("refresh", Claim(refresh, "token_use"));
         Assert.Equal("regular-user", Claim(refresh, ClaimTypes.Name));
-        Assert.Equal("0", Claim(refresh, "tv"));
+        Assert.Equal((await StoredTokenVersionAsync(_factory, "regular-user")).ToString(), Claim(refresh, "tv"));
         Assert.Null(Claim(refresh, ClaimTypes.Role));
         Assert.Matches(new Regex("^[0-9a-f]{32}$"), refresh.Id);
         Assert.Equal(30, refreshDays);
@@ -109,12 +110,22 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         var cookie = RefreshCookie.SetCookieHeaderFrom(await RegisterAndLoginAsync(_factory, "cookie-user")).ToLowerInvariant();
         var after = DateTimeOffset.UtcNow;
 
-        Assert.Contains("; path=/", cookie);
+        Assert.Contains("; path=/api/auth", cookie);
         Assert.Contains("; secure", cookie);
         Assert.Contains("; samesite=strict", cookie);
         Assert.Contains("; httponly", cookie);
         var expires = DateTimeOffset.Parse(Regex.Match(cookie, "expires=([^;]+)").Groups[1].Value);
         AssertExpiresAfter(TimeSpan.FromDays(30), before, after, expires);
+    }
+
+    [Fact]
+    public async Task Login_expires_the_refresh_cookie_from_its_former_site_wide_path()
+    {
+        var res = await RegisterAndLoginAsync(_factory, "legacy-cookie-user");
+
+        var legacy = Assert.Single(RefreshCookie.AllSetCookieHeadersFrom(res), c => c.Contains("; path=/;", StringComparison.OrdinalIgnoreCase));
+        Assert.StartsWith("refresh_token=;", legacy);
+        Assert.Contains("expires=thu, 01 jan 1970 00:00:00 gmt", legacy.ToLowerInvariant());
     }
 
     [Fact]
@@ -151,11 +162,26 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         Assert.Equal(me, refreshBody.GetProperty("user").GetRawText());
     }
 
+    /// <summary>
+    /// A logout posted from another site arrives without the SameSite=Strict refresh cookie: it must change no
+    /// cookie, or any page could log the user out (and strip cookies a response can delete cross-site).
+    /// </summary>
+    [Fact]
+    public async Task Logout_without_the_refresh_cookie_changes_no_cookies()
+    {
+        var res = await _factory.CreateCookielessClient().PostAsync("/api/auth/logout", null);
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.False(res.Headers.Contains("Set-Cookie"));
+    }
+
     [Fact]
     public async Task Logout_expires_the_refresh_cookie_with_the_same_attributes()
     {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/logout");
+        request.Headers.Add("Cookie", "refresh_token=any-session");
 
-        var res = await _factory.CreateCookielessClient().PostAsync("/api/auth/logout", null);
+        var res = await _factory.CreateCookielessClient().SendAsync(request);
 
         var body = await ReadJsonAsync(res);
         Assert.True(body.GetProperty("success").GetBoolean());
@@ -197,7 +223,9 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
 
         var me = await _factory.CreateCookielessClient().SendAsync(request);
         var anonymous = await _factory.CreateCookielessClient().GetAsync("/api/auth/me");
-        var unknown = await _factory.CreateAuthenticatedClient(999_999, "ghost").GetAsync("/api/auth/me");
+        var ghost = _factory.CreateCookielessClient();
+        ghost.DefaultRequestHeaders.Authorization = new("Bearer", TestAuth.CreateToken(_factory.Services, 999_999, "ghost"));
+        var unknown = await ghost.GetAsync("/api/auth/me");
 
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         Assert.Equal("me-user", (await ReadJsonAsync(me)).GetProperty("username").GetString());
@@ -215,4 +243,7 @@ public class AuthSessionContractTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, anonymousMe.StatusCode);
     }
+
+    private static Task<int> StoredTokenVersionAsync(ApiFactory factory, string username) =>
+        factory.QueryDbAsync(db => db.Users.Where(u => u.Username == username).Select(u => u.TokenVersion).SingleAsync());
 }

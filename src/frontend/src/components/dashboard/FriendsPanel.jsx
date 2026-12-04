@@ -3,7 +3,7 @@ import {
   Box, Typography, Grid, Paper, Chip, Divider,
   Avatar, ListItem, ListItemAvatar, ListItemText,
 } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import PeopleIcon from '@mui/icons-material/People'
 import WhatshotIcon from '@mui/icons-material/Whatshot'
 import timeAgo from '../../utils/timeAgo'

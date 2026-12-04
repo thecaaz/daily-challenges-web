@@ -9,6 +9,17 @@ updates:
       github-actions:
         patterns: ["*"]
 
+  # Base images are pinned by digest; Dependabot bumps the digest (and the tag when a newer one exists).
+  - package-ecosystem: docker
+    directories:
+      - /src/backend
+      - /src/frontend
+    schedule:
+      interval: weekly
+    groups:
+      docker-base-images:
+        patterns: ["*"]
+
   - package-ecosystem: nuget
     directories:
       - /src/backend

@@ -2,6 +2,7 @@ import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
 import useBusyKeys from './useBusyKeys'
+import apiPath from '../api/apiPath'
 
 const requestKey = friendRequest => `req:${friendRequest.id}`
 const friendKey = friend => `friend:${friend.userId}`
@@ -31,19 +32,19 @@ export default function useFriendActions({ onChanged, confirm }) {
   })
 
   const accept = friendRequest => runRowAction(requestKey(friendRequest), {
-    request: () => api.post(`/friends/requests/${friendRequest.id}/accept`),
+    request: () => api.post(apiPath`/friends/requests/${friendRequest.id}/accept`),
     successMessage: `You are now friends with ${friendRequest.senderUsername}.`,
     errorFallback: 'Failed to accept request.',
   })
 
   const decline = friendRequest => runRowAction(requestKey(friendRequest), {
-    request: () => api.post(`/friends/requests/${friendRequest.id}/reject`),
+    request: () => api.post(apiPath`/friends/requests/${friendRequest.id}/reject`),
     successMessage: 'Friend request declined.',
     errorFallback: 'Failed to decline request.',
   })
 
   const cancel = friendRequest => runRowAction(requestKey(friendRequest), {
-    request: () => api.delete(`/friends/requests/${friendRequest.id}`),
+    request: () => api.delete(apiPath`/friends/requests/${friendRequest.id}`),
     successMessage: 'Friend request cancelled.',
     errorFallback: 'Failed to cancel request.',
   })
@@ -56,7 +57,7 @@ export default function useFriendActions({ onChanged, confirm }) {
     })
     if (!isConfirmed) return
     await runRowAction(friendKey(friend), {
-      request: () => api.delete(`/friends/${friend.userId}`),
+      request: () => api.delete(apiPath`/friends/${friend.userId}`),
       successMessage: `Removed ${friend.username} from friends.`,
       errorFallback: 'Failed to remove friend.',
     })

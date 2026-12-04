@@ -1,5 +1,5 @@
 import React from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router'
 import { Alert, Box, Typography } from '@mui/material'
 import AppButton from '../components/ui/AppButton'
 import PlayButton from '../components/ui/PlayButton'

@@ -1,7 +1,8 @@
 import api from '../api'
 import useAsyncData from './useAsyncData'
+import apiPath from '../api/apiPath'
 
-const getSubmission = id => api.get(`/submissions/${id}`).then(response => response.data)
+const getSubmission = id => api.get(apiPath`/submissions/${id}`).then(response => response.data)
 
 /**
  * Two submissions to compare, loaded together: if either fails, `error` is set

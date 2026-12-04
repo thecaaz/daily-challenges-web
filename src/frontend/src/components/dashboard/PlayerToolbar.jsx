@@ -4,7 +4,7 @@ import FullscreenIcon from '@mui/icons-material/Fullscreen'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import SkipNextIcon from '@mui/icons-material/SkipNext'
 import ExitToAppIcon from '@mui/icons-material/ExitToApp'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import AppButton from '../ui/AppButton'
 
 /** Title, progress and controls of the favorites player; `player` is useFavoritesPlayer's state. */

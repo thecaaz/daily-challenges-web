@@ -12,6 +12,9 @@ services:
       SQLITE_PATH: /data/app.db
       ASPNETCORE_URLS: "http://+:5000"
       Frontend__DevOrigin: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      # On a fresh database, the account registered with this username becomes admin. Optional here: in
+      # Development the first account becomes admin anyway; in Production nobody does without it.
+      Admin__BootstrapUsername: ${ADMIN_USERNAME:-}
       # Logs, metrics and traces go to the observability service. Unset = nothing is sent.
       OTEL_EXPORTER_OTLP_ENDPOINT: http://observability:4317
       # Read-only view of the telemetry volume, so the backend can report how much disk telemetry takes.
@@ -36,8 +39,11 @@ services:
       BACKEND_URL: ""
     image: caaz/daily-challenge-web-frontend
     ports:
-      # nginx-unprivileged listens on 8080 inside the container
-      - "5173:8080"
+      # nginx-unprivileged listens on 8080 inside the container. Local access only: the TLS proxy on the
+      # host forwards to it. Published on all interfaces, Docker's userland proxy would relay outside
+      # (e.g. IPv6) clients from the bridge gateway, which nginx trusts for X-Forwarded-For, letting
+      # them spoof their IP and dodge the per-client login limit.
+      - "127.0.0.1:5173:8080"
     depends_on:
       - backend
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../api'
+import apiPath from '../api/apiPath'
 import useLatestRequest from './useLatestRequest'
 import { isNotFoundError } from '../api/httpStatus'
 
@@ -7,7 +8,7 @@ const PAGE_SIZE = 50
 const EMPTY_PAGES = { submissions: [], page: 1, hasMore: false, scoresHidden: false }
 
 async function getSubmissionsPage(gameId, page, scoringDay) {
-  let url = `/submissions/game/${gameId}?page=${page}&pageSize=${PAGE_SIZE}`
+  let url = `${apiPath`/submissions/game/${gameId}`}?page=${page}&pageSize=${PAGE_SIZE}`
   if (scoringDay) url += `&scoringDay=${encodeURIComponent(scoringDay)}`
   const res = await api.get(url)
   return res?.data || { items: [], hasMore: false }
