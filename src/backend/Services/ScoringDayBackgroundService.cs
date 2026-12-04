@@ -1,4 +1,5 @@
 using DailyChallenges.Data;
+using DailyChallenges.Observability;
 using DailyChallenges.Repositories;
 using DailyChallenges.Repositories.Contracts;
 
@@ -9,12 +10,14 @@ namespace DailyChallenges.Services;
 /// <see cref="WalCheckpoint"/>) and, at most hourly, purges expired revoked
 /// refresh tokens. This is a boundary: a failure is logged and retried on the next tick instead of
 /// stopping the service. Every game and every day gets its own DI scope (and DbContext), so one failure
-/// cannot poison the others.
+/// cannot poison the others. Every finalization run is counted by outcome (see <see cref="AppMetrics"/>), so
+/// a run that never happens shows up as silence on all outcomes.
 /// </summary>
 public sealed class ScoringDayBackgroundService(
     IServiceScopeFactory scopeFactory,
     ILogger<ScoringDayBackgroundService> logger,
-    TimeProvider time) : BackgroundService
+    TimeProvider time,
+    AppMetrics metrics) : BackgroundService
 {
     /// <summary>At most this many days are finalized per game per tick, so a long outage catches up gradually.</summary>
     public const int MaxDaysPerTick = 14;
@@ -48,21 +51,25 @@ public sealed class ScoringDayBackgroundService(
     /// One tick: for every game, finalize each ended scoring day that is not finalized yet, oldest first
     /// (at most <see cref="MaxDaysPerTick"/> per game, within <see cref="ScoringDayCatchUpWindow"/>).
     /// </summary>
-    public async Task ProcessAllGamesAsync(CancellationToken ct)
+    /// <returns>How many days were closed and whether any game or day failed.</returns>
+    public async Task<ScoringRunResult> ProcessAllGamesAsync(CancellationToken ct)
     {
+        var result = new ScoringRunResult(0, false);
         foreach (var game in await GetGamesAsync(ct))
         {
             if (ct.IsCancellationRequested) break;
 
             try
             {
-                await FinalizeEndedDaysAsync(game.Id, game.ResetTime, ct);
+                result = result.Add(await FinalizeEndedDaysAsync(game.Id, game.ResetTime, ct));
             }
             catch (Exception ex) when (!IsShutdown(ex, ct))
             {
                 logger.LogError(ex, "Error finalizing scoring days for game {GameId} ({GameName})", game.Id, game.Name);
+                result = result.Add(ScoringRunResult.Failed);
             }
         }
+        return result;
     }
 
     /// <summary>
@@ -106,11 +113,12 @@ public sealed class ScoringDayBackgroundService(
     {
         try
         {
-            await ProcessAllGamesAsync(stoppingToken);
+            metrics.RecordScoringRun(await ProcessAllGamesAsync(stoppingToken));
         }
         catch (Exception ex) when (!IsShutdown(ex, stoppingToken))
         {
             logger.LogError(ex, "Unhandled error in ScoringDayBackgroundService tick");
+            metrics.RecordScoringRun(ScoringRunResult.Failed);
         }
     }
 
@@ -154,17 +162,20 @@ public sealed class ScoringDayBackgroundService(
     /// Stops at the first failing day so days are finalized in order; the next tick retries it.
     /// The finalizer is idempotent, so a day raced by another finalization is harmless.
     /// </summary>
-    private async Task FinalizeEndedDaysAsync(int gameId, TimeSpan resetTime, CancellationToken ct)
+    private async Task<ScoringRunResult> FinalizeEndedDaysAsync(int gameId, TimeSpan resetTime, CancellationToken ct)
     {
         var currentDay = ScoringDayCalculator.GetCurrentScoringDay(resetTime, time.GetUtcNow().UtcDateTime).Date;
         var window = await GetCatchUpWindowAsync(gameId, currentDay, ct);
-        if (window == null) return;
+        if (window == null) return new ScoringRunResult(0, false);
 
+        var daysClosed = 0;
         foreach (var day in await GetDaysToFinalizeAsync(gameId, window, ct))
         {
             if (ct.IsCancellationRequested) break;
-            if (!await TryFinalizeDayAsync(gameId, day, ct)) break;
+            if (!await TryFinalizeDayAsync(gameId, day, ct)) return new ScoringRunResult(daysClosed, true);
+            daysClosed++;
         }
+        return new ScoringRunResult(daysClosed, false);
     }
 
     /// <summary>Null when the game has no submissions (nothing to finalize) or no ended day is in the window.</summary>

@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using DailyChallenges.IntegrationTests.Infrastructure;
 using DailyChallenges.Models;
+using DailyChallenges.Observability;
 using DailyChallenges.Services;
 using DailyChallenges.TestUtilities;
 using Microsoft.EntityFrameworkCore;
@@ -562,11 +563,37 @@ public class SubmissionMaintenanceTests
         var (_, bob) = await DeleteWinnerWhileRefinalizationFailsAsync(factory);
         factory.FailFinalization = false;
 
-        await new ScoringDayBackgroundService(factory.Services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScoringDayBackgroundService>.Instance, factory.Clock)
-            .ProcessAllGamesAsync(CancellationToken.None);
+        await CreateBackgroundJob(factory).ProcessAllGamesAsync(CancellationToken.None);
 
         Assert.Equal(bob.Id, await factory.QueryDbAsync(db => db.ScoringDayResults.Select(r => r.WinnerUserId).SingleAsync()));
     }
+
+    [Fact]
+    public async Task Background_job_reports_the_days_it_closed()
+    {
+        using var factory = new RefinalizeFailureApiFactory();
+        await DeleteWinnerWhileRefinalizationFailsAsync(factory);
+        factory.FailFinalization = false;
+
+        var result = await CreateBackgroundJob(factory).ProcessAllGamesAsync(CancellationToken.None);
+
+        Assert.Equal(new ScoringRunResult(1, false), result);
+    }
+
+    [Fact]
+    public async Task Background_job_reports_a_failed_day_as_a_failed_run()
+    {
+        using var factory = new RefinalizeFailureApiFactory();
+        await DeleteWinnerWhileRefinalizationFailsAsync(factory);
+
+        var result = await CreateBackgroundJob(factory).ProcessAllGamesAsync(CancellationToken.None);
+
+        Assert.Equal("failed", result.Outcome);
+    }
+
+    private static ScoringDayBackgroundService CreateBackgroundJob(RefinalizeFailureApiFactory factory) =>
+        new(factory.Services.GetRequiredService<IServiceScopeFactory>(), NullLogger<ScoringDayBackgroundService>.Instance, factory.Clock,
+            factory.Services.GetRequiredService<AppMetrics>());
 
     // ── Admin unfiltered list ────────────────────────────────────────────────
 

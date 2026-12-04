@@ -4,6 +4,7 @@ using DailyChallenges.DTOs;
 using DailyChallenges.Exceptions;
 using DailyChallenges.Mapping;
 using DailyChallenges.Models;
+using DailyChallenges.Observability;
 using DailyChallenges.Repositories;
 using DailyChallenges.Services.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -18,12 +19,14 @@ public sealed class SubmissionCreationService(
     IAchievementService achievements,
     ITransactionRunner transactions,
     IScreenshotUrlSigner screenshotSigner,
+    AppMetrics metrics,
     ILogger<SubmissionCreationService> logger) : ISubmissionCreationService
 {
     public async Task<(SubmissionDto Dto, int XpGain)> CreateAsync(SubmissionDraftRequest request, ClaimsPrincipal user, CancellationToken ct)
     {
         var draft = await drafts.BuildAsync(request, user, ct);
         var (created, xpGain) = await SaveAsync(draft, ct);
+        metrics.RecordSubmissionCreated(created.GameId);
         await CheckAchievementsAsync(created.UserId);
         return (ToCreatorDto(created), xpGain);
     }
@@ -31,7 +34,7 @@ public sealed class SubmissionCreationService(
     /// <summary>
     /// Saves the submission and awards its XP in one transaction, so both succeed or both roll back. A unique
     /// index violation means a concurrent submission for the same user/game/day won the race. Any other database
-    /// failure is logged with the game and user, then rethrown to the exception middleware.
+    /// failure is logged with the game, then rethrown to the exception middleware.
     /// </summary>
     private async Task<(Submission Created, int XpGain)> SaveAsync(Submission draft, CancellationToken ct)
     {
@@ -45,7 +48,7 @@ public sealed class SubmissionCreationService(
         }
         catch (DbUpdateException ex)
         {
-            logger.LogError(ex, "Error creating submission for game {GameId} by user {UserId}", draft.GameId, draft.UserId);
+            logger.LogError(ex, "Error creating submission for game {GameId}", draft.GameId);
             throw;
         }
     }

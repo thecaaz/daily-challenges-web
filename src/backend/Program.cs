@@ -23,9 +23,12 @@ builder.Services
     .AddForwardedHeadersFromConfiguration()
     .AddAuthRateLimiting(builder.Configuration);
 
+builder.AddObservability();
+
 var app = builder.Build();
 
 app.ValidateCriticalOptions()
     .UseApiPipeline()
+    .MapHealthEndpoints()
     .MigrateDatabase()
     .Run();

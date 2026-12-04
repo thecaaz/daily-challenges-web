@@ -16,5 +16,5 @@ public interface IAdminUserService
     /// Sets a new password and ends the user's sessions. Throws ValidationException for a blank or invalid password,
     /// NotFoundException for a missing user and ForbiddenException for any admin account, the caller's own included.
     /// </summary>
-    Task SetPasswordAsync(int userId, string? newPassword, int? requestingAdminId, CancellationToken ct);
+    Task SetPasswordAsync(int userId, string? newPassword, int requestingAdminId, CancellationToken ct);
 }

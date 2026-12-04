@@ -32,7 +32,7 @@ public sealed class PasswordChangeService(
         user.TokenVersion++;
         await users.UpdateAsync(user, ct);
 
-        logger.LogInformation("User {UserId} changed their password", user.Id);
+        logger.LogInformation("A user changed their password");
         knownDevices.Write(response, user);
         return sessions.Issue(user, response);
     }

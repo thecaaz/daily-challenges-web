@@ -71,7 +71,7 @@ public sealed class SessionService(
     {
         if (user.TokenVersion == token.TokenVersion) return false;
 
-        logger.LogInformation("Refresh rejected for user {UserId}: token version {TokenVersion} is outdated", token.UserId, token.TokenVersion);
+        logger.LogInformation("Refresh rejected: token version {TokenVersion} is outdated", token.TokenVersion);
         return true;
     }
 }
