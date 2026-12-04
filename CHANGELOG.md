@@ -1,3 +1,32 @@
+## [1.32.0](https://github.com/thecaaz/daily-challenges-web/compare/v1.31.1...v1.32.0) (2026-12-04)
+
+### Features
+
+* **admin:** audit password resets and user deletions in the database ([c21a698](https://github.com/thecaaz/daily-challenges-web/commit/c21a69802da408429960c6f7f703fabe9e96799a))
+* **observability:** Daily Challenges dashboard ([30fbc57](https://github.com/thecaaz/daily-challenges-web/commit/30fbc57fe707b5dbc55b6528a64db31200cfafab))
+* **observability:** Grafana, Prometheus, Loki and Tempo in docker-compose ([d708a1c](https://github.com/thecaaz/daily-challenges-web/commit/d708a1cf8958d809319d4c1c53e9b6049e195c6f))
+* **observability:** health endpoints and OpenTelemetry logs, metrics and traces ([cfcc6a4](https://github.com/thecaaz/daily-challenges-web/commit/cfcc6a41a0b14d298a9218c4f367d8a6b7e6dc7a))
+* **observability:** name query spans by operation and table, database panels ([279835d](https://github.com/thecaaz/daily-challenges-web/commit/279835d8783a70f154303aaeb00eb50447777eb4))
+
+### Bug Fixes
+
+* **api:** replace axios with a fetch-based client ([67c1ef4](https://github.com/thecaaz/daily-challenges-web/commit/67c1ef4fabe028c4ec5c15aac55f792cbfab85d0))
+* **auth:** reject backslashes anywhere in login redirect targets ([452deb5](https://github.com/thecaaz/daily-challenges-web/commit/452deb5b78a2f320a7dc3c55a27e31a651a8fd38))
+* **deps:** update MUI and the date pickers to 9 ([bbdf282](https://github.com/thecaaz/daily-challenges-web/commit/bbdf282a194559a5cc636cd2b5704a79ef116821)), closes [#146](https://github.com/thecaaz/daily-challenges-web/issues/146)
+* **deps:** update MUI to 6 and the date pickers to 7 ([0396af2](https://github.com/thecaaz/daily-challenges-web/commit/0396af286ea52732e9ad3d22681da005fbdb7769)), closes [#146](https://github.com/thecaaz/daily-challenges-web/issues/146)
+* **deps:** update MUI to 7 and the date pickers to 8 ([5d97ba7](https://github.com/thecaaz/daily-challenges-web/commit/5d97ba7684c6ed68b2950043a775653e3d849083)), closes [#146](https://github.com/thecaaz/daily-challenges-web/issues/146)
+* **frontend:** resolve the backend per request instead of once at nginx startup ([7e5288d](https://github.com/thecaaz/daily-challenges-web/commit/7e5288de32917da111330dddb433305c84758777))
+* **logs:** keep user ids, names and token ids out of log lines ([a807f8b](https://github.com/thecaaz/daily-challenges-web/commit/a807f8bd892a3ce849f68455f4628bc2abcf989e))
+* **notifications:** show unread notifications in bold again on MUI 9 ([371d777](https://github.com/thecaaz/daily-challenges-web/commit/371d7779af94be597842d57ee9fe1db23a33a421))
+* **observability:** hide submission and notification ids in traces ([62f0f4a](https://github.com/thecaaz/daily-challenges-web/commit/62f0f4acaefc721fe9b96caef3d68720727de179))
+* **observability:** run the telemetry stack as the backend's uid ([fd33d03](https://github.com/thecaaz/daily-challenges-web/commit/fd33d0313e47be50d5adb54df42525b9f3cd6d22))
+* **theme:** keep the button colour styles on MUI 9 ([f4de9e6](https://github.com/thecaaz/daily-challenges-web/commit/f4de9e60ea3779c452b63674baa19348080dfabf))
+* **ui:** keep the spacing above the highscore cards on MUI 9 ([334c85c](https://github.com/thecaaz/daily-challenges-web/commit/334c85c20e3cd9533915982258499491e8ac5bed))
+
+### Performance Improvements
+
+* **observability:** turn off Grafana plugins the stack does not use ([b0ddaba](https://github.com/thecaaz/daily-challenges-web/commit/b0ddabaab33de06d0369cf66681d6867a355f5c1))
+
 ## [1.31.1](https://github.com/thecaaz/daily-challenges-web/compare/v1.31.0...v1.31.1) (2026-12-01)
 
 ### Bug Fixes
