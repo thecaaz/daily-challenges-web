@@ -1,7 +1,7 @@
 ---
 title: "Analyze Backend — Enforce Service-Class Logic"
 description: "Use when: analyze and refactor the repository backend to ensure business logic lives in service classes, follow clean-code principles, produce a repeatable, agent-executable plan, and prefer subagents for read/edit tasks."
-applyTo: "backend/**"
+applyTo: "src/backend/**"
 ---
 
 ## Goal
@@ -42,14 +42,14 @@ Analyze the backend code and produce a detailed, prioritized plan to move and/or
    - For medium/high-risk changes, draft the change as a proposal and add clarifying questions; do NOT apply changes until user confirmation.
 
 5. Implementation conventions for changes:
-   - New services go under `backend/Services/` or existing Services namespace. Create interfaces `I{Name}Service` and implementation `NameService`.
+   - New services go under `src/backend/Services/` or existing Services namespace. Create interfaces `I{Name}Service` and implementation `NameService`.
    - Methods should be single-purpose and small; extract helpers for readability.
    - Use constructor injection for dependencies (DbContext, repositories, loggers).
    - Move mapping logic to `Mapping/DtoMapper` where present; do not duplicate mapping.
    - Add unit tests focused on moved logic; prefer small, fast unit tests mocking external dependencies.
 
 6. Validate edits:
-   - Run `dotnet build backend` (or `dotnet test` for affected test projects) when `runBuildAndTests` is true.
+   - Run `dotnet build src/backend` (or `dotnet test` for affected test projects) when `runBuildAndTests` is true.
    - If build/tests fail due to unrelated flakiness, report rather than attempt broad fixes.
 
 7. Finalize plan:
@@ -68,7 +68,7 @@ Return an object (or Markdown document) with these sections:
 Include example JSON/Markdown output at the end so the plan is directly machine-parseable by follow-up agents.
 
 ## Clarifying Questions (ask if found during analysis)
-- Do you accept creation of service interfaces (`I{Name}Service`) and move implementation files into `backend/Services/`? (yes/no)
+- Do you accept creation of service interfaces (`I{Name}Service`) and move implementation files into `src/backend/Services/`? (yes/no)
 - For refactors affecting public controller endpoints, may I change method signatures or must I preserve API contracts exactly?
 - Should I add unit tests only, or also integration tests for moved logic?
 - Are you okay with small automatic migrations if a refactor requires a DB schema change? (default: no)

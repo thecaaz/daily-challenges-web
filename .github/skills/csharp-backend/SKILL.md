@@ -2,7 +2,7 @@
 name: csharp-backend
 description: "**WORKFLOW SKILL** — C# ASP.NET Core backend development workflow: design APIs, implement controllers, DTOs, services, repositories, EF Core migrations, tests, logging, error handling, security, performance, and release checks."
 applyTo:
-  - path: "backend/**"
+  - path: "src/backend/**"
   - path: "src/**"
   - language: "csharp"
 tags:
@@ -62,17 +62,17 @@ A reusable workflow for implementing, reviewing, and shipping C# ASP.NET Core ba
 - Async endpoints for I/O-bound operations; sync allowed only for trivial fast operations.
 
 ## Quality Criteria / Completion Checks
-- Code compiles: `dotnet build backend` succeeds.
-- Tests: `dotnet test` (or `dotnet test backend`) pass locally.
+- Code compiles: `dotnet build src/backend` succeeds.
+- Tests: `dotnet test` (or `dotnet test src/backend`) pass locally.
 - Migrations: created and applied locally without data loss in dev environment.
 - Security: no direct SQL injection paths, auth enforced, secrets not logged.
 - Performance: no obvious N+1 queries; endpoints respond within acceptable latency.
 - CI: pipeline job(s) pass, and any new pipeline steps (migrations, DB seeding) documented.
 
 **Quick commands**
-- Build: `dotnet build backend`
-- Test: `dotnet test backend`
-- Add migration (example): `dotnet ef migrations add AddX -p backend -s backend`
+- Build: `dotnet build src/backend`
+- Test: `dotnet test src/backend`
+- Add migration (example): `dotnet ef migrations add AddX -p src/backend -s src/backend`
 
 ## Example Prompts (use with this skill)
 - "Add POST /api/games to create a Game with title, url, and optional image. Include DTOs, validation, service method, EF Core migration, and unit tests."
@@ -83,7 +83,7 @@ A reusable workflow for implementing, reviewing, and shipping C# ASP.NET Core ba
 ## Templates & Frontmatter Guidance
 - Recommended location: `.github/skills/csharp-backend/SKILL.md` for workspace-shared skills.
 - Keep `description` discoverable: include trigger phrases like "API", "EF Core", "migration", "controller" so the agent can match intent.
-- Use `applyTo` globs narrowly (e.g., `backend/**`) to avoid always-loading the skill in unrelated contexts.
+- Use `applyTo` globs narrowly (e.g., `src/backend/**`) to avoid always-loading the skill in unrelated contexts.
 
 ## Clarifying Questions
 - Scope: workspace-shared skill (default) or personal (`{{VSCODE_USER_PROMPTS_FOLDER}}`)?

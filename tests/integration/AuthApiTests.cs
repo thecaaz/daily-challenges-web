@@ -266,6 +266,18 @@ public class AuthApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Admin_password_reset_is_audited_with_the_admin_and_the_user()
+    {
+        await RegisterAsync("audited-reset-user");
+        var (_, _, userId) = await LoginAsync("audited-reset-user");
+
+        await ResetPasswordAsAdminAsync(userId);
+
+        var entry = await _factory.QueryDbAsync(db => db.AdminAuditEntries.SingleAsync(e => e.TargetUserId == userId));
+        Assert.Equal((ActingAdminId, AdminAuditActions.PasswordReset), (entry.AdminUserId, entry.Action));
+    }
+
+    [Fact]
     public async Task Admin_password_reset_ends_every_session()
     {
         await RegisterAsync("reset-user");

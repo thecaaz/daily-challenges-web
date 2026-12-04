@@ -1,8 +1,8 @@
-# Build context for backend/Dockerfile and frontend/Dockerfile (context: repo root).
+# Build context for src/backend/Dockerfile and src/frontend/Dockerfile (context: repo root).
 # Keep this list to things the images never need. Both builds DO need:
-#   backend/**            (sources, csproj, appsettings.json, release-info.json)
-#   frontend/**           (sources, package*.json, nginx.conf, docker-entrypoint.sh, public/)
-#   extension/**          (manifest.json etc. are imported by the frontend build)
+#   src/backend/**            (sources, csproj, appsettings.json, release-info.json)
+#   src/frontend/**           (sources, package*.json, nginx.conf, docker-entrypoint.sh, public/)
+#   src/extension/**          (manifest.json etc. are imported by the frontend build)
 
 # VCS / editor / tooling
 .git
@@ -31,7 +31,7 @@ coverage
 **/.env
 **/.env.local
 **/.env.*.local
-backend/appsettings.Development.json
+src/backend/appsettings.Development.json
 
 # Logs / temp
 **/*.log
@@ -39,9 +39,10 @@ backend/appsettings.Development.json
 tmp
 
 # Not needed in any image
-backend/fixes
+src/backend/fixes
 tests
 ai-ideas
+extension
 scripts
 docker-compose*.yml
 **/Dockerfile

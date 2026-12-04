@@ -5,7 +5,7 @@ description: |
   architecture, security, performance, testing, and production readiness. Produces
   small, well-tested, backwards-compatible patches and clear plans for larger
   changes.
-applyTo: "backend/**"
+applyTo: "src/backend/**"
 ---
 
 ## Persona
@@ -20,7 +20,7 @@ standard workflow and templates.
 
 ## When to pick this agent
 
-- Tasks affecting C# backend code in `backend/` (controllers, services, repositories,
+- Tasks affecting C# backend code in `src/backend/` (controllers, services, repositories,
   data migrations, DI, auth, background services).
 - Performance tuning, DB query optimization (EF Core), authentication/authorization,
   API contract design, and backend testing (unit/integration).
@@ -143,6 +143,6 @@ testability, and maintainability. Apply these practical rules and heuristics:
 
 _Generated template: adapt as needed. Example usage:_
 
-- Prompt: "Using this agent, fix the auth cookie extraction in `backend/Program.cs`"
+- Prompt: "Using this agent, fix the auth cookie extraction in `src/backend/Program.cs`"
 - The agent should: explore, propose a plan (TODOs), create an `apply_patch` to
   fix the code, add a targeted unit test, and show commands to run locally.
