@@ -1,0 +1,46 @@
+# Load test setup, layered over the local docker-compose.yml (see loadtest/README.md):
+#   docker compose -f docker-compose.yml -f loadtest/compose.yml ...
+services:
+  backend:
+    # The production server has 4 vCPUs (AMD EPYC, 2.0 GHz), so the backend gets 4 cores here too.
+    # Local cores are faster, so local numbers are an upper bound for the server's.
+    cpus: 4
+    environment:
+      # Every k6 request comes from one IP; the per-IP login limit (10 a minute) would block the test.
+      RateLimiting__Auth__Enabled: "false"
+      # Metrics every 10 s instead of 60 s, so each load step shows up as several points.
+      OTEL_METRIC_EXPORT_INTERVAL: "10000"
+    volumes:
+      # Replaces the dev database: load tests write thousands of submissions. Seed it with loadtest/seed.sh.
+      - loadtest_sqlite:/data
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [loadtest]
+    depends_on: [backend]
+    environment:
+      # Straight to the backend, like Caddy routes /api in production.
+      BASE_URL: http://backend:5000
+      K6_NO_USAGE_REPORT: "true"
+      # k6's own view of the test (rates, latency including queueing, VUs) goes to Prometheus as k6_* metrics.
+      K6_OTEL_EXPORTER_PROTOCOL: grpc
+      K6_OTEL_GRPC_EXPORTER_ENDPOINT: observability:4317
+      K6_OTEL_GRPC_EXPORTER_INSECURE: "true"
+      K6_OTEL_FLUSH_INTERVAL: 5s
+      K6_OTEL_SERVICE_NAME: k6
+    volumes:
+      - ./loadtest:/scripts:ro
+    working_dir: /scripts
+
+  # One-shot: replaces the load test database with loadtest/data/app.db. Run through loadtest/seed.sh.
+  loadtest-seed:
+    image: alpine:3.22
+    profiles: [seed]
+    command: sh -c 'rm -f /data/app.db-wal /data/app.db-shm && cp /seed/app.db /data/app.db && chown -R 1654:1654 /data'
+    volumes:
+      - loadtest_sqlite:/data
+      - ./loadtest/data:/seed:ro
+
+volumes:
+  loadtest_sqlite:
+    driver: local

@@ -50,3 +50,6 @@ src/backend/app.db
 
 # semantic-release
 /node_modules/
+
+# Load test: database copies being seeded
+loadtest/data/
