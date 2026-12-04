@@ -66,6 +66,10 @@ services:
       # increase() counts the events before that export (after a backend restart, a game's first submission).
       PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=14d --enable-feature=created-timestamp-zero-ingestion
       LOKI_EXTRA_ARGS: -store.retention=14d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+      # Grafana starts a process for every data source plugin, 30-50 MB each. Only Prometheus, Loki, Tempo and
+      # Pyroscope are used; the rest are turned off, and nothing is installed or updated on start.
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_DISABLE_PLUGINS: grafana-llm-app,cloudwatch,stackdriver,elasticsearch,influxdb,opentsdb,mysql,mssql,grafana-postgresql-datasource,zipkin,jaeger
       # Health checks of the backend and frontend (httpcheck receiver), see observability/otelcol-extra.yaml.
       OTELCOL_EXTRA_ARGS: --config=file:/otel-lgtm/otelcol-extra.yaml
     ports:
