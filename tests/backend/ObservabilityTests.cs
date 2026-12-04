@@ -62,6 +62,27 @@ public class ObservabilityTests
     }
 
     [Theory]
+    [InlineData("SELECT \"f\".\"GameId\"\nFROM \"Favorites\" AS \"f\"\nWHERE \"f\".\"UserId\" = @userId", "SELECT Favorites")]
+    [InlineData("INSERT INTO \"Submissions\" (\"GameId\") VALUES (@p0) RETURNING \"Id\";", "INSERT Submissions")]
+    [InlineData("UPDATE \"Users\" SET \"TotalXp\" = @p0 WHERE \"Id\" = @p1;", "UPDATE Users")]
+    [InlineData("DELETE FROM \"RevokedRefreshTokens\" WHERE \"ExpiresAt\" < @now", "DELETE RevokedRefreshTokens")]
+    [InlineData("SELECT COUNT(*) FROM \"sqlite_master\" WHERE \"name\" = '__EFMigrationsHistory'", "SELECT sqlite_master")]
+    [InlineData("PRAGMA wal_checkpoint(TRUNCATE);", "PRAGMA")]
+    public void QuerySummary_For_NamesTheOperationAndMainTable(string sql, string expected)
+    {
+        Assert.Equal(expected, QuerySummary.For(sql));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    [InlineData("not sql")]
+    public void QuerySummary_For_ReturnsNullWithoutAStatement(string? sql)
+    {
+        Assert.Null(QuerySummary.For(sql));
+    }
+
+    [Theory]
     [InlineData(0, false, "nothing_due")]
     [InlineData(2, false, "closed")]
     [InlineData(2, true, "failed")]

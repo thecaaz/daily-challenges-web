@@ -61,6 +61,16 @@ public class ObservabilityApiTests : IClassFixture<TelemetryCapturingApiFactory>
     }
 
     [Fact]
+    public async Task A_query_span_is_named_by_its_operation_and_keeps_its_text_without_values()
+    {
+        await _factory.CreateClient().GetAsync("/api/games/4242");
+
+        var query = await WaitForSpanAsync(span => span.GetTagItem("db.query.text") is string text && text.Contains("FROM \"Games\"") && text.Contains("@"));
+        Assert.Equal("SELECT Games", query.DisplayName);
+        Assert.DoesNotContain("4242", (string)query.GetTagItem("db.query.text")!);
+    }
+
+    [Fact]
     public void A_log_line_is_exported_with_its_template_and_without_personal_attributes()
     {
         var logger = _factory.Services.GetRequiredService<ILoggerFactory>().CreateLogger("ObservabilityTest");
@@ -72,16 +82,20 @@ public class ObservabilityApiTests : IClassFixture<TelemetryCapturingApiFactory>
         Assert.Contains(attributes, attribute => attribute.Key == "{OriginalFormat}" && Equals(attribute.Value, "User {UserId} did {Action}"));
     }
 
-    private async Task<Activity> WaitForSpanAsync(string path)
+    private Task<Activity> WaitForSpanAsync(string path) =>
+        WaitForSpanAsync(exported => Equals(exported.GetTagItem("url.path"), path));
+
+    private async Task<Activity> WaitForSpanAsync(Func<Activity, bool> matches)
     {
         var deadline = DateTime.UtcNow + ExportWait;
         while (DateTime.UtcNow < deadline)
         {
-            var span = _factory.Spans.ToArray().FirstOrDefault(exported => Equals(exported.GetTagItem("url.path"), path));
+            var span = _factory.Spans.ToArray().FirstOrDefault(matches);
             if (span != null) return span;
             await Task.Delay(20);
         }
-        throw new TimeoutException($"No span for {path} was exported");
+        throw new TimeoutException("No matching span among: " + string.Join("; ", _factory.Spans.ToArray().TakeLast(5)
+            .Select(span => span.DisplayName + " [" + string.Join(", ", span.TagObjects.Select(tag => tag.Key)) + "]")));
     }
 }
 

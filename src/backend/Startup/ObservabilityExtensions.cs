@@ -22,6 +22,8 @@ public static class ObservabilityExtensions
     public const string ReadyPath = "/api/health/ready";
 
     private const string OtlpEndpointKey = "OTEL_EXPORTER_OTLP_ENDPOINT";
+    private const string SemanticConventionsKey = "OTEL_SEMCONV_STABILITY_OPT_IN";
+    private const string CurrentDatabaseConventions = "database";
     private const string ReadyTag = "ready";
     private const string HealthPathPrefix = "/api/health";
     private static readonly string[] RuntimeAndDataMeters = ["System.Runtime", "Microsoft.EntityFrameworkCore"];
@@ -29,6 +31,7 @@ public static class ObservabilityExtensions
     public static WebApplicationBuilder AddObservability(this WebApplicationBuilder builder)
     {
         var exportsTelemetry = !string.IsNullOrWhiteSpace(builder.Configuration[OtlpEndpointKey]);
+        UseCurrentDatabaseConventions();
 
         builder.Services.AddSingleton<AppMetrics>();
         builder.Services.AddSingleton<StorageMetrics>();
@@ -49,7 +52,7 @@ public static class ObservabilityExtensions
                 tracing
                     .AddAspNetCoreInstrumentation(options => options.Filter = context => !IsHealthProbe(context.Request.Path))
                     .AddHttpClientInstrumentation()
-                    .AddEntityFrameworkCoreInstrumentation()
+                    .AddEntityFrameworkCoreInstrumentation(options => options.EnrichWithIDbCommand = (span, command) => QuerySummary.Apply(span, command.CommandText))
                     .AddProcessor(new RouteValueRedactor())
                     .AddProcessor(new PersonalDataSpanFilter());
                 if (exportsTelemetry) tracing.AddOtlpExporter();
@@ -82,4 +85,16 @@ public static class ObservabilityExtensions
     }
 
     private static bool IsHealthProbe(PathString path) => path.StartsWithSegments(HealthPathPrefix);
+
+    /// <summary>
+    /// The current database conventions name a query span by what it does ("SELECT Submissions") instead of
+    /// the database ("main"), so Tempo's span metrics tell the queries apart. The query text stays, as
+    /// <c>db.query.text</c>, with placeholders instead of values. The EF Core instrumentation reads this switch
+    /// only from the environment, not from the app's configuration, so it is set there, unless already set.
+    /// </summary>
+    private static void UseCurrentDatabaseConventions()
+    {
+        if (Environment.GetEnvironmentVariable(SemanticConventionsKey) is null)
+            Environment.SetEnvironmentVariable(SemanticConventionsKey, CurrentDatabaseConventions);
+    }
 }

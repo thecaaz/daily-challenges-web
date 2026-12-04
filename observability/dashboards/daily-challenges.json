@@ -782,7 +782,7 @@
     },
     {
       "type": "row",
-      "title": "App",
+      "title": "Database",
       "id": 14,
       "collapsed": false,
       "gridPos": {
@@ -794,8 +794,8 @@
       "panels": []
     },
     {
-      "type": "stat",
-      "title": "Submissions (24 h)",
+      "type": "bargauge",
+      "title": "Slowest queries, p95 (window: $window)",
       "id": 15,
       "datasource": {
         "type": "prometheus",
@@ -804,6 +804,199 @@
       "gridPos": {
         "x": 0,
         "y": 32,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sort_desc(histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{service=\"daily-challenges-backend\", span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"(SELECT|INSERT|UPDATE|DELETE|WITH|PRAGMA).*\"}[$window]))))",
+          "legendFormat": "{{span_name}}",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.25
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "description": "Query spans from the traces, named by operation and main table. Derived by Tempo's metrics generator.",
+      "interval": "2m"
+    },
+    {
+      "type": "bargauge",
+      "title": "Database time by query (window: $window)",
+      "id": 16,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 32,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sort_desc(sum by (span_name) (rate(traces_spanmetrics_latency_sum{service=\"daily-challenges-backend\", span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"(SELECT|INSERT|UPDATE|DELETE|WITH|PRAGMA).*\"}[$window])) / ignoring(span_name) group_left sum(rate(traces_spanmetrics_latency_sum{service=\"daily-challenges-backend\", span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"(SELECT|INSERT|UPDATE|DELETE|WITH|PRAGMA).*\"}[$window])))",
+          "legendFormat": "{{span_name}}",
+          "editorMode": "code",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "description": "Share of all time spent in the database, by query: how often it runs times how long it takes. The top entry is the query that dominates.",
+      "interval": "2m"
+    },
+    {
+      "type": "timeseries",
+      "title": "Queries per second by type",
+      "id": 17,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 32,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "refId": "A",
+          "expr": "sum by (span_name) (rate(traces_spanmetrics_latency_count{service=\"daily-challenges-backend\", span_kind=\"SPAN_KIND_CLIENT\", span_name=~\"(SELECT|INSERT|UPDATE|DELETE|WITH|PRAGMA).*\"}[$__rate_interval]))",
+          "legendFormat": "{{span_name}}",
+          "editorMode": "code",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "2m"
+    },
+    {
+      "type": "row",
+      "title": "App",
+      "id": 18,
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "title": "Submissions (24 h)",
+      "id": 19,
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 42,
         "w": 4,
         "h": 5
       },
@@ -854,14 +1047,14 @@
     {
       "type": "stat",
       "title": "Active games (24 h)",
-      "id": 16,
+      "id": 20,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 4,
-        "y": 32,
+        "y": 42,
         "w": 4,
         "h": 5
       },
@@ -912,14 +1105,14 @@
     {
       "type": "stat",
       "title": "Scoring days closed (24 h)",
-      "id": 17,
+      "id": 21,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 8,
-        "y": 32,
+        "y": 42,
         "w": 4,
         "h": 5
       },
@@ -969,14 +1162,14 @@
     {
       "type": "bargauge",
       "title": "Submissions per game (24 h)",
-      "id": 18,
+      "id": 22,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 12,
-        "y": 32,
+        "y": 42,
         "w": 12,
         "h": 10
       },
@@ -1027,14 +1220,14 @@
     {
       "type": "timeseries",
       "title": "Scoring runs by outcome",
-      "id": 19,
+      "id": 23,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 37,
+        "y": 47,
         "w": 12,
         "h": 5
       },
@@ -1125,11 +1318,11 @@
     {
       "type": "row",
       "title": "Saturation and disk",
-      "id": 20,
+      "id": 24,
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 42,
+        "y": 52,
         "w": 24,
         "h": 1
       },
@@ -1138,14 +1331,14 @@
     {
       "type": "gauge",
       "title": "Free disk space",
-      "id": 21,
+      "id": 25,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 53,
         "w": 5,
         "h": 6
       },
@@ -1202,14 +1395,14 @@
     {
       "type": "stat",
       "title": "Database size",
-      "id": 22,
+      "id": 26,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 5,
-        "y": 43,
+        "y": 53,
         "w": 4,
         "h": 3
       },
@@ -1260,14 +1453,14 @@
     {
       "type": "stat",
       "title": "Telemetry size",
-      "id": 23,
+      "id": 27,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 5,
-        "y": 46,
+        "y": 56,
         "w": 4,
         "h": 3
       },
@@ -1319,14 +1512,14 @@
     {
       "type": "timeseries",
       "title": "Disk usage over time",
-      "id": 24,
+      "id": 28,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 9,
-        "y": 43,
+        "y": 53,
         "w": 15,
         "h": 6
       },
@@ -1397,14 +1590,14 @@
     {
       "type": "timeseries",
       "title": "Memory (working set)",
-      "id": 25,
+      "id": 29,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 59,
         "w": 8,
         "h": 6
       },
@@ -1440,14 +1633,14 @@
     {
       "type": "timeseries",
       "title": "CPU (cores used)",
-      "id": 26,
+      "id": 30,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 8,
-        "y": 49,
+        "y": 59,
         "w": 8,
         "h": 6
       },
@@ -1483,14 +1676,14 @@
     {
       "type": "timeseries",
       "title": "Thread pool queue",
-      "id": 27,
+      "id": 31,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 16,
-        "y": 49,
+        "y": 59,
         "w": 8,
         "h": 6
       },
@@ -1527,11 +1720,11 @@
     {
       "type": "row",
       "title": "Traces and logs",
-      "id": 28,
+      "id": 32,
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 55,
+        "y": 65,
         "w": 24,
         "h": 1
       },
@@ -1540,14 +1733,14 @@
     {
       "type": "table",
       "title": "Slowest requests (click a trace ID to see its SQL)",
-      "id": 29,
+      "id": 33,
       "datasource": {
         "type": "tempo",
         "uid": "tempo"
       },
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 66,
         "w": 12,
         "h": 10
       },
@@ -1581,14 +1774,14 @@
     {
       "type": "logs",
       "title": "Warnings and errors",
-      "id": 30,
+      "id": 34,
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
         "x": 12,
-        "y": 56,
+        "y": 66,
         "w": 12,
         "h": 10
       },
