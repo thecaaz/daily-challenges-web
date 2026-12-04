@@ -127,6 +127,26 @@ public class AdminUserDeleteTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Deleting_a_user_audits_who_deleted_them_and_where_their_leagues_went()
+    {
+        var seed = await SeedVictimAsync("del-audit");
+        var victimId = seed.Victim.Id;
+
+        await DeleteAsAdminAsync(seed.Victim);
+
+        var entries = await _factory.QueryDbAsync(db => db.AdminAuditEntries.Where(e => e.TargetUserId == victimId)
+            .OrderBy(e => e.Id).Select(e => new { e.AdminUserId, e.Action, e.Details }).ToListAsync());
+        Assert.All(entries, entry => Assert.Equal(800_001, entry.AdminUserId));
+        Assert.Equal(
+            [
+                (AdminAuditActions.LeagueDeleted, $"league={seed.Solo.Id}"),
+                (AdminAuditActions.LeagueHandedOver, $"league={seed.Shared.Id},new_owner={seed.LongestStandingMember.Id}"),
+                (AdminAuditActions.UserDeleted, (string?)null),
+            ],
+            entries.Select(entry => (entry.Action, entry.Details)).OrderBy(entry => entry.Action == AdminAuditActions.UserDeleted).ThenBy(entry => entry.Action));
+    }
+
+    [Fact]
     public async Task Deleting_a_user_keeps_their_submissions_anonymized()
     {
         var seed = await SeedVictimAsync("del-subs");

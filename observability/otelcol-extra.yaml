@@ -1,0 +1,25 @@
+# Merged over the collector config that ships in grafana/otel-lgtm (see OTELCOL_EXTRA_ARGS in docker-compose.yml).
+# Lists are replaced, not merged, so the metrics pipeline restates the image's receivers.
+
+receivers:
+  # One series per endpoint: httpcheck_status{http_url=...,http_status_class="2xx"} is 1 while it answers 2xx.
+  httpcheck:
+    collection_interval: 30s
+    targets:
+      - endpoint: http://backend:5000/api/health/ready
+      - endpoint: http://frontend:8080/health/ready
+      - endpoint: http://frontend:8080/api/health/ready
+
+  # The image scrapes the collector's own metrics every second; every 30 seconds is plenty here.
+  prometheus/collector:
+    config:
+      scrape_configs:
+        - job_name: "opentelemetry-collector"
+          scrape_interval: 30s
+          static_configs:
+            - targets: ["127.0.0.1:8888"]
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, prometheus/collector, httpcheck]

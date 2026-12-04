@@ -1,15 +1,21 @@
+# Local development only: builds and runs the whole app with `docker compose up --build`, nothing to set.
+# Never deployed; servers have their own compose file with real secrets (JWT key, Grafana password).
 services:
   backend:
     build:
       context: .
       dockerfile: src/backend/Dockerfile
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
+      # Development: signs tokens with the dev-only key from appsettings.Development.json (mounted below,
+      # the image leaves it out) and serves Swagger.
+      ASPNETCORE_ENVIRONMENT: Development
       SQLITE_PATH: /data/app.db
       ASPNETCORE_URLS: "http://+:5000"
       Frontend__DevOrigin: ${FRONTEND_ORIGIN:-http://localhost:5173}
-      # Required: JWT signing secret (>= 32 chars). Generate with: openssl rand -base64 48
-      Jwt__Key: ${JWT_KEY:?JWT_KEY is required (openssl rand -base64 48)}
+      # Logs, metrics and traces go to the observability service. Unset = nothing is sent.
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://observability:4317
+      # Read-only view of the telemetry volume, so the backend can report how much disk telemetry takes.
+      Telemetry__DataPath: /telemetry
     image: caaz/daily-challenge-web-backend
     ports:
       # Local access only. Browsers reach the API through the frontend's nginx (/api).
@@ -17,6 +23,8 @@ services:
       - "127.0.0.1:5000:5000"
     volumes:
       - sqlite_data:/data
+      - telemetry_data:/telemetry:ro
+      - ./src/backend/appsettings.Development.json:/app/appsettings.Development.json:ro
 
   frontend:
     build:
@@ -33,6 +41,51 @@ services:
     depends_on:
       - backend
 
+  # Grafana with Prometheus (metrics), Loki (logs) and Tempo (traces) behind one OpenTelemetry collector.
+  # Grafana: http://localhost:3000, without login (the image's default anonymous admin, local only).
+  # The OTLP ports (4317/4318) stay inside the compose network: they take data without authentication.
+  # Hands the telemetry volumes to uid 1654 before the stack starts. The stack then runs as that uid (the
+  # backend's) instead of root, so the backend can read every file and report the true telemetry size.
+  observability-volumes:
+    image: alpine:3.22
+    command: chown 1654:0 /data /var/tempo
+    volumes:
+      - telemetry_data:/data
+      - telemetry_tempo:/var/tempo
+
+  observability:
+    image: grafana/otel-lgtm:0.41.2
+    # Group 0: the image makes its own files group-0 writable for runs as an arbitrary uid.
+    user: "1654:0"
+    depends_on:
+      observability-volumes:
+        condition: service_completed_successfully
+    environment:
+      # Keep 14 days of metrics and logs. Tempo keeps traces for 14 days by default.
+      # created-timestamp-zero-ingestion: a counter's first export also stores a 0 at its start time, so
+      # increase() counts the events before that export (after a backend restart, a game's first submission).
+      PROMETHEUS_EXTRA_ARGS: --storage.tsdb.retention.time=14d --enable-feature=created-timestamp-zero-ingestion
+      LOKI_EXTRA_ARGS: -store.retention=14d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+      # Grafana starts a process for every data source plugin, 30-50 MB each. Only Prometheus, Loki, Tempo and
+      # Pyroscope are used; the rest are turned off, and nothing is installed or updated on start.
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_DISABLE_PLUGINS: grafana-llm-app,cloudwatch,stackdriver,elasticsearch,influxdb,opentsdb,mysql,mssql,grafana-postgresql-datasource,zipkin,jaeger
+      # Health checks of the backend and frontend (httpcheck receiver), see observability/otelcol-extra.yaml.
+      OTELCOL_EXTRA_ARGS: --config=file:/otel-lgtm/otelcol-extra.yaml
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - telemetry_data:/data
+      # Tempo 3 keeps its live store and scheduler state outside /data.
+      - telemetry_tempo:/var/tempo
+      - ./observability/otelcol-extra.yaml:/otel-lgtm/otelcol-extra.yaml:ro
+      - ./observability/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/custom.yaml:ro
+      - ./observability/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/custom:ro
+
 volumes:
   sqlite_data:
+    driver: local
+  telemetry_data:
+    driver: local
+  telemetry_tempo:
     driver: local

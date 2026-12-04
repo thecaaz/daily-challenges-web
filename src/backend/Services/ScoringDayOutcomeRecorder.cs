@@ -49,8 +49,8 @@ public sealed class ScoringDayOutcomeRecorder(
         if (winnerUserId is not int userId) return;
 
         var xpAwarded = await xp.AwardForDayWinAsync(userId, game.Id, day, ct);
-        logger.LogInformation("Awarded {Xp} XP to user {UserId} for winning game {GameName} on {Day}",
-            xpAwarded, userId, game.Name, ScoringDayCalculator.FormatScoringDay(day));
+        logger.LogInformation("Awarded {Xp} XP to the winner of game {GameName} on {Day}",
+            xpAwarded, game.Name, ScoringDayCalculator.FormatScoringDay(day));
     }
 
     private async Task<int> NotifyParticipantsAsync(Game game, DateTime day, List<Submission> rankedSubmissions, CancellationToken ct)
