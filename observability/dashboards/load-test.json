@@ -49,7 +49,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (scenario) (rate(iterations_total{job=\"k6\"}[$__rate_interval]))",
+          "expr": "sum by (scenario) (rate(iterations_total{job=\"k6\"}[30s]))",
           "legendFormat": "{{scenario}} started",
           "editorMode": "code",
           "range": true
@@ -60,7 +60,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "sum by (scenario) (rate(dropped_iterations_total{job=\"k6\"}[$__rate_interval]))",
+          "expr": "sum by (scenario) (rate(dropped_iterations_total{job=\"k6\"}[30s]))",
           "legendFormat": "{{scenario}} dropped",
           "editorMode": "code",
           "range": true
@@ -116,7 +116,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, name) (rate(http_req_duration_milliseconds_bucket{job=\"k6\", name!=\"setup\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, name) (rate(http_req_duration_milliseconds_bucket{job=\"k6\", name!=\"setup\"}[30s])))",
           "legendFormat": "{{name}}",
           "editorMode": "code",
           "range": true
@@ -248,7 +248,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum by (name, status) (rate(http_reqs_total{job=\"k6\", name!=\"setup\", status!~\"2..\"}[$__rate_interval]))",
+          "expr": "sum by (name, status) (rate(http_reqs_total{job=\"k6\", name!=\"setup\", status!~\"2..\"}[30s]))",
           "legendFormat": "{{name}} {{status}}",
           "editorMode": "code",
           "range": true
@@ -317,7 +317,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(rate(dotnet_process_cpu_time_seconds_total[$__rate_interval])) / max(dotnet_process_cpu_count)",
+          "expr": "sum(rate(dotnet_process_cpu_time_seconds_total[30s])) / max(dotnet_process_cpu_count)",
           "legendFormat": "CPU used",
           "editorMode": "code",
           "range": true
@@ -458,7 +458,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, http_route) (rate(http_server_request_duration_seconds_bucket[30s])))",
           "legendFormat": "{{http_route}}",
           "editorMode": "code",
           "range": true
@@ -514,7 +514,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "sum(rate(traces_spanmetrics_latency_sum{span_kind=\"SPAN_KIND_CLIENT\", service=\"daily-challenges-backend\", span_name=~\"(INSERT|UPDATE|DELETE).*\"}[$__rate_interval]))",
+          "expr": "sum(rate(traces_spanmetrics_latency_sum{span_kind=\"SPAN_KIND_CLIENT\", service=\"daily-challenges-backend\", span_name=~\"(INSERT|UPDATE|DELETE).*\"}[30s]))",
           "legendFormat": "writes",
           "editorMode": "code",
           "range": true
@@ -525,7 +525,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "sum(rate(traces_spanmetrics_latency_sum{span_kind=\"SPAN_KIND_CLIENT\", service=\"daily-challenges-backend\", span_name!~\"(INSERT|UPDATE|DELETE).*\"}[$__rate_interval]))",
+          "expr": "sum(rate(traces_spanmetrics_latency_sum{span_kind=\"SPAN_KIND_CLIENT\", service=\"daily-challenges-backend\", span_name!~\"(INSERT|UPDATE|DELETE).*\"}[30s]))",
           "legendFormat": "reads",
           "editorMode": "code",
           "range": true
@@ -597,7 +597,7 @@
             "uid": "prometheus"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_CLIENT\", service=\"daily-challenges-backend\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{span_kind=\"SPAN_KIND_CLIENT\", service=\"daily-challenges-backend\"}[30s])))",
           "legendFormat": "{{span_name}}",
           "editorMode": "code",
           "range": true
@@ -664,7 +664,7 @@
             "uid": "prometheus"
           },
           "refId": "B",
-          "expr": "sum(rate(dotnet_gc_pause_time_seconds_total[$__rate_interval]))",
+          "expr": "sum(rate(dotnet_gc_pause_time_seconds_total[30s]))",
           "legendFormat": "GC pause (s/s)",
           "editorMode": "code",
           "range": true
