@@ -49,7 +49,8 @@ Options, passed as `-e NAME=value` after `run`:
 
 - `RATES=5,10,20`: the steps, in iterations per second.
 - `STEP_SECONDS=60`: how long each step lasts, ramp included.
-- `MAX_VUS=400`: how many requests k6 may have in flight. When all are busy, it drops iterations instead.
+- `MAX_VUS=400`: how many requests k6 may have in flight. When all are busy, it drops iterations instead. Each VU
+  takes about 1 MB, and the k6 container is limited to 1 GB, so stay well under 1,000.
 
 ## Test data
 

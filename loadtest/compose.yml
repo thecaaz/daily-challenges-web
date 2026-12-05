@@ -18,6 +18,9 @@ services:
     image: grafana/k6:2.4.0
     profiles: [loadtest]
     depends_on: [backend]
+    # About 1 MB per VU: 1,000 VUs took 1 GB and made the kernel kill other programs on the PC. With a limit,
+    # only k6 is stopped. The default steps stay under 600 VUs.
+    mem_limit: 1g
     environment:
       # Straight to the backend, like Caddy routes /api in production.
       BASE_URL: http://backend:5000
