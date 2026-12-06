@@ -18,8 +18,8 @@ public sealed class EfLeagueRepository(AppDbContext db) : ILeagueRepository
         await db.Leagues
             .Include(l => l.Owner)
             .Include(l => l.Members).ThenInclude(m => m.User)
-            .Include(l => l.Invitations).ThenInclude(i => i.Invitee)
-            .Include(l => l.Invitations).ThenInclude(i => i.Inviter)
+            .Include(l => l.Invitations.Where(i => i.Status == LeagueInvitationStatus.Pending)).ThenInclude(i => i.Invitee)
+            .Include(l => l.Invitations.Where(i => i.Status == LeagueInvitationStatus.Pending)).ThenInclude(i => i.Inviter)
             .AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == leagueId, ct);
 
@@ -31,6 +31,9 @@ public sealed class EfLeagueRepository(AppDbContext db) : ILeagueRepository
             .AsNoTracking()
             .Select(m => m.League!)
             .ToListAsync(ct);
+
+    public Task<int> CountOwnedByAsync(int ownerId, CancellationToken ct) =>
+        db.Leagues.CountAsync(l => l.OwnerId == ownerId, ct);
 
     /// <inheritdoc />
     public async Task<League> CreateAsync(League league, CancellationToken ct)

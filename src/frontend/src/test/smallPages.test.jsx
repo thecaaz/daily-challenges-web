@@ -1,7 +1,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 let mockAuthValue = { user: { id: 1, username: 'me' }, loading: false, fetchMe: vi.fn() }
 vi.mock('../contexts/AuthContext', () => ({
@@ -29,9 +29,9 @@ vi.mock('../utils/adapters', () => ({
 import LeagueJoin from '../pages/LeagueJoin'
 import Extension, { releasedVersion } from '../pages/Extension'
 
-function renderJoin() {
+function renderJoin(path = '/leagues/join/abc') {
   return render(
-    <MemoryRouter initialEntries={['/leagues/join/abc']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/leagues/join/:token" element={<LeagueJoin />} />
         <Route path="/leagues/:id" element={<div>League detail page</div>} />
@@ -72,6 +72,14 @@ describe('LeagueJoin', () => {
     expect(mockPost).toHaveBeenCalledWith('/leagues/join/abc')
     expect(mockPost).toHaveBeenCalledTimes(1)
     expect(mockShowSnackbar).toHaveBeenCalledWith('You joined "Pals"!')
+  })
+
+  it('sends a crafted invite token as one encoded path segment, not as a path to another endpoint', async () => {
+    mockPost.mockResolvedValue({ data: { id: 7, name: 'Pals' } })
+    renderJoin('/leagues/join/..%2F..%2Fadmin%2Fmaintenance%2Freparse-scores%3FdryRun=false')
+
+    await screen.findByText('League detail page')
+    expect(mockPost).toHaveBeenCalledWith('/leagues/join/..%2F..%2Fadmin%2Fmaintenance%2Freparse-scores%3FdryRun%3Dfalse')
   })
 
   it('shows the error state with a link back to the leagues', async () => {

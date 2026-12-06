@@ -2,6 +2,9 @@ using DailyChallenges.Models;
 
 namespace DailyChallenges.Repositories.Contracts;
 
+/// <summary>The parts of a user row an access token must still agree with.</summary>
+public sealed record SessionState(int TokenVersion, bool IsAdmin);
+
 /// <summary>Persistence for refresh-token sessions: the revocation list and the per-user TokenVersion.</summary>
 public interface ISessionRepository
 {
@@ -19,6 +22,9 @@ public interface ISessionRepository
     /// still equals <paramref name="tokenVersion"/>, so concurrent callers bump it once. True when bumped.
     /// </summary>
     Task<bool> EndAllSessionsAsync(int userId, int tokenVersion, CancellationToken ct);
+
+    /// <summary>The user's current TokenVersion and admin flag, or null when the user does not exist.</summary>
+    Task<SessionState?> GetSessionStateAsync(int userId, CancellationToken ct);
 
     /// <summary>
     /// Deletes revocations whose token expired before <paramref name="nowUtc"/> (an expired token can't be

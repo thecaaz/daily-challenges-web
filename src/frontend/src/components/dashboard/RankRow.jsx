@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box, Typography, ListItem, ListItemAvatar, Avatar, Chip } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import imageUrl from '../../utils/imageUrl'
 import formatNumber from '../../utils/formatNumber'
 

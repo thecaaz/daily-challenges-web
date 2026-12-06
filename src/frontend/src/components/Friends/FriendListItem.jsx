@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box, List, ListItem, ListItemText, ListItemSecondaryAction, Divider } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 const nameLinkSx = { textDecoration: 'none', color: 'inherit', fontWeight: 500 }
 

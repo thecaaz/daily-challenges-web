@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.RegularExpressions;
 using DailyChallenges.Exceptions;
 
@@ -28,10 +29,9 @@ public static class CredentialRules
     }
 
     /// <summary>Throws <see cref="ValidationException"/> unless the password is 8–128 characters long.</summary>
-    public static void ValidatePassword(string? password)
+    public static void ValidatePassword([NotNull] string? password)
     {
-        var length = password?.Length ?? 0;
-        if (length < PasswordMinLength || length > PasswordMaxLength)
+        if (password is null || password.Length < PasswordMinLength || password.Length > PasswordMaxLength)
             throw new ValidationException($"Password must be {PasswordMinLength}-{PasswordMaxLength} characters long");
     }
 }

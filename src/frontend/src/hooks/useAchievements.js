@@ -1,5 +1,6 @@
 import api from '../api'
 import useAsyncData from './useAsyncData'
+import apiPath from '../api/apiPath'
 
 const NO_ACHIEVEMENTS = Object.freeze([])
 
@@ -12,7 +13,7 @@ const NO_ACHIEVEMENTS = Object.freeze([])
  */
 export default function useAchievements(userId) {
   const { data, loading, error } = useAsyncData(
-    () => (userId ? api.get(`/users/${userId}/achievements`).then(response => response.data) : null),
+    () => (userId ? api.get(apiPath`/users/${userId}/achievements`).then(response => response.data) : null),
     [userId]
   )
   if (!userId) return { achievements: null, loading: false }

@@ -74,13 +74,14 @@ public static class ObservabilityExtensions
     /// <summary>
     /// <c>/api/health/live</c> answers as long as the process serves requests, without checking anything, so a
     /// database outage never restarts the container. <c>/api/health/ready</c> also checks the database.
-    /// Both answer "Healthy" (200) or "Unhealthy" (503) and nothing more. They are under <c>/api</c> so the
-    /// frontend's nginx proxies them, and a check from outside covers Caddy, nginx and the backend at once.
+    /// Both answer "Healthy" (200) or "Unhealthy" (503) and nothing more, so they are open to anonymous callers
+    /// despite the sign-in-by-default policy. They are under <c>/api</c> so the frontend's nginx proxies them,
+    /// and a check from outside covers Caddy, nginx and the backend at once.
     /// </summary>
     public static WebApplication MapHealthEndpoints(this WebApplication app)
     {
-        app.MapHealthChecks(LivePath, new HealthCheckOptions { Predicate = _ => false }).DisableHttpMetrics();
-        app.MapHealthChecks(ReadyPath, new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).DisableHttpMetrics();
+        app.MapHealthChecks(LivePath, new HealthCheckOptions { Predicate = _ => false }).DisableHttpMetrics().AllowAnonymous();
+        app.MapHealthChecks(ReadyPath, new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).DisableHttpMetrics().AllowAnonymous();
         return app;
     }
 

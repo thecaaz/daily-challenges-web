@@ -1,6 +1,7 @@
 import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 /**
  * Returns `deleteGame(gameId)`: asks for confirmation, deletes the game with
@@ -17,7 +18,7 @@ export default function useDeleteGame({ confirm, onDeleted }) {
     const confirmed = await confirm({ title: 'Delete game?', message: 'This will permanently remove the game and all its submissions.' })
     if (!confirmed) return
     try {
-      await api.delete(`/games/${gameId}`)
+      await api.delete(apiPath`/games/${gameId}`)
       showSnackbar('Game deleted', 'success')
       onDeleted(gameId)
     } catch (err) {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 function joinUrlFor(token) {
   return `${window.location.origin}/leagues/join/${token}`
@@ -21,7 +22,7 @@ export default function useInviteLink(leagueId, onCreated) {
     if (isCreating) return
     setIsCreating(true)
     try {
-      const res = await api.post(`/leagues/${leagueId}/invite-link`)
+      const res = await api.post(apiPath`/leagues/${leagueId}/invite-link`)
       setLink(joinUrlFor(res.data.token))
       setIsOpen(true)
       onCreated()

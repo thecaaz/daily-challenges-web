@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { loadContentScripts } from './loadExtensionScript'
+import { loadContentScripts, readManifest } from './loadExtensionScript'
 
 const INJECTOR_ID = 'cutle-precise-ratio-injector'
 
 describe('content script on a Cutle page', () => {
   beforeAll(() => {
-    globalThis.browser = { runtime: { sendMessage: () => {} } }
+    globalThis.browser = { runtime: { sendMessage: () => {}, getManifest: readManifest } }
     window.happyDOM.setURL('https://pfiffel.com/cutle/')
   })
 

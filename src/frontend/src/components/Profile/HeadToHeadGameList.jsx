@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box, Link as MuiLink, List, ListItem, ListItemText, Typography } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { describeRecord, describeRun, formatRecord } from '../../utils/headToHeadText'
 
 const LOWEST_RANKING_MODE = 'lowest'

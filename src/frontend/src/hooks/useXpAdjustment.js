@@ -3,6 +3,7 @@ import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
 import formatNumber from '../utils/formatNumber'
+import apiPath from '../api/apiPath'
 
 /** Parse an XP amount field: a non-zero whole number, or null. */
 export function parseXpAmount(value) {
@@ -42,7 +43,7 @@ export default function useXpAdjustment({ prompt, onAdjusted }) {
     })
     if (reason === null) return
     try {
-      await api.post(`/admin/users/${userId}/xp`, { delta, reason })
+      await api.post(apiPath`/admin/users/${userId}/xp`, { delta, reason })
       showSnackbar('XP adjusted', 'success')
       setAmount(userId, '')
       onAdjusted()

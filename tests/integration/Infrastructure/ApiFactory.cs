@@ -1,4 +1,5 @@
 using DailyChallenges.Data;
+using DailyChallenges.Models;
 using DailyChallenges.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -94,14 +95,37 @@ public class ApiFactory : WebApplicationFactory<Program>
     public HttpClient CreateCookielessClient() =>
         CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
 
-    /// <summary>An HttpClient that sends a Bearer token for the given user.</summary>
+    /// <summary>
+    /// An HttpClient that sends a Bearer token for the given user. Access tokens are only honoured while they
+    /// match a user row (see AccessTokenValidator), so the user is created when missing, its admin flag is set to
+    /// <paramref name="isAdmin"/> and the token carries its current TokenVersion, as a real login would.
+    /// </summary>
     public HttpClient CreateAuthenticatedClient(int userId, string username = "tester", bool isAdmin = false)
     {
+        var tokenVersion = EnsureUserMatchesToken(userId, username, isAdmin);
         var client = CreateClient();
         client.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TestAuth.CreateToken(Services, userId, username, isAdmin));
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", TestAuth.CreateToken(Services, userId, username, isAdmin, tokenVersion));
         return client;
     }
+
+    private int EnsureUserMatchesToken(int userId, string username, bool isAdmin)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var user = db.Users.Find(userId);
+        if (user == null)
+        {
+            user = new User { Id = userId, Username = AvailableUsername(db, userId, username) };
+            db.Users.Add(user);
+        }
+        user.IsAdmin = isAdmin;
+        db.SaveChanges();
+        return user.TokenVersion;
+    }
+
+    private static string AvailableUsername(AppDbContext db, int userId, string username) =>
+        db.Users.Any(u => u.Username == username) ? $"{username}-{userId}" : username;
 
     protected override void Dispose(bool disposing)
     {

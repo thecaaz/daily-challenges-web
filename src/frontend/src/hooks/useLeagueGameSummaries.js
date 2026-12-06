@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import api from '../api'
+import apiPath from '../api/apiPath'
 
 const PAGE_SIZE = 12
 
@@ -31,7 +32,7 @@ export default function useLeagueGameSummaries(leagueId, initialDays = 7) {
     inFlightRef.current = true
     setLoading(true)
     try {
-      const response = await api.get(`/leagues/${leagueId}/game-summaries`, {
+      const response = await api.get(apiPath`/leagues/${leagueId}/game-summaries`, {
         params: { days: periodDays, page, pageSize: PAGE_SIZE },
       })
       if (!isCurrentGeneration()) return

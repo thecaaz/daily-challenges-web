@@ -18,7 +18,7 @@ builder.Services
     .AddAdminServices()
     .AddDashboardServices()
     .AddInfoServices()
-    .AddSessionServices()
+    .AddSessionServices(builder.Configuration)
     .AddJwtAuthentication(builder.Configuration)
     .AddForwardedHeadersFromConfiguration()
     .AddAuthRateLimiting(builder.Configuration);

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using DailyChallenges.Services.Contracts;
 
@@ -12,5 +13,6 @@ public sealed class InfoController(IInfoService info) : ControllerBase
     /// The version badge asks only for the release, so it never waits for the changelog.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> Get([FromQuery] string? include) => Ok(await info.GetInfoAsync(InfoInclude.Parse(include)));
 }

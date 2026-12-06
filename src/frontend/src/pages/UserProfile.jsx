@@ -1,5 +1,5 @@
 import React from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router'
 import { Container, Box, Typography, Alert } from '@mui/material'
 import useUserProfile from '../hooks/useUserProfile'
 import UserProfileHeader from '../components/Profile/UserProfileHeader'

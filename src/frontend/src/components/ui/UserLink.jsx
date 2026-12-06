@@ -1,6 +1,6 @@
 import React from 'react'
 import { Box } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 const plainLinkSx = { textDecoration: 'none', color: 'inherit' }
 

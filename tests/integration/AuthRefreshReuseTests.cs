@@ -54,12 +54,13 @@ public class AuthRefreshReuseTests
     {
         using var factory = new FixedClockApiFactory();
         var (first, userId) = await RegisterAndLoginAsync(factory, "grace-user");
+        var initialVersion = await TokenVersionAsync(factory, userId);
         var second = await RotateAsync(factory, first);
 
         factory.Clock.Advance(JustInside);
         Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(factory, first)).StatusCode);
 
-        Assert.Equal(0, await TokenVersionAsync(factory, userId));
+        Assert.Equal(initialVersion, await TokenVersionAsync(factory, userId));
         Assert.Equal(HttpStatusCode.OK, (await RefreshAsync(factory, second)).StatusCode);
     }
 
@@ -75,13 +76,14 @@ public class AuthRefreshReuseTests
     {
         using var factory = new FixedClockApiFactory();
         var (first, userId) = await RegisterAndLoginAsync(factory, "theft-user");
+        var initialVersion = await TokenVersionAsync(factory, userId);
         var second = await RotateAsync(factory, first);
         var otherDevice = await LoginAgainAsync(factory, "theft-user");
 
         factory.Clock.Advance(JustOutside);
         Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(factory, first)).StatusCode);
 
-        Assert.Equal(1, await TokenVersionAsync(factory, userId));
+        Assert.Equal(initialVersion + 1, await TokenVersionAsync(factory, userId));
         Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(factory, second)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(factory, otherDevice)).StatusCode);
     }
@@ -105,6 +107,7 @@ public class AuthRefreshReuseTests
     {
         using var factory = new FixedClockApiFactory();
         var (sessionA, userId) = await RegisterAndLoginAsync(factory, "logout-replay-user");
+        var initialVersion = await TokenVersionAsync(factory, userId);
         var sessionBRes = await factory.CreateCookielessClient().PostAsJsonAsync("/api/auth/login", new { username = "logout-replay-user", password = Password });
         var sessionB = RefreshCookie.ValueFrom(sessionBRes)!;
 
@@ -118,7 +121,7 @@ public class AuthRefreshReuseTests
         factory.Clock.Advance(TimeSpan.FromHours(1));
         Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(factory, sessionA)).StatusCode);
 
-        Assert.Equal(0, await TokenVersionAsync(factory, userId));
+        Assert.Equal(initialVersion, await TokenVersionAsync(factory, userId));
         Assert.Equal(HttpStatusCode.OK, (await RefreshAsync(factory, sessionB)).StatusCode);
     }
 

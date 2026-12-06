@@ -8,13 +8,16 @@ public interface ILeagueRepository
     Task<League?> GetByIdAsync(int leagueId, CancellationToken ct);
 
     /// <summary>
-    /// Loads the league with owner, members (with users) and invitations, untracked. Read-only: the graph
+    /// Loads the league with owner, members (with users) and its pending invitations (not the closed ones,
+    /// which only grow), untracked. Read-only: the graph
     /// holds the same user twice (Owner and Members[i].User), so never pass it to Update/Remove; use
     /// <see cref="RenameAsync"/> / <see cref="DeleteAsync"/> instead.
     /// </summary>
     Task<League?> GetByIdWithMembersAsync(int leagueId, CancellationToken ct);
 
     Task<List<League>> GetByUserAsync(int userId, CancellationToken ct);
+
+    Task<int> CountOwnedByAsync(int ownerId, CancellationToken ct);
 
     /// <summary>Inserts the league together with its initial <see cref="League.Members"/> in one SaveChanges (one transaction).</summary>
     Task<League> CreateAsync(League league, CancellationToken ct);

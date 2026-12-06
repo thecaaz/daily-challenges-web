@@ -1,10 +1,16 @@
 namespace DailyChallenges.Services;
 
+/// <summary>An accepted upload: the content type detected from its bytes and the sanitized bytes to store.</summary>
+public sealed record ValidatedImage(string ContentType, byte[] Data);
+
 public interface IFileValidator
 {
+    /// <summary>Throws a ValidationException when the upload is larger than allowed, before any of it is read.</summary>
+    void RequireWithinSizeLimit(IFormFile file);
+
     /// <summary>
-    /// Checks size and magic bytes (PNG, JPEG, WebP) and returns the content type derived from the bytes.
-    /// The client-declared content type is ignored. Throws a ValidationException for an invalid file.
+    /// Checks size, magic bytes (PNG, JPEG, WebP), structure and pixel dimensions, and returns the image with
+    /// metadata stripped. Throws a ValidationException for an invalid image.
     /// </summary>
-    string ValidateImage(IFormFile file);
+    ValidatedImage ValidateImage(byte[] image);
 }

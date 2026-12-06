@@ -16,8 +16,9 @@ public sealed class User
     public bool IsAdmin { get; set; } = false;
 
     /// <summary>
-    /// Embedded as the "tv" claim in refresh tokens. Bumping it (password reset, delete) invalidates
-    /// every refresh token issued before, i.e. logs the user out on all devices.
+    /// Embedded as the "tv" claim in access and refresh tokens. Bumping it (password change or reset, detected
+    /// token theft, delete) invalidates every token issued before, i.e. logs the user out on all devices.
+    /// Registration starts it at a random value (see RegistrationService).
     /// </summary>
     public int TokenVersion { get; set; } = 0;
 

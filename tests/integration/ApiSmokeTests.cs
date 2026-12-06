@@ -2,6 +2,9 @@ using System.Net;
 using System.Text.Json;
 using DailyChallenges.IntegrationTests.Infrastructure;
 using DailyChallenges.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using static DailyChallenges.IntegrationTests.Infrastructure.HttpResponseJson;
 
 namespace DailyChallenges.IntegrationTests;
@@ -34,6 +37,27 @@ public class ApiSmokeTests : IClassFixture<ApiFactory>
     }
 
     private const string AuthorizedEndpoint = "/api/notifications/unread-count";
+
+    [Fact]
+    public async Task Api_responses_are_not_stored_unless_they_say_otherwise()
+    {
+        var json = await _factory.CreateClient().GetAsync("/api/games");
+        var error = await _factory.CreateClient().GetAsync("/api/games/999999");
+
+        Assert.True(json.Headers.CacheControl?.NoStore);
+        Assert.True(error.Headers.CacheControl?.NoStore);
+    }
+
+    [Fact]
+    public async Task Endpoints_without_an_authorization_attribute_require_an_authenticated_user()
+    {
+        var policies = _factory.Services.GetRequiredService<IAuthorizationPolicyProvider>();
+
+        var fallback = await policies.GetFallbackPolicyAsync();
+
+        Assert.NotNull(fallback);
+        Assert.Contains(fallback.Requirements, r => r is DenyAnonymousAuthorizationRequirement);
+    }
 
     [Fact]
     public async Task Authorized_endpoint_rejects_a_request_without_a_token()

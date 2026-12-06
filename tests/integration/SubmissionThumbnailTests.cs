@@ -6,6 +6,7 @@ using DailyChallenges.Models;
 using DailyChallenges.Services;
 using Microsoft.EntityFrameworkCore;
 using static DailyChallenges.IntegrationTests.Infrastructure.HttpResponseJson;
+using DailyChallenges.TestUtilities;
 
 namespace DailyChallenges.IntegrationTests;
 
@@ -15,8 +16,8 @@ namespace DailyChallenges.IntegrationTests;
 /// </summary>
 public class SubmissionThumbnailTests
 {
-    private static readonly byte[] Screenshot = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4];
-    private static readonly byte[] Thumbnail = [.. "RIFF"u8, 0, 0, 0, 0, .. "WEBP"u8, 9, 9];
+    private static readonly byte[] Screenshot = TestImages.Png;
+    private static readonly byte[] Thumbnail = TestImages.Webp;
 
     /// <summary>A game and a signed-in player; disposing it disposes the API host.</summary>
     private sealed class Scenario : IDisposable

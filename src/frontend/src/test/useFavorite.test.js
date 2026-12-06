@@ -4,7 +4,7 @@ import useFavorite from '../hooks/useFavorite'
 
 const mockNavigate = vi.fn()
 let mockLocation = { pathname: '/games/42', search: '?scoringDay=2026-01-02' }
-vi.mock('react-router-dom', () => ({
+vi.mock('react-router', () => ({
   useNavigate: () => mockNavigate,
   useLocation: () => mockLocation,
 }))

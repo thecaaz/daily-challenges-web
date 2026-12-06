@@ -30,6 +30,7 @@ const db = new DatabaseSync(target)
 const shiftDays = daysUntilToday(db)
 shiftAllDates(db, shiftDays + DETOUR_DAYS)
 shiftAllDates(db, -DETOUR_DAYS)
+resetTokenVersions(db)
 db.exec('PRAGMA journal_mode = WAL')
 db.close()
 console.log(`Prepared ${target}: dates moved forward by ${shiftDays} day(s)`)
@@ -51,6 +52,11 @@ function daysUntilToday(database) {
   const newestDay = Date.parse(`${newest.slice(0, 10)}T00:00:00Z`)
   const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`)
   return Math.round((today - newestDay) / MS_PER_DAY)
+}
+
+/** The dev tokens of lib/devToken.mjs carry tv 0, and the backend honours an access token only while it matches. */
+function resetTokenVersions(database) {
+  database.exec('UPDATE Users SET TokenVersion = 0')
 }
 
 function shiftAllDates(database, days) {

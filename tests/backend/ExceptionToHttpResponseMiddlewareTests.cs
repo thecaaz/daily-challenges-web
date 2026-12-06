@@ -30,20 +30,38 @@ public class ExceptionToHttpResponseMiddlewareTests
         { new ConflictException("cf"), 409 },
         { new ValidationException("va"), 400 },
         { new AuthenticationFailedException("af"), 401 },
-        { new KeyNotFoundException("knf"), 404 },
-        { new ArgumentException("arg"), 400 },
+        { new TooManyRequestsException("tm"), 429 },
+        { new ServiceBusyException("busy"), 503 },
+    };
+
+    public static TheoryData<Exception, int> FrameworkMappings => new()
+    {
+        { new KeyNotFoundException("The given key 'secret-key' was not present"), 404 },
+        { new ArgumentException("internal detail", "someParam"), 400 },
         { new ArgumentNullException("param", "argnull"), 400 },
     };
 
     [Theory]
     [MemberData(nameof(DomainMappings))]
-    public async Task Maps_expected_exceptions_to_status_and_keeps_message(Exception ex, int expectedStatus)
+    public async Task Maps_domain_exceptions_to_status_and_keeps_message(Exception ex, int expectedStatus)
     {
         var (status, message, contentType) = await RunAsync(ex);
 
         Assert.Equal(expectedStatus, status);
         Assert.Equal(ex.Message, message);
         Assert.Equal("application/json", contentType);
+    }
+
+    [Theory]
+    [MemberData(nameof(FrameworkMappings))]
+    public async Task Maps_framework_exceptions_to_status_and_withholds_their_message(Exception ex, int expectedStatus)
+    {
+        var (status, message, _) = await RunAsync(ex);
+
+        Assert.Equal(expectedStatus, status);
+        Assert.NotEqual(ex.Message, message);
+        Assert.DoesNotContain("param", message, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("secret", message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

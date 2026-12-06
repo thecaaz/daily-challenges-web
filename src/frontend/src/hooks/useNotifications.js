@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import api from '../api'
+import apiPath from '../api/apiPath'
 
 const POLL_INTERVAL_MS = 30_000
 const RECENT_NOTIFICATIONS_URL = '/notifications?page=1&pageSize=10'
@@ -39,7 +40,7 @@ export default function useNotifications(user) {
   const markRead = async (notification) => {
     if (notification.isRead) return
     try {
-      await api.post(`/notifications/${notification.id}/read`)
+      await api.post(apiPath`/notifications/${notification.id}/read`)
       setUnreadCount(decrementFloorZero)
       setNotifications(prev => prev.map(x => (x.id === notification.id ? markedRead(x) : x)))
     } catch (error) {
@@ -62,7 +63,7 @@ export default function useNotifications(user) {
     setNotifications(prev => prev.filter(x => x.id !== notification.id))
     if (!notification.isRead) setUnreadCount(decrementFloorZero)
     try {
-      await api.delete(`/notifications/${notification.id}`)
+      await api.delete(apiPath`/notifications/${notification.id}`)
     } catch {
       setNotifications(prev => reinsertAt(prev, notification, index))
       if (!notification.isRead) setUnreadCount(increment)

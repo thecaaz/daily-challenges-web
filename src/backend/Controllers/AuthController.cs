@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using DailyChallenges.DTOs;
@@ -12,21 +13,25 @@ public sealed class AuthController(
     IRegistrationService registration,
     ILoginService login,
     ISessionService sessions,
+    IPasswordChangeService passwords,
     ICurrentUserService currentUser) : ControllerBase
 {
     private const string SessionExpiredMessage = "Session expired. Please log in again.";
 
     [HttpPost("register")]
+    [AllowAnonymous]
     [EnableRateLimiting(AuthRateLimitOptions.PolicyName)]
     public async Task<IActionResult> Register([FromBody] RegisterDto dto, CancellationToken ct) =>
         Ok(await registration.RegisterAsync(dto.Username, dto.Password, ct));
 
     [HttpPost("login")]
+    [AllowAnonymous]
     [EnableRateLimiting(AuthRateLimitOptions.PolicyName)]
     public async Task<IActionResult> Login([FromBody] LoginDto dto, CancellationToken ct) =>
         Ok(await login.LoginAsync(dto.Username, dto.Password, Response, ct));
 
     [HttpPost("logout")]
+    [AllowAnonymous]
     public async Task<IActionResult> Logout(CancellationToken ct)
     {
         await sessions.LogoutAsync(Request, Response, ct);
@@ -34,6 +39,8 @@ public sealed class AuthController(
     }
 
     [HttpPost("refresh")]
+    [AllowAnonymous]
+    [EnableRateLimiting(AuthRateLimitOptions.RefreshPolicyName)]
     public async Task<IActionResult> Refresh(CancellationToken ct)
     {
         var result = await sessions.RefreshAsync(Request, Response, ct);
@@ -41,7 +48,15 @@ public sealed class AuthController(
         return Ok(result);
     }
 
+    /// <summary>Ends every other session; the response carries the new session (access token and refresh cookie).</summary>
+    [HttpPost("password")]
+    [Authorize]
+    [EnableRateLimiting(AuthRateLimitOptions.PolicyName)]
+    public async Task<IActionResult> ChangePassword([CurrentUserId(WhenMissing = MissingUserIdResponse.Unauthorized)] int userId, [FromBody] ChangePasswordDto dto, CancellationToken ct) =>
+        Ok(await passwords.ChangePasswordAsync(new PasswordChange(userId, dto?.CurrentPassword, dto?.NewPassword), Response, ct));
+
     [HttpGet("me")]
+    [AllowAnonymous]
     public async Task<IActionResult> Me(CancellationToken ct)
     {
         var user = await currentUser.GetCurrentUserAsync(User, ct);

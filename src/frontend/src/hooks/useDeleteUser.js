@@ -1,6 +1,7 @@
 import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 /**
  * Returns `deleteUser(userId)`: asks for confirmation, deletes the user and
@@ -17,7 +18,7 @@ export default function useDeleteUser({ confirm, onDeleted }) {
     const isConfirmed = await confirm({ title: 'Delete user?', message: 'This will permanently delete this user. This cannot be undone.' })
     if (!isConfirmed) return
     try {
-      await api.delete(`/admin/users/${userId}`)
+      await api.delete(apiPath`/admin/users/${userId}`)
       showSnackbar('User deleted', 'success')
       onDeleted()
     } catch (err) {

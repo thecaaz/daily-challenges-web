@@ -15,11 +15,30 @@ public sealed class LeagueInvitationService(
     ILeagueInvitationRepository invitations,
     IUserProfileRepository users,
     INotificationRepository notifications,
+    IFriendRepository friends,
     ILeagueService leagueViews,
     TimeProvider time) : ILeagueInvitationService
 {
     /// <summary>How long after a declined invitation the same user cannot be invited to the league again.</summary>
     public static readonly TimeSpan ReinviteCooldown = TimeSpan.FromHours(24);
+
+    /// <summary>
+    /// How long the same inviter cannot notify the same user about an invitation again while the previous
+    /// notification is unread, so invite, cancel, invite again (in one league or many) cannot spam them.
+    /// </summary>
+    public static readonly TimeSpan InviteNotificationCooldown = TimeSpan.FromMinutes(15);
+
+    /// <summary>
+    /// How many pending invitations one user may have from all leagues together. Invitations from the user's friends
+    /// don't count against it, so strangers filling the list can't block invitations from people the user knows.
+    /// </summary>
+    public const int MaxPendingInvitationsPerInvitee = 50;
+
+    /// <summary>How many pending invitations one inviter may have sent to the same user, across their leagues.</summary>
+    public const int MaxPendingInvitationsFromOneInviter = 3;
+
+    /// <summary>How many unexpired, unused invite links a league may have at once.</summary>
+    public const int MaxActiveInviteLinks = 20;
 
     /// <summary>How long an invite link can be used.</summary>
     public static readonly TimeSpan InviteLinkLifetime = TimeSpan.FromDays(7);
@@ -39,6 +58,7 @@ public sealed class LeagueInvitationService(
 
         RequireNotSelfOrMember(league, invitee, username);
         await RequireNoPendingInvitationAsync(leagueId, invitee, ct);
+        await RequireInviteeCanTakeMoreInvitationsAsync(invitee, inviterId, ct);
         var nowUtc = UtcNow;
         await RequireReinviteCooldownElapsedAsync(leagueId, invitee, nowUtc, ct);
         var inviter = await users.GetByIdAsync(inviterId, ct)
@@ -54,7 +74,7 @@ public sealed class LeagueInvitationService(
                 CreatedAt = nowUtc
             },
             invitee, ct);
-        await NotifyInviteeAsync(league, inviter, invitee);
+        await NotifyInviteeUnlessRecentlyNotifiedAsync(league, inviter, invitee);
 
         invitation.League = league;
         invitation.Inviter = inviter;
@@ -66,6 +86,7 @@ public sealed class LeagueInvitationService(
     {
         var league = await leagues.GetExistingWithMembersAsync(leagueId, ct);
         league.RequireOwner(inviterId);
+        await RequireInviteLinkCapacityAsync(leagueId, ct);
 
         var invitation = await CreateLinkInvitationAsync(leagueId, inviterId, ct);
 
@@ -130,11 +151,30 @@ public sealed class LeagueInvitationService(
             throw PendingInvitationExists(invitee);
     }
 
+    /// <summary>Keeps anyone (or a set of throwaway accounts) from burying a user's invitation list.</summary>
+    private async Task RequireInviteeCanTakeMoreInvitationsAsync(User invitee, int inviterId, CancellationToken ct)
+    {
+        var pending = await invitations.CountPendingInvitationsToAsync(invitee.Id, inviterId, ct);
+        if (pending.FromInviter >= MaxPendingInvitationsFromOneInviter)
+            throw new ConflictException($"{invitee.Username} already has {MaxPendingInvitationsFromOneInviter} pending invitations from you.");
+        if (pending.Total >= MaxPendingInvitationsPerInvitee && !await AreFriendsAsync(inviterId, invitee.Id, ct))
+            throw new ConflictException($"{invitee.Username} has too many pending invitations right now. Try again later.");
+    }
+
+    private async Task<bool> AreFriendsAsync(int userId, int otherUserId, CancellationToken ct) =>
+        (await friends.GetExistingAsync(userId, otherUserId, ct))?.Status == FriendRequestStatus.Accepted;
+
     private async Task RequireReinviteCooldownElapsedAsync(int leagueId, User invitee, DateTime nowUtc, CancellationToken ct)
     {
         var lastDeclinedAt = await invitations.GetLastDeclinedAtAsync(leagueId, invitee.Id, ct);
         if (lastDeclinedAt > nowUtc - ReinviteCooldown)
             throw new ConflictException($"{invitee.Username} declined an invitation to this league recently. Try again after {ReinviteCooldown.TotalHours:0} hours.");
+    }
+
+    private async Task RequireInviteLinkCapacityAsync(int leagueId, CancellationToken ct)
+    {
+        if (await invitations.CountActiveInviteLinksAsync(leagueId, UtcNow, ct) >= MaxActiveInviteLinks)
+            throw new ConflictException($"This league already has {MaxActiveInviteLinks} active invite links. Cancel one before creating another.");
     }
 
     /// <summary>The filtered unique index also catches a concurrent request that created the pending invite first.</summary>
@@ -218,6 +258,16 @@ public sealed class LeagueInvitationService(
 
         await NotifyOwnerOfJoinAsync(league, userId);
         return await leagueViews.GetLeagueDetailAsync(league.Id, userId, ct);
+    }
+
+    /// <summary>The invitation itself is always created; only its notification is skipped during the cooldown.</summary>
+    private async Task NotifyInviteeUnlessRecentlyNotifiedAsync(League league, User inviter, User invitee)
+    {
+        var recentNotification = new RecentNotificationQuery(
+            invitee.Id, NotificationTypes.LeagueInvite, inviter.Id, UtcNow - InviteNotificationCooldown);
+        if (await notifications.HasRecentUnreadFromActorAsync(recentNotification, CancellationToken.None)) return;
+
+        await NotifyInviteeAsync(league, inviter, invitee);
     }
 
     private async Task NotifyInviteeAsync(League league, User inviter, User invitee) =>

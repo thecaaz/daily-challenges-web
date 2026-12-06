@@ -22,6 +22,13 @@ public sealed class UserProfileService(
     private const string PastDaysCacheScope = "past";
     private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// Profiles are built and cached for the smallest of these sizes that covers the request, then trimmed, so the
+    /// cache holds at most two entries per user and viewer scope however many sizes callers ask for. The app asks
+    /// for 10; the controller allows up to 50.
+    /// </summary>
+    private static readonly int[] CachedTopGameCounts = [10, 50];
+
     /// <summary>The user, the games' current scoring days and the submissions the viewer may not see.</summary>
     private sealed record ProfileScope(int UserId, Dictionary<int, DateTime> CurrentDayByGame, HashSet<int> HiddenSubmissionIds);
 
@@ -32,15 +39,24 @@ public sealed class UserProfileService(
     public async Task<UserProfileDto?> GetProfileAsync(int userId, int topGames, ClaimsPrincipal? viewer, CancellationToken ct)
     {
         var canSeeCurrentDay = viewer.GetUserId() == userId;
-        var cacheKey = CacheKey(userId, topGames, canSeeCurrentDay);
-        if (cache.TryGetValue<UserProfileDto?>(cacheKey, out var cached)) return cached;
+        var cachedTopGames = CachedTopGameCountFor(topGames);
+        var cacheKey = CacheKey(userId, cachedTopGames, canSeeCurrentDay);
+        if (!cache.TryGetValue<UserProfileDto?>(cacheKey, out var profile))
+        {
+            profile = await BuildProfileAsync(userId, cachedTopGames, canSeeCurrentDay, ct);
+            if (profile == null) return null;
+            cache.Set(cacheKey, profile, CacheTtl);
+        }
 
-        var profile = await BuildProfileAsync(userId, topGames, canSeeCurrentDay, ct);
-        if (profile == null) return null;
-
-        cache.Set(cacheKey, profile, CacheTtl);
-        return profile;
+        return profile is null ? null : WithTopGames(profile, topGames);
     }
+
+    private static int CachedTopGameCountFor(int topGames) =>
+        CachedTopGameCounts.FirstOrDefault(count => count >= topGames, CachedTopGameCounts[^1]);
+
+    /// <summary>A copy, so the cached profile is never changed.</summary>
+    private static UserProfileDto WithTopGames(UserProfileDto profile, int topGames) =>
+        profile with { TopGames = profile.TopGames.Take(topGames).ToList() };
 
     private static string CacheKey(int userId, int topGames, bool canSeeCurrentDay) =>
         $"UserProfile:{userId}:{topGames}:{(canSeeCurrentDay ? AllDaysCacheScope : PastDaysCacheScope)}";

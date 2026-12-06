@@ -20,6 +20,8 @@
 
   const IS_TOP = window.top === window
   const IN_APP_TOP = IS_TOP && isAppOrigin(location.origin)
+  const MATCH_PATTERN_ORIGIN = /^(https?:\/\/[^/*]+)\//
+  const GAME_FRAME_ORIGINS = gameFrameOrigins()
 
   const ARM_TTL_MS = 5000
   const MIN_NONCE_LENGTH = 8
@@ -93,9 +95,14 @@
     arm(data.nonce)
   }
 
-  /** A game iframe forwards the app's capture request to the app frame. */
+  /**
+   * A game iframe forwards the app's capture request to the app frame. Only frames of a site this extension
+   * runs on may ask: any other page framed over or under the app could otherwise have the tab photographed and
+   * read pixels of a site it may not see itself.
+   */
   async function handleVisibleTabCapture(ev, data) {
     if (!IN_APP_TOP) return
+    if (!GAME_FRAME_ORIGINS.has(ev.origin)) return
     if (!isValidNonce(data.nonce)) return
     await captureRequestingIframe(ev)
   }
@@ -170,6 +177,18 @@
     } catch (error) {
       return { ok: false, error: String((error && error.message) || error) }
     }
+  }
+
+  /** Origins of the manifest's content-script matches ("https://pfiffel.com/cutle/*" gives "https://pfiffel.com"), apps excluded. */
+  function gameFrameOrigins() {
+    const contentScripts = browser.runtime.getManifest().content_scripts || []
+    const origins = contentScripts.flatMap(script => script.matches || []).map(originOfMatchPattern)
+    return new Set(origins.filter(origin => origin && !isAppOrigin(origin)))
+  }
+
+  function originOfMatchPattern(pattern) {
+    const match = MATCH_PATTERN_ORIGIN.exec(pattern)
+    return match ? match[1] : null
   }
 
   function arm(nonce) {

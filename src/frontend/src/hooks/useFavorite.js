@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router'
 import api from '../api'
 import { useAuth } from '../contexts/AuthContext'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { withRedirect } from '../utils/safeRedirect'
 import { announceFavoriteChange } from '../utils/favoriteEvents'
+import apiPath from '../api/apiPath'
 
 /**
  * Optimistic favourite toggle for a game; anonymous users are sent to log in.
@@ -32,9 +33,9 @@ export default function useFavorite(gameId, initial = false) {
     setLoading(true)
     try {
       if (next) {
-        await api.post(`/favorites/${gameId}`)
+        await api.post(apiPath`/favorites/${gameId}`)
       } else {
-        await api.delete(`/favorites/${gameId}`)
+        await api.delete(apiPath`/favorites/${gameId}`)
       }
       announceFavoriteChange({ gameId, isFavorite: next, confirmed: true })
     } catch (err) {

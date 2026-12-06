@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router'
 import { Container, Box } from '@mui/material'
 import Dashboard from './pages/Dashboard'
 import GameBar from './components/GameBar'

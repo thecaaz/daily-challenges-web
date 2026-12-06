@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import api from '../api'
 import { useSnackbar } from '../contexts/SnackbarContext'
 import { getApiErrorMessage } from '../utils/apiError'
+import apiPath from '../api/apiPath'
 
 /**
  * Accept or decline the current user's pending league invitations, one at a
@@ -26,7 +27,7 @@ export default function useLeagueInvitationResponse(onInvitationsChanged) {
 
   const accept = invitation => respondExclusively(async () => {
     try {
-      await api.post(`/leagues/invitations/${invitation.id}/accept`)
+      await api.post(apiPath`/leagues/invitations/${invitation.id}/accept`)
       showSnackbar(`You joined "${invitation.leagueName}"!`)
       navigate(`/leagues/${invitation.leagueId}`)
     } catch (err) {
@@ -37,7 +38,7 @@ export default function useLeagueInvitationResponse(onInvitationsChanged) {
 
   const decline = invitation => respondExclusively(async () => {
     try {
-      await api.post(`/leagues/invitations/${invitation.id}/decline`)
+      await api.post(apiPath`/leagues/invitations/${invitation.id}/decline`)
       showSnackbar('Invitation declined.')
       onInvitationsChanged()
     } catch (err) {

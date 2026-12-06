@@ -25,6 +25,7 @@ public sealed class SubmissionDraftBuilder(
     {
         var game = await games.GetByIdWithoutBlobAsync(request.GameId, ct) ?? throw new ValidationException("invalid gameId");
         if (string.IsNullOrWhiteSpace(request.Score)) throw new ValidationException("score is required");
+        if (DisplayText.HasHiddenCharacters(request.Score)) throw new ValidationException("score may not contain invisible or text-direction characters");
 
         await EnsureFirstSubmissionOfDayAsync(user.GetUserId(), game, ct);
         var submission = NewSubmission(game, request, user);

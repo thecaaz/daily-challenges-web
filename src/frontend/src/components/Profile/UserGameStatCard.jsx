@@ -1,6 +1,6 @@
 import React from 'react'
 import { Card, CardContent, Typography, Box, Link as MuiLink } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import timeAgo from '../../utils/timeAgo'
 import formatNumber from '../../utils/formatNumber'
 import ScoreSparkline from './ScoreSparkline'

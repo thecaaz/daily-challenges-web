@@ -4,6 +4,7 @@ import { useSnackbar } from '../contexts/SnackbarContext'
 import downloadBlob from '../utils/downloadBlob'
 import { getApiErrorMessage } from '../utils/apiError'
 import useLatestRequest from './useLatestRequest'
+import apiPath from '../api/apiPath'
 
 export const XP_EVENTS_PAGE_SIZE = 20
 
@@ -55,7 +56,7 @@ export default function useXpEventAudit({ open, userId }) {
     const isLatest = startRequest()
     try {
       const params = { page: pageToLoad, pageSize: XP_EVENTS_PAGE_SIZE, ...buildFilterParams(filtersToApply) }
-      const response = await api.get(`/admin/users/${userId}/xp-events`, { params })
+      const response = await api.get(apiPath`/admin/users/${userId}/xp-events`, { params })
       if (!isLatest()) return
       setItems(response.data?.items || [])
       setTotalCount(response.data?.totalCount || 0)
@@ -84,7 +85,7 @@ export default function useXpEventAudit({ open, userId }) {
   const exportCsv = async () => {
     try {
       const params = buildFilterParams(appliedFilters)
-      const response = await api.get(`/admin/users/${userId}/xp-events/export`, { params, responseType: 'blob' })
+      const response = await api.get(apiPath`/admin/users/${userId}/xp-events/export`, { params, responseType: 'blob' })
       downloadBlob(`xp-events-user-${userId}.csv`, new Blob([response.data]))
     } catch (err) {
       showSnackbar(getApiErrorMessage(err, 'Failed to export CSV'), 'error')
