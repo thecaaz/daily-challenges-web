@@ -21,9 +21,9 @@ limit or errors appear.
   are an upper bound for the server.
 - The login rate limit is off (all k6 requests come from one IP).
 - The backend exports metrics every 10 s instead of 60 s.
-- The backend uses its own database volume (`loadtest_sqlite`), so the tests never write into the dev database.
+- Postgres uses its own data volume (`loadtest_postgres`), so the tests never write into the dev database.
 
-Seed that volume once, with a server backup or any `app.db` (a fresh database has no games):
+Seed it once, with a server backup or any `app.db` of the last 1.x (SQLite) release; a fresh database has no games. The script empties the load test database and copies the SQLite data in with the move tool ([tools/DbMove](../tools/DbMove/README.md)), which also verifies the copy:
 
 ```bash
 loadtest/seed.sh ~/Backups/dailychallenges/dailychallenges-<date>.tar.gz

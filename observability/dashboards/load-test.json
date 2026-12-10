@@ -531,7 +531,7 @@
           "range": true
         }
       ],
-      "description": "Seconds spent in queries per second of wall time. SQLite runs one write at a time, so writes near 1 s/s mean the write lock is always taken. Reads run in parallel and can go above 1.",
+      "description": "Seconds spent in queries per second of wall time. Postgres runs reads and writes in parallel, so both can go above 1 s/s. A write that waits for a row another transaction has locked counts its waiting time here.",
       "fieldConfig": {
         "defaults": {
           "unit": "s",
@@ -540,23 +540,7 @@
             "lineWidth": 2,
             "fillOpacity": 10,
             "showPoints": "never",
-            "spanNulls": true,
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
+            "spanNulls": true
           }
         },
         "overrides": []

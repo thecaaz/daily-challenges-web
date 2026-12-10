@@ -30,8 +30,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\backend\DailyChallenges.csproj" />
+    <ProjectReference Include="..\..\tools\DbMove\DbMove.csproj" />
   </ItemGroup>
 
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

@@ -46,6 +46,15 @@ internal static class PostgresServer
         return new TestDatabase(admin, name, ForDatabase(admin, name));
     }
 
+    /// <summary>A new database without any tables, for tests that create the schema themselves.</summary>
+    public static async Task<TestDatabase> CreateEmptyDatabaseAsync()
+    {
+        var admin = await AdminConnectionString.Value.ConfigureAwait(false);
+        var name = $"empty_{Guid.NewGuid():N}";
+        await ExecuteAsync(admin, $"CREATE DATABASE \"{name}\"").ConfigureAwait(false);
+        return new TestDatabase(admin, name, ForDatabase(admin, name));
+    }
+
     public static DbContextOptions<AppDbContext> Options(string connectionString) =>
         new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(connectionString).Options;
 

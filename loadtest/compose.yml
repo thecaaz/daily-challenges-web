@@ -11,8 +11,13 @@ services:
       # Metrics every 10 s instead of 60 s, so each load step shows up as several points.
       OTEL_METRIC_EXPORT_INTERVAL: "10000"
     volumes:
+      # The load test database's volume (see postgres below), for the disk metrics.
+      - loadtest_postgres:/pgdata:ro
+
+  postgres:
+    volumes:
       # Replaces the dev database: load tests write thousands of submissions. Seed it with loadtest/seed.sh.
-      - loadtest_sqlite:/data
+      - loadtest_postgres:/var/lib/postgresql
 
   k6:
     image: grafana/k6:2.4.0
@@ -35,15 +40,22 @@ services:
       - ./loadtest:/scripts:ro
     working_dir: /scripts
 
-  # One-shot: replaces the load test database with loadtest/data/app.db. Run through loadtest/seed.sh.
+  # One-shot: copies loadtest/data/app.db (a 1.x SQLite database) into the empty load test database with the move
+  # tool, which also verifies the copy. Run through loadtest/seed.sh, which empties the database first.
   loadtest-seed:
-    image: alpine:3.22
+    build:
+      context: .
+      dockerfile: tools/DbMove/Dockerfile
     profiles: [seed]
-    command: sh -c 'rm -f /data/app.db-wal /data/app.db-shm && cp /seed/app.db /data/app.db && chown -R 1654:1654 /data'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=dailychallenges;Username=dailychallenges;Password=dailychallenges-dev-only
+    command: ["copy", "/seed/app.db"]
     volumes:
-      - loadtest_sqlite:/data
       - ./loadtest/data:/seed:ro
 
 volumes:
-  loadtest_sqlite:
+  loadtest_postgres:
     driver: local
