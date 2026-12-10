@@ -6,8 +6,8 @@ namespace DailyChallenges.Data;
 
 /// <summary>
 /// Re-derives Users.Level from Users.TotalXp with the configured level curve. Runs at startup after
-/// Migrate(): data migrations (e.g. UniqueDayWinXpEvent, which removes duplicate day-win XP) can change
-/// TotalXp in SQL but cannot evaluate the curve. A no-op when every level is already correct.
+/// Migrate(): data migrations can change TotalXp in SQL but cannot evaluate the curve, and a change to the
+/// configured curve moves levels too. A no-op when every level is already correct.
 /// </summary>
 public static class UserLevelSync
 {

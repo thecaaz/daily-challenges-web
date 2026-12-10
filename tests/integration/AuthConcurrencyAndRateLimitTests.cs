@@ -11,34 +11,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace DailyChallenges.IntegrationTests;
 
-/// <summary>
-/// An API host on a temporary SQLite file instead of the shared in-memory connection, so concurrent
-/// requests each get their own connection (and real BEGIN IMMEDIATE locking), like production.
-/// </summary>
-public sealed class FileDbApiFactory : ApiFactory
+/// <summary>Concurrent requests each get their own Postgres connection and transaction, like production.</summary>
+public class ConcurrentRegistrationTests : IClassFixture<ApiFactory>
 {
-    private readonly string _path = Path.Combine(Path.GetTempPath(), $"dc-tests-{Guid.NewGuid():N}.db");
+    private readonly ApiFactory _factory;
 
-    protected override void ConfigureServices(IServiceCollection services)
-    {
-        ReplaceDbContext(services, o => o.UseSqlite($"Data Source={_path};Pooling=False"));
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        foreach (var suffix in new[] { "", "-wal", "-shm", "-journal" })
-        {
-            try { File.Delete(_path + suffix); } catch (IOException) { }
-        }
-    }
-}
-
-public class ConcurrentRegistrationTests : IClassFixture<FileDbApiFactory>
-{
-    private readonly FileDbApiFactory _factory;
-
-    public ConcurrentRegistrationTests(FileDbApiFactory factory) => _factory = factory;
+    public ConcurrentRegistrationTests(ApiFactory factory) => _factory = factory;
 
     private Task<HttpResponseMessage> RegisterAsync(string username) =>
         _factory.CreateClient().PostAsJsonAsync("/api/auth/register", new { username, password = "password-123" });

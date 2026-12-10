@@ -57,8 +57,8 @@ public sealed class EfLeagueInvitationRepository(AppDbContext db) : ILeagueInvit
 
     /// <inheritdoc />
     /// <remarks>
-    /// SQLite runs the transaction as BEGIN IMMEDIATE, so concurrent accepts are serialized and the second
-    /// one finds the invitation no longer pending. Returning without commit rolls the claim back, so an
+    /// The claim is a conditional update: a concurrent accept waits for the first one's row lock, then checks the
+    /// condition again and finds the invitation no longer pending. Returning without commit rolls the claim back, so an
     /// invite link is not used up by someone who is already a member.
     /// </remarks>
     public async Task<AcceptInvitationResult> AcceptInvitationAsync(int invitationId, int userId, DateTime nowUtc, CancellationToken ct)

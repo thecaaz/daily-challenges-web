@@ -31,9 +31,9 @@ public sealed class RegistrationService(
     }
 
     /// <summary>
-    /// The existence check, the first-user-is-admin check and the insert run in one BEGIN IMMEDIATE
-    /// transaction, serialized with other registrations, so two concurrent first registrations can't
-    /// both become admin. The NOCASE unique index on Username is the last line of defence.
+    /// The existence check, the first-user-is-admin check and the insert run in one transaction that holds
+    /// the registration lock, serialized with other registrations, so two concurrent first registrations can't
+    /// both become admin. The case-insensitive unique index on Username is the last line of defence.
     /// </summary>
     private async Task<User> CreateUserAsync(string username, string passwordHash, CancellationToken ct)
     {
@@ -49,6 +49,7 @@ public sealed class RegistrationService(
 
     private async Task<User> InsertNewUserAsync(string username, string passwordHash, CancellationToken ct)
     {
+        await users.LockRegistrationsAsync(ct);
         if (await users.ExistsWithUsernameAsync(username, ct))
             throw new ConflictException(UsernameTakenMessage);
 

@@ -371,12 +371,12 @@ public class LeaguesAndSocialTests
     }
 }
 
-/// <summary>Real concurrency: a file database, one connection per request (see <see cref="FileDbApiFactory"/>).</summary>
-public class LeaguesAndSocialConcurrencyTests : IClassFixture<FileDbApiFactory>
+/// <summary>Real concurrency: one Postgres connection and transaction per request, like production.</summary>
+public class LeaguesAndSocialConcurrencyTests : IClassFixture<ApiFactory>
 {
-    private readonly FileDbApiFactory _factory;
+    private readonly ApiFactory _factory;
 
-    public LeaguesAndSocialConcurrencyTests(FileDbApiFactory factory) => _factory = factory;
+    public LeaguesAndSocialConcurrencyTests(ApiFactory factory) => _factory = factory;
 
     private async Task<int[]> SeedUsersAsync(params string[] names)
     {

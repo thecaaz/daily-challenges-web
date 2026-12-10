@@ -1,5 +1,4 @@
 using DailyChallenges.Data;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace DailyChallenges.IntegrationTests;
@@ -13,8 +12,7 @@ public class ModelSnapshotTests
     [Fact]
     public void Model_matches_the_latest_migration_snapshot()
     {
-        using var conn = new SqliteConnection("DataSource=:memory:");
-        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(conn).Options);
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseNpgsql("Host=unused").Options);
 
         Assert.False(db.Database.HasPendingModelChanges(),
             "The model has changes not captured in a migration: run `dotnet ef migrations add <Name>`.");

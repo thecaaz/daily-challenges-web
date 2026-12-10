@@ -3,7 +3,7 @@ using DailyChallenges.IntegrationTests.Infrastructure;
 using DailyChallenges.Models;
 using DailyChallenges.Repositories;
 using DailyChallenges.Services.Ranking;
-using Microsoft.Data.Sqlite;
+using Npgsql;
 using Microsoft.EntityFrameworkCore;
 
 namespace DailyChallenges.IntegrationTests;
@@ -206,7 +206,7 @@ public class BlobFreeQueryTests
     }
 }
 
-/// <summary>DbUpdateExceptionExtensions.IsUniqueViolation against real SQLite errors.</summary>
+/// <summary>DbUpdateExceptionExtensions.IsUniqueViolation against real Postgres errors.</summary>
 public class DbUpdateExceptionExtensionsTests
 {
     [Fact]
@@ -247,8 +247,8 @@ public class DbUpdateExceptionExtensionsTests
         db.Ctx.Games.Add(violatesNotNull);
         var ex = await Assert.ThrowsAsync<DbUpdateException>(() => db.Ctx.SaveChangesAsync());
 
-        var sqlite = Assert.IsType<SqliteException>(ex.InnerException);
-        Assert.Equal(SqliteAssert.ConstraintError, sqlite.SqliteErrorCode);
+        var postgres = Assert.IsType<PostgresException>(ex.InnerException);
+        Assert.Equal(PostgresErrorCodes.NotNullViolation, postgres.SqlState);
         Assert.False(ex.IsUniqueViolation());
     }
 }

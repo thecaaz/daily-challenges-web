@@ -2,7 +2,6 @@ using DailyChallenges.Data;
 using DailyChallenges.Exceptions;
 using DailyChallenges.Models;
 using DailyChallenges.Services.Ranking;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace DailyChallenges.Repositories;
@@ -10,13 +9,6 @@ namespace DailyChallenges.Repositories;
 public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionRepository
 {
     private const int DefaultTopCount = 10;
-
-    /// <summary>SubmissionScreenshots.SubmissionId is an INTEGER PRIMARY KEY, i.e. the rowid SqliteBlob opens.</summary>
-    private const string ScreenshotTable = "SubmissionScreenshots";
-    private const string ScreenshotColumn = nameof(SubmissionScreenshot.Data);
-
-    /// <summary>SQLITE_ERROR, which sqlite3_blob_open reports for a missing row.</summary>
-    private const int SqliteNoSuchRow = 1;
 
     public Task<List<Submission>> GetByGameAsync(int gameId, CancellationToken ct) =>
         db.Submissions.ForGame(gameId).NewestFirst().SelectWithoutBlob().ToListAsync(ct);
@@ -149,25 +141,16 @@ public sealed class EfSubmissionRepository(AppDbContext db) : ISubmissionReposit
     }
 
     /// <summary>
-    /// Reads the screenshot straight from its row as a read-only stream, so serving it never copies the whole
-    /// image into memory. Null when the submission has no screenshot. The caller disposes the stream.
+    /// The screenshot as a read-only stream over its bytes (at most 2 MB), or null when the submission has none.
+    /// The caller disposes the stream.
     /// </summary>
     public async Task<Stream?> OpenScreenshotAsync(int id, CancellationToken ct)
     {
-        await db.Database.OpenConnectionAsync(ct);
-        var connection = (SqliteConnection)db.Database.GetDbConnection();
-        try
-        {
-            var blob = new SqliteBlob(connection, ScreenshotTable, ScreenshotColumn, id, readOnly: true);
-            if (blob.Length > 0) return blob;
-
-            await blob.DisposeAsync();
-            return null;
-        }
-        catch (SqliteException ex) when (ex.SqliteErrorCode == SqliteNoSuchRow)
-        {
-            return null;
-        }
+        var data = await db.SubmissionScreenshots
+            .Where(s => s.SubmissionId == id)
+            .Select(s => s.Data)
+            .FirstOrDefaultAsync(ct);
+        return data is { Length: > 0 } ? new MemoryStream(data, writable: false) : null;
     }
 
     public async Task<(byte[]? Data, string? ContentType)> GetThumbnailAsync(int id, CancellationToken ct)

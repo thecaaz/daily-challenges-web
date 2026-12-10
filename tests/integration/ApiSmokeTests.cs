@@ -92,7 +92,7 @@ public class ApiSmokeTests : IClassFixture<ApiFactory>
         Assert.Equal("Notification not found", (await ReadJsonAsync(res)).GetProperty("message").GetString());
     }
 
-    /// <summary>SQLite returns Kind=Unspecified; the converter must label it UTC without shifting it.</summary>
+    /// <summary>Timestamps go out as UTC with a trailing "Z", without shifting them.</summary>
     [Fact]
     public async Task DateTimes_are_serialized_as_utc_with_z()
     {

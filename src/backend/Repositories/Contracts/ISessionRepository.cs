@@ -6,7 +6,7 @@ namespace DailyChallenges.Repositories.Contracts;
 public interface ISessionRepository
 {
     /// <summary>
-    /// Inserts the revocation unless its jti is already revoked (INSERT OR IGNORE, atomic).
+    /// Inserts the revocation unless its jti is already revoked (INSERT ... ON CONFLICT DO NOTHING, atomic).
     /// Returns true when this call inserted it.
     /// </summary>
     Task<bool> TryRevokeAsync(RevokedRefreshToken revocation, CancellationToken ct);

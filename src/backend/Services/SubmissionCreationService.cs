@@ -53,7 +53,7 @@ public sealed class SubmissionCreationService(
         }
     }
 
-    /// <summary>The user row is first loaded inside the transaction, which serializes the XP read-modify-write with other writers.</summary>
+    /// <summary>The XP award locks the user row inside the transaction, which serializes the read-modify-write with other writers.</summary>
     private async Task<(Submission Created, int XpGain)> CreateWithXpAwardAsync(Submission draft, CancellationToken ct)
     {
         var created = await submissions.CreateAsync(draft, ct);

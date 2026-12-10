@@ -8,8 +8,8 @@ namespace DailyChallenges.Services;
 
 /// <summary>
 /// XP bookkeeping. Every method reads and writes the user row, so callers run it inside a database
-/// transaction (SubmissionCreationService.CreateAsync, ScoringDayFinalizerService, AdminUserService.AdjustXpAsync);
-/// Microsoft.Data.Sqlite's BeginTransaction is BEGIN IMMEDIATE, which serializes these read-modify-writes.
+/// transaction (SubmissionCreationService.CreateAsync, ScoringDayFinalizerService, AdminUserService.AdjustXpAsync).
+/// The user row is loaded with a row lock, which serializes these read-modify-writes per user.
 /// The user and submission are tracked by EF, so the XpEvent insert flushes their changes too.
 /// Achievement checks are the caller's job, after its commit.
 /// </summary>
@@ -27,7 +27,7 @@ public sealed class XpService(
 
     public async Task<int> AwardForSubmissionAsync(int userId, int submissionId, DateTime scoringDay, CancellationToken ct)
     {
-        var user = await users.GetByIdAsync(userId, ct);
+        var user = await users.GetByIdForUpdateAsync(userId, ct);
         if (user == null) return 0;
 
         var now = time.GetUtcNow().UtcDateTime;
@@ -58,7 +58,7 @@ public sealed class XpService(
     public async Task<int> AdjustXpAsync(XpAdjustment adjustment, CancellationToken ct)
     {
         var (userId, delta, reason, adminUserId) = adjustment;
-        var user = await users.GetByIdAsync(userId, ct)
+        var user = await users.GetByIdForUpdateAsync(userId, ct)
             ?? throw new NotFoundException($"User {userId} not found");
 
         var applied = ApplyClampedDelta(user, delta);
@@ -82,7 +82,7 @@ public sealed class XpService(
     {
         var (userId, submissionId, gameId, scoringDay, amount, reason) = revocation;
         if (amount <= 0) return 0;
-        var user = await users.GetByIdAsync(userId, ct);
+        var user = await users.GetByIdForUpdateAsync(userId, ct);
         if (user == null) return 0;
 
         var applied = ApplyDeduction(user, amount);
@@ -108,7 +108,7 @@ public sealed class XpService(
         var dayWin = await xpEvents.GetDayWinAsync(userId, gameId, scoringDay.Date, ct);
         if (dayWin == null) return 0;
 
-        var user = await users.GetByIdAsync(userId, ct);
+        var user = await users.GetByIdForUpdateAsync(userId, ct);
         if (user != null) ApplyDeduction(user, dayWin.Amount);
 
         await xpEvents.RemoveAsync(dayWin, ct);
@@ -121,7 +121,7 @@ public sealed class XpService(
         var scoringDate = scoringDay.Date;
         if (await xpEvents.HasDayWinAsync(userId, gameId, scoringDate, ct)) return 0;
 
-        var user = await users.GetByIdAsync(userId, ct);
+        var user = await users.GetByIdForUpdateAsync(userId, ct);
         if (user == null) return 0;
 
         var xpAwarded = AddXp(user, _config.WinXp);

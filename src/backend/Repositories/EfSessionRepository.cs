@@ -7,10 +7,15 @@ namespace DailyChallenges.Repositories;
 
 public sealed class EfSessionRepository(AppDbContext db) : ISessionRepository
 {
+    /// <summary>Raw SQL skips the model's value converters, so the timestamps are labelled UTC here.</summary>
     public async Task<bool> TryRevokeAsync(RevokedRefreshToken revocation, CancellationToken ct)
     {
-        var inserted = await db.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT OR IGNORE INTO RevokedRefreshTokens (Jti, ExpiresAt, RevokedAt, Reason) VALUES ({revocation.Jti}, {revocation.ExpiresAt}, {revocation.RevokedAt}, {(int)revocation.Reason})", ct);
+        var expiresAt = UtcDateTimeValueConverter.AsUtc(revocation.ExpiresAt);
+        DateTime? revokedAt = revocation.RevokedAt is { } at ? UtcDateTimeValueConverter.AsUtc(at) : null;
+        var inserted = await db.Database.ExecuteSqlAsync(
+            $@"INSERT INTO ""RevokedRefreshTokens"" (""Jti"", ""ExpiresAt"", ""RevokedAt"", ""Reason"")
+               VALUES ({revocation.Jti}, {expiresAt}, {revokedAt}, {(int)revocation.Reason})
+               ON CONFLICT DO NOTHING", ct);
         return inserted == 1;
     }
 

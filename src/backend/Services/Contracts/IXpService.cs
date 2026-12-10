@@ -2,8 +2,8 @@ namespace DailyChallenges.Services;
 
 /// <summary>
 /// XP bookkeeping. Each method reads and updates the user row, so it must run inside the caller's
-/// database transaction (BEGIN IMMEDIATE on SQLite), with the user not loaded before the transaction
-/// began; otherwise concurrent awards can overwrite each other. Achievement checks (LevelUp etc.) are
+/// database transaction: the row stays locked until it ends, so concurrent awards wait instead of
+/// overwriting each other. Achievement checks (LevelUp etc.) are
 /// left to the caller, after its commit.
 /// </summary>
 public interface IXpService

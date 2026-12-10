@@ -14,7 +14,7 @@ public sealed class ScoringDayFinalizerService(
 {
     /// <summary>
     /// Finalizes one game's scoring day in a single transaction (see <see cref="ScoringDayOutcomeRecorder"/>);
-    /// BEGIN IMMEDIATE on SQLite serializes the XP read-modify-write with submissions. The existence check
+    /// each winner's row is locked for the XP read-modify-write, so it waits for a concurrent submission. The existence check
     /// up front is only a cheap shortcut: inserting the result row is the race-proof claim. On any failure
     /// nothing of the day is kept and the next background tick retries. Achievements (DayWin, LevelUp) are
     /// checked after the commit, so they see the committed result row and a failed check never undoes the

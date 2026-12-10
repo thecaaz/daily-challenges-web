@@ -5,6 +5,7 @@ using DailyChallenges.Json;
 using DailyChallenges.Repositories;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace DailyChallenges.Startup;
 
@@ -16,9 +17,7 @@ public static class HostingServiceCollectionExtensions
     private const string FrontendOriginKey = "Frontend:DevOrigin";
     private const string DefaultFrontendOrigin = "http://localhost:5173";
 
-    private const string SqlitePathVariable = "SQLITE_PATH";
     private const string ConnectionStringName = "Default";
-    private const string DefaultConnectionString = "Data Source=app.db";
 
     private const string ForwardLimitKey = "ForwardedHeaders:ForwardLimit";
     private const string KnownNetworksKey = "ForwardedHeaders:KnownNetworks";
@@ -45,12 +44,12 @@ public static class HostingServiceCollectionExtensions
     }
 
     /// <summary>
-    /// SQLite at <c>SQLITE_PATH</c> when set, else the "Default" connection string, else <c>app.db</c>.
+    /// Postgres at the "Default" connection string (<c>ConnectionStrings__Default</c> in the environment).
     /// The configuration is read when the context is built, so test hosts can still override it.
     /// </summary>
     public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<AppDbContext>(options => options.UseSqlite(GetConnectionString(configuration)));
+        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(GetConnectionString(configuration)));
         services.AddScoped<ITransactionRunner, EfTransactionRunner>();
         return services;
     }
@@ -89,13 +88,18 @@ public static class HostingServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>
+    /// Kerberos (GSS) encryption is turned off: nothing here uses it, and trying it logs an error on every start
+    /// because the image has no Kerberos library.
+    /// </summary>
     private static string GetConnectionString(IConfiguration configuration)
     {
-        var sqlitePath = Environment.GetEnvironmentVariable(SqlitePathVariable);
-        if (!string.IsNullOrEmpty(sqlitePath)) return $"Data Source={sqlitePath}";
-
         var configured = configuration.GetConnectionString(ConnectionStringName);
-        return !string.IsNullOrEmpty(configured) ? configured : DefaultConnectionString;
+        if (string.IsNullOrEmpty(configured))
+            throw new InvalidOperationException(
+                $"No database configured: set ConnectionStrings:{ConnectionStringName} (ConnectionStrings__{ConnectionStringName} in the environment).");
+
+        return new NpgsqlConnectionStringBuilder(configured) { GssEncryptionMode = GssEncryptionMode.Disable }.ConnectionString;
     }
 
     private static string[] GetKnownNetworks(IConfiguration config)

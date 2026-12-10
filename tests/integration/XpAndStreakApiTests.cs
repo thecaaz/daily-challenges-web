@@ -55,6 +55,24 @@ public class XpAndStreakApiTests : IClassFixture<FixedClockApiFactory>
         Assert.Contains("level_5", unlocked);
     }
 
+    /// <summary>
+    /// Each adjustment reads TotalXp and writes it back. Postgres runs the transactions in parallel, so the user row is
+    /// locked first: concurrent adjustments wait for each other instead of overwriting each other.
+    /// </summary>
+    [Fact]
+    public async Task Concurrent_adjustments_of_one_user_all_count()
+    {
+        var user = await SeedUserAsync("adjust-concurrent");
+        var admin = _factory.CreateAuthenticatedClient(user.Id + 1000, "admin", isAdmin: true);
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ =>
+            admin.PostAsJsonAsync($"/api/admin/users/{user.Id}/xp", new { delta = 10, reason = "concurrent" })));
+
+        Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+        var totalXp = await _factory.QueryDbAsync(db => db.Users.Where(u => u.Id == user.Id).Select(u => u.TotalXp).SingleAsync());
+        Assert.Equal(200, totalXp);
+    }
+
     [Fact]
     public async Task Admin_adjustment_for_unknown_user_returns_404()
     {

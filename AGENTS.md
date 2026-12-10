@@ -2,13 +2,16 @@
 
 ## Stack
 
-- **Backend**: C# / ASP.NET Core 10.0, EF Core 7 with SQLite, Swagger in dev
+- **Backend**: C# / ASP.NET Core 10.0, EF Core 10 with Postgres (Npgsql), Swagger in dev
 - **Frontend**: React 18 + Vite + Material UI (JS, not TS)
 - **Solution file**: `daily-challenges-web.sln` at repo root
 
 ## Run locally
 
 ```bash
+# Database (Postgres on 127.0.0.1:5432; appsettings.Development.json connects to it)
+docker compose up --detach --wait postgres
+
 # Backend
 dotnet run --project src/backend
 
@@ -16,7 +19,7 @@ dotnet run --project src/backend
 cd src/frontend && npm install && npm run dev
 ```
 
-VS Code "Run Full Stack" compound config launches both.
+VS Code "Run Full Stack" compound config starts Postgres and launches both.
 
 ## Build & test
 
@@ -27,7 +30,7 @@ dotnet build daily-challenges-web.sln
 # Backend unit tests
 dotnet test tests/backend
 
-# Backend integration tests (uses real SQLite)
+# Backend integration tests (real Postgres via Testcontainers; needs Docker)
 dotnet test tests/integration
 
 # Frontend build
@@ -46,7 +49,7 @@ dotnet ef migrations add <Name> --project src/backend/DailyChallenges.csproj --s
 dotnet ef database update --project src/backend/DailyChallenges.csproj --startup-project src/backend/DailyChallenges.csproj
 ```
 
-Migration files live in `src/backend/Migrations/`. Review generated migration before applying.
+Migration files live in `src/backend/Migrations/`. Review generated migration before applying. They start with `PostgresBaseline`, which replaced the SQLite migrations of the 1.x releases (those are in git history and in the 1.x images).
 
 Migration rules:
 - Never edit a migration that has been released (check `git tag --contains <commit>`). Fix data with a new migration instead.
@@ -61,7 +64,7 @@ docker compose build          # first time or after changes
 docker compose up --detach    # start services
 ```
 
-Backend listens on `:5000`, sets `SQLITE_PATH` env var to locate the DB. A named volume `sqlite_data` persists the SQLite file.
+Backend listens on `:5000` and connects to Postgres with `ConnectionStrings__Default`. A named volume `postgres_data` persists the database.
 
 `docker-compose.yml` is local-only and needs no settings: it runs the backend in Development, which uses the dev-only key in `src/backend/appsettings.Development.json` (`dotnet run` picks the same profile from `src/backend/Properties/launchSettings.json`). Deployments use their own compose file; there `Jwt__Key` must be a strong secret (≥ 32 chars, e.g. `openssl rand -base64 48`), or the backend refuses to start in Production. The compose file also starts Grafana with Prometheus, Loki and Tempo (`grafana/otel-lgtm`) at `http://localhost:3000`.
 
@@ -86,7 +89,7 @@ Backend listens on `:5000`, sets `SQLITE_PATH` env var to locate the DB. A named
 ## Testing notes
 
 - Backend unit tests: `tests/backend/` — xUnit, Moq
-- Backend integration tests: `tests/integration/` — xUnit, real SQLite via EF in-memory
+- Backend integration tests: `tests/integration/` — xUnit, real Postgres via Testcontainers: one container per run, one migrated database per test class or `TestDb` (copied from a template). Generated ids start at 1,000,000, so tests can seed rows with small fixed ids
 - Frontend tests: Vitest with `happy-dom` (config in `vite.config.js`), setup in `src/frontend/src/test/setup.js`
 
 ## Constraints & conventions

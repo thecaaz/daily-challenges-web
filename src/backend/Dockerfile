@@ -17,9 +17,6 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
 
-# SQLite lives in /data (named volume). Create it owned by the non-root app user
-# ($APP_UID is provided by the aspnet base image) so the DB and its WAL/SHM files are writable.
-RUN mkdir -p /data && chown "$APP_UID:$APP_UID" /data
 USER $APP_UID
 
 ENV ASPNETCORE_URLS=http://+:5000

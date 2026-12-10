@@ -66,7 +66,10 @@ public sealed class EfUserProfileRepository(AppDbContext db) : IUserProfileRepos
                };
     }
 
-    /// <summary>The newest submission with each game's best score.</summary>
+    /// <summary>
+    /// The newest submission with each game's best score. Scores are matched rounded to two decimals as numeric:
+    /// Postgres rounds only numeric to a number of decimals, and it rounds halves away from zero.
+    /// </summary>
     private async Task PopulateBestSubmissionIdAsync(int userId, List<UserGameStatDto> stats, List<int> excluded, CancellationToken ct)
     {
         var gameIdsWithScore = stats.Where(x => x.HighestScore.HasValue).Select(x => x.GameId).ToList();
@@ -74,7 +77,7 @@ public sealed class EfUserProfileRepository(AppDbContext db) : IUserProfileRepos
 
         var scoreLookup = await ScoredSubmissions(userId, excluded)
             .Where(s => gameIdsWithScore.Contains(s.GameId))
-            .GroupBy(s => new { s.GameId, ScoreKey = Math.Round(s.ScoreValue!.Value, ScoreMatchDecimals) })
+            .GroupBy(s => new { s.GameId, ScoreKey = Math.Round((decimal)s.ScoreValue!.Value, ScoreMatchDecimals) })
             .Select(g => new
             {
                 g.Key.GameId,
@@ -88,11 +91,14 @@ public sealed class EfUserProfileRepository(AppDbContext db) : IUserProfileRepos
         {
             if (stat.HighestScore is not { } bestScore) continue;
 
-            submissionIdByGameScore.TryGetValue((stat.GameId, Math.Round(bestScore, ScoreMatchDecimals)), out var submissionId);
+            submissionIdByGameScore.TryGetValue((stat.GameId, RoundLikePostgres(bestScore)), out var submissionId);
             stat.BestSubmissionId = submissionId;
         }
     }
 
     private IQueryable<Submission> ScoredSubmissions(int userId, List<int> excluded) =>
         db.Submissions.Where(s => s.UserId == userId && s.ScoreValue != null && !excluded.Contains(s.Id));
+
+    private static decimal RoundLikePostgres(double score) =>
+        Math.Round((decimal)score, ScoreMatchDecimals, MidpointRounding.AwayFromZero);
 }

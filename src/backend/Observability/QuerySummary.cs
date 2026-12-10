@@ -6,7 +6,7 @@ namespace DailyChallenges.Observability;
 /// <summary>
 /// Names a query span by its operation and main table ("SELECT Favorites", "INSERT Submissions"), so Tempo's
 /// span metrics tell the queries apart. The instrumentation's own summary does not recognise EF Core's
-/// double-quoted SQLite identifiers and says only "SELECT". The summary never contains values: only the
+/// double-quoted identifiers and says only "SELECT". The summary never contains values: only the
 /// first statement's keyword and the table its FROM, INTO or UPDATE names.
 /// </summary>
 public static partial class QuerySummary

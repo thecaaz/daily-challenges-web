@@ -9,7 +9,9 @@ services:
       # Development: signs tokens with the dev-only key from appsettings.Development.json (mounted below,
       # the image leaves it out) and serves Swagger.
       ASPNETCORE_ENVIRONMENT: Development
-      SQLITE_PATH: /data/app.db
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=dailychallenges;Username=dailychallenges;Password=dailychallenges-dev-only
+      # Read-only view of Postgres's volume, so the backend can report how full it is.
+      Storage__DatabaseVolumePath: /pgdata
       ASPNETCORE_URLS: "http://+:5000"
       Frontend__DevOrigin: ${FRONTEND_ORIGIN:-http://localhost:5173}
       # Logs, metrics and traces go to the observability service. Unset = nothing is sent.
@@ -22,9 +24,31 @@ services:
       # Publishing this on all interfaces would let clients bypass nginx and spoof X-Forwarded-For.
       - "127.0.0.1:5000:5000"
     volumes:
-      - sqlite_data:/data
+      - postgres_data:/pgdata:ro
       - telemetry_data:/telemetry:ro
       - ./src/backend/appsettings.Development.json:/app/appsettings.Development.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The database. Local only, so the password is a fixed dev value. Published on 127.0.0.1:5432 for
+  # `dotnet run` and database tools on this machine; the backend container reaches it as `postgres`.
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: dailychallenges
+      POSTGRES_USER: dailychallenges
+      POSTGRES_PASSWORD: dailychallenges-dev-only
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18 images keep their data under /var/lib/postgresql/18/docker.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=dailychallenges --dbname=dailychallenges"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
   frontend:
     build:
@@ -83,7 +107,7 @@ services:
       - ./observability/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/custom:ro
 
 volumes:
-  sqlite_data:
+  postgres_data:
     driver: local
   telemetry_data:
     driver: local

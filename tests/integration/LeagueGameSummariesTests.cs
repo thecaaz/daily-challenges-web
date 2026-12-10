@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 
 namespace DailyChallenges.IntegrationTests;
 
-/// <summary>League game summaries through <see cref="LeagueStandingsService"/> on real SQLite repositories.</summary>
+/// <summary>League game summaries through <see cref="LeagueStandingsService"/> on real Postgres repositories.</summary>
 public class LeagueGameSummariesTests
 {
     private static LeagueStandingsService CreateService(AppDbContext db, TimeProvider time)
