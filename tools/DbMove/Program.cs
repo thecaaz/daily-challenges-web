@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Npgsql;
 
 namespace DailyChallenges.DbMove;
 
@@ -31,12 +32,13 @@ public static class Cli
             return UsageError;
         }
 
-        var postgres = Environment.GetEnvironmentVariable(ConnectionStringVariable);
-        if (string.IsNullOrEmpty(postgres))
+        var configured = Environment.GetEnvironmentVariable(ConnectionStringVariable);
+        if (string.IsNullOrEmpty(configured))
         {
             Console.Error.WriteLine($"Set {ConnectionStringVariable} to the Postgres connection string.");
             return UsageError;
         }
+        var postgres = WithoutKerberos(configured);
 
         var stopwatch = Stopwatch.StartNew();
         using var source = new SqliteSource(sqlitePath);
@@ -53,4 +55,8 @@ public static class Cli
         Console.WriteLine($"Done in {stopwatch.Elapsed.TotalSeconds:F1} s.");
         return verification.Passed ? Matches : Differs;
     }
+
+    /// <summary>Like the backend: the image has no Kerberos library, and trying GSS encryption only prints an error.</summary>
+    private static string WithoutKerberos(string connectionString) =>
+        new NpgsqlConnectionStringBuilder(connectionString) { GssEncryptionMode = GssEncryptionMode.Disable }.ConnectionString;
 }

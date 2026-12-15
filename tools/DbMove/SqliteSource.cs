@@ -6,12 +6,15 @@ namespace DailyChallenges.DbMove;
 /// The SQLite database of a 1.x release, opened read-only and as immutable: SQLite then needs no helper files next
 /// to it (a WAL-mode database otherwise creates its -shm file even to read), so it can be read from a read-only
 /// mount. That is safe only while nothing writes to it, which the move requires anyway: the backend is stopped.
+/// Immutable reading also skips the write-ahead log, so a database whose -wal file still holds changes is refused.
 /// Only a database at the last 1.x migration is accepted: its tables and columns are what the Postgres baseline
 /// was generated from.
 /// </summary>
 public sealed class SqliteSource : IDisposable
 {
     public const string LastSqliteMigration = "20261203221709_AddAdminAuditEntries";
+
+    private const string WriteAheadLogSuffix = "-wal";
 
     private static readonly string[] IgnoredTables = ["__EFMigrationsHistory", "__EFMigrationsLock"];
 
@@ -20,6 +23,7 @@ public sealed class SqliteSource : IDisposable
     public SqliteSource(string path)
     {
         if (!File.Exists(path)) throw new FileNotFoundException($"No SQLite database at {path}.", path);
+        EnsureNoWriteAheadLog(path);
 
         _connection = new SqliteConnection(new SqliteConnectionStringBuilder
         {
@@ -57,6 +61,16 @@ public sealed class SqliteSource : IDisposable
     }
 
     public void Dispose() => _connection.Dispose();
+
+    private static void EnsureNoWriteAheadLog(string path)
+    {
+        var log = new FileInfo(path + WriteAheadLogSuffix);
+        if (log is { Exists: true, Length: > 0 })
+            throw new InvalidOperationException(
+                $"{log.Name} next to the database may hold changes that are not in the database file yet, and they would " +
+                "not be copied. Stop the backend cleanly (SQLite folds the log in when the last connection closes), or " +
+                $"fold it in yourself: sqlite3 {Path.GetFileName(path)} 'PRAGMA wal_checkpoint(TRUNCATE)'.");
+    }
 
     private void EnsureAtLastMigration()
     {

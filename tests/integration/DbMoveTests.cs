@@ -129,6 +129,21 @@ public sealed class DbMoveTests : IAsyncLifetime
         Assert.Contains(SqliteSource.LastSqliteMigration, ex.Message);
     }
 
+    /// <summary>Immutable reading skips the write-ahead log, so a change still in it would be missing from the copy.</summary>
+    [Fact]
+    public void A_database_with_changes_still_in_its_write_ahead_log_is_refused()
+    {
+        ExecuteSqlite("PRAGMA journal_mode = WAL");
+        using var writer = new SqliteConnection($"Data Source={_sqlitePath};Pooling=False");
+        writer.Open();
+        using (var change = new SqliteCommand("""PRAGMA wal_autocheckpoint = 0; UPDATE "Users" SET "TotalXp" = 1 WHERE "Id" = 8;""", writer))
+            change.ExecuteNonQuery();
+
+        var ex = Assert.Throws<InvalidOperationException>(() => new SqliteSource(_sqlitePath));
+
+        Assert.Contains("-wal", ex.Message);
+    }
+
     private async Task<Verification> CopyAsync()
     {
         using var source = new SqliteSource(_sqlitePath);
