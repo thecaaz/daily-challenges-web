@@ -33,8 +33,8 @@ public sealed class AdminUserService(
     }
 
     /// <summary>
-    /// The read-modify-write of TotalXp runs inside BEGIN IMMEDIATE, with the user loaded inside the
-    /// transaction, so a concurrent submission or day win cannot overwrite it.
+    /// The read-modify-write of TotalXp runs inside a transaction that locks the user row, so a concurrent
+    /// submission or day win cannot overwrite it.
     /// </summary>
     public async Task<UserDto> AdjustXpAsync(XpAdjustment adjustment, CancellationToken ct)
     {

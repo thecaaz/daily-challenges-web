@@ -68,7 +68,7 @@ public sealed class GameScoringDayRederiver(
 
     /// <summary>
     /// First of two passes, so the (UserId, GameId, ScoringDay) unique index never sees a transient duplicate
-    /// (SQLite checks it row by row): each moved row is parked on its own placeholder day.
+    /// (the database checks it row by row): each moved row is parked on its own placeholder day.
     /// </summary>
     private async Task ParkOnPlaceholderDaysAsync(List<ScoringDayMove> changed, CancellationToken ct)
     {

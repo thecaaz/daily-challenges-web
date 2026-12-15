@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Replaces the load test database with a copy of another one: a server backup archive (with db/app.db
-# inside) or an app.db file. Stops the backend first, so it never has the old file open.
+# Replaces the load test database with a copy of a 1.x SQLite database: a server backup archive (with db/app.db
+# inside) or an app.db file. The move tool copies it into an emptied Postgres database and verifies the copy.
+# The backend is stopped first, so nothing writes while the database is replaced.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,6 +15,10 @@ case "$source" in
 esac
 
 "${compose[@]}" stop backend
-"${compose[@]}" run --rm loadtest-seed
+"${compose[@]}" up --detach --wait postgres
+"${compose[@]}" exec -T postgres psql --username=dailychallenges --dbname=postgres --quiet \
+  --command='DROP DATABASE IF EXISTS dailychallenges WITH (FORCE)' \
+  --command='CREATE DATABASE dailychallenges OWNER dailychallenges'
+"${compose[@]}" run --rm --build loadtest-seed
 rm loadtest/data/app.db
 echo "Seeded. Start the stack: ${compose[*]} up --build --detach"

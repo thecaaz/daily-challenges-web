@@ -36,16 +36,16 @@ internal sealed class FriendRequestConfiguration : IEntityTypeConfiguration<Frie
     }
 
     /// <summary>
-    /// Only one request row between any two users, in either direction: the shadow, virtual computed columns
+    /// Only one request row between any two users, in either direction: the shadow, stored computed columns
     /// UserLowId / UserHighId hold the ordered pair, and their unique index rejects B->A while A->B exists.
     /// </summary>
     private static void ConfigureOneRequestPerUserPair(EntityTypeBuilder<FriendRequest> friendRequest)
     {
         friendRequest.Property<int>(UserLowId)
-            .HasComputedColumnSql("min([SenderId], [ReceiverId])", stored: false);
+            .HasComputedColumnSql("LEAST(\"SenderId\", \"ReceiverId\")", stored: true);
 
         friendRequest.Property<int>(UserHighId)
-            .HasComputedColumnSql("max([SenderId], [ReceiverId])", stored: false);
+            .HasComputedColumnSql("GREATEST(\"SenderId\", \"ReceiverId\")", stored: true);
 
         friendRequest.HasIndex(UserLowId, UserHighId)
             .IsUnique();

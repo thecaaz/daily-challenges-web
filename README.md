@@ -24,7 +24,7 @@ A full-stack web application for submitting and tracking daily challenge scores 
 
 Backend (C# / ASP.NET Core)
 - Folder: `src/backend`
-- Uses EF Core with SQLite (app.db)
+- Uses EF Core with Postgres (Npgsql)
 
 Frontend (React + Vite)
 - Folder: `src/frontend`
@@ -32,13 +32,20 @@ Frontend (React + Vite)
 
 Run (development)
 
-1. Backend: open a terminal and run:
+1. Database: start Postgres from the compose file (needs Docker). It listens on `127.0.0.1:5432`, and the
+   Development settings (`src/backend/appsettings.Development.json`) connect to it:
+
+```
+docker compose up --detach --wait postgres
+```
+
+2. Backend: open a terminal and run:
 
 ```
 dotnet run --project src/backend
 ```
 
-2. Frontend: in another terminal:
+3. Frontend: in another terminal:
 
 ```
 cd src/frontend
@@ -46,7 +53,10 @@ npm install
 npm run dev
 ```
 
-Open the VS Code debugger and run the "Run Full Stack" compound configuration to start both.
+Open the VS Code debugger and run the "Run Full Stack" compound configuration to start both; it starts Postgres first.
+
+Tests: `dotnet test daily-challenges-web.sln`. The integration tests start their own Postgres container
+([Testcontainers](https://dotnet.testcontainers.org/)), so they need Docker too.
 
 **Docker**
 
@@ -56,7 +66,7 @@ Open the VS Code debugger and run the "Run Full Stack" compound configuration to
 docker compose build
 ```
 
-- **Start services with the compose file (mounts SQLite at /data/app.db):**
+- **Start services with the compose file (backend, frontend, Postgres and observability):**
 
 ```bash
 docker compose up --detach --build
@@ -64,20 +74,7 @@ docker compose up --detach --build
 
 - **Observability:** the `observability` service ([grafana/otel-lgtm](https://github.com/grafana/docker-otel-lgtm)) stores the backend's logs, metrics and traces for 14 days in the `telemetry_data` volume. Grafana is at `http://localhost:3000`, without login. Dashboards saved as JSON in [observability/dashboards/](observability/dashboards/) are loaded into the "Daily Challenges" folder, among them the "Daily Challenges" dashboard (health, requests, response times, scoring, submissions, disk, slow traces and warnings). The stack runs as uid 1654 (the backend's), so the backend can read its volume and report the telemetry's disk usage; the `observability-volumes` step hands the volumes to that uid on every start. Load tests: k6 scripts and a "Load test" dashboard in [loadtest/](loadtest/README.md), run against this compose stack. Health endpoints: `/api/health/live` and `/api/health/ready` (backend, also through the frontend), `/health/live` and `/health/ready` (frontend). No personal data is exported: user, friend and league routes keep only their route template, and client addresses, user ids and SQL parameter values are dropped.
 
-- **Upgrading an existing deployment:** the backend container now runs as a non-root user (uid 1654), so a database volume created by an older image must be handed over once before starting the new image:
-
-```bash
-docker run --rm -v daily-challenges-web_sqlite_data:/data alpine chown -R 1654:1654 /data
-```
-
-- **Back up the database before upgrading to a release that changes its schema.** The screenshot-storage release moves every screenshot into its own table (two migrations, the second rebuilds the `Submissions` table outside a transaction) and then compacts the file once with `VACUUM`, which needs free disk space of about twice the database size (it is skipped, with a log warning, when the space is missing). Stop the backend and copy the volume's files first:
-
-```bash
-docker compose stop backend
-docker run --rm -v daily-challenges-web_sqlite_data:/data -v "$PWD":/backup alpine sh -c 'cp /data/app.db* /backup/'
-```
-
-  To roll back, stop the backend, copy the files back into the volume and start the previous image.
+- **Upgrading a deployment that still runs on SQLite:** this version stores everything in Postgres and starts with an empty database. Copy the SQLite data over before switching, with the move tool in [tools/DbMove](tools/DbMove/README.md), and keep the SQLite file and the previous image to go back to.
 
 - The frontend container now listens on port 8080 inside the container (compose maps it to 5173), and the SPA calls the API on the same origin through nginx (`BACKEND_URL` empty). The backend port 5000 is only published on `127.0.0.1`; put your public reverse proxy in front of the frontend container, not the backend.
 
@@ -85,14 +82,7 @@ docker run --rm -v daily-challenges-web_sqlite_data:/data -v "$PWD":/backup alpi
 
 - The compose file is for local use only and needs no settings: the backend runs in Development and signs tokens with the dev-only key in `appsettings.Development.json` (mounted into the container; images never contain it), and Grafana needs no login. A deployment uses its own compose file with `ASPNETCORE_ENVIRONMENT=Production`, a strong `Jwt__Key` (≥ 32 chars, e.g. `openssl rand -base64 48`; the backend refuses to start without it, and changing it logs everyone out) and, for Grafana, `GF_AUTH_ANONYMOUS_ENABLED=false` plus `GF_SECURITY_ADMIN_PASSWORD`, with Grafana reached through an SSH tunnel.
 
-- The backend listens on port `5000` and uses the environment variable `SQLITE_PATH` to locate the database file. The compose file mounts a volume at `/data` and sets `SQLITE_PATH=/data/app.db` so the SQLite file is persisted in the named volume `sqlite_data`.
-
-- To use a host folder for the DB instead of a named volume, run (from repo root):
-
-```bash
-docker compose down
-docker compose up --build -d
-```
+- The backend listens on port `5000` and connects to Postgres with the connection string `ConnectionStrings__Default` (e.g. `Host=postgres;Database=dailychallenges;Username=...;Password=...`); it applies pending migrations at startup. Postgres keeps its data in the named volume `postgres_data`. Optionally, `Storage__DatabaseVolumePath` points at a read-only mount of that volume, so the backend can report how full it is.
 
 ## Migrations
 

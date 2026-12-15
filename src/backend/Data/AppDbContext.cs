@@ -27,8 +27,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<RevokedRefreshToken> RevokedRefreshTokens => Set<RevokedRefreshToken>();
     public DbSet<AdminAuditEntry> AdminAuditEntries => Set<AdminAuditEntry>();
 
+    /// <summary>Every DateTime is stored as <c>timestamptz</c> in UTC; see <see cref="UtcDateTimeValueConverter"/>.</summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeValueConverter>();
+        configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeValueConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder
+            .HasPostgresExtension(UserConfiguration.CaseInsensitiveText)
             .ApplyConfiguration(new UserConfiguration())
             .ApplyConfiguration(new RevokedRefreshTokenConfiguration())
             .ApplyConfiguration(new GameConfiguration())

@@ -5,8 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace DailyChallenges.Data.Configurations;
 
 /// <summary>
-/// One screenshot per submission, keyed by the submission id (an INTEGER PRIMARY KEY, so SQLite's rowid) and
-/// deleted with it.
+/// One screenshot per submission, keyed by the submission id and deleted with it.
 /// </summary>
 internal sealed class SubmissionScreenshotConfiguration : IEntityTypeConfiguration<SubmissionScreenshot>
 {

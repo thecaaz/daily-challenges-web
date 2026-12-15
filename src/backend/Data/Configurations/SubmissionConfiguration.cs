@@ -35,5 +35,5 @@ internal sealed class SubmissionConfiguration : IEntityTypeConfiguration<Submiss
     private static void ConfigureOneSubmissionPerUserPerGamePerDay(EntityTypeBuilder<Submission> submission) =>
         submission.HasIndex(s => new { s.UserId, s.GameId, s.ScoringDay })
             .IsUnique()
-            .HasFilter("[UserId] IS NOT NULL");
+            .HasFilter("\"UserId\" IS NOT NULL");
 }

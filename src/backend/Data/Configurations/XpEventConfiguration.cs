@@ -37,6 +37,6 @@ internal sealed class XpEventConfiguration : IEntityTypeConfiguration<XpEvent>
     private static void ConfigureOneDayWinPerUserGameAndDay(EntityTypeBuilder<XpEvent> xpEvent) =>
         xpEvent.HasIndex(e => new { e.UserId, e.GameId, e.ScoringDay })
             .IsUnique()
-            .HasFilter("[EventType] = 'day_win'")
+            .HasFilter("\"EventType\" = 'day_win'")
             .HasDatabaseName("IX_XpEvents_UserId_GameId_ScoringDay_DayWin");
 }

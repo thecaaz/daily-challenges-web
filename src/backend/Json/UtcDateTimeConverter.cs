@@ -5,8 +5,8 @@ namespace DailyChallenges.Json;
 
 /// <summary>
 /// Writes every DateTime as ISO-8601 UTC with a trailing "Z".
-/// All timestamps are stored as UTC, but SQLite hands them back with Kind=Unspecified, so
-/// those are relabelled with SpecifyKind (no clock shift). Calling ToUniversalTime on an
+/// All timestamps are UTC, but values built in code (dates from parts, parsed input) can have
+/// Kind=Unspecified, so those are relabelled with SpecifyKind (no clock shift). Calling ToUniversalTime on an
 /// Unspecified value would treat it as server-local time and shift it.
 /// System.Text.Json applies this converter to DateTime? as well.
 /// </summary>

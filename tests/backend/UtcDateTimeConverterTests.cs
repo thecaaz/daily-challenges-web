@@ -12,9 +12,9 @@ public class UtcDateTimeConverterTests
     [Fact]
     public void Unspecified_values_are_labelled_utc_without_shifting()
     {
-        var utcWallClockAsReadFromSqlite = new DateTime(2026, 4, 1, 10, 30, 0, DateTimeKind.Unspecified);
+        var utcWallClockBuiltFromParts = new DateTime(2026, 4, 1, 10, 30, 0, DateTimeKind.Unspecified);
 
-        Assert.Equal("\"2026-04-01T10:30:00Z\"", JsonSerializer.Serialize(utcWallClockAsReadFromSqlite, Options));
+        Assert.Equal("\"2026-04-01T10:30:00Z\"", JsonSerializer.Serialize(utcWallClockBuiltFromParts, Options));
     }
 
     [Fact]

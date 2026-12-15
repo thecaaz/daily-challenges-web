@@ -26,7 +26,7 @@ public static class ObservabilityExtensions
     private const string CurrentDatabaseConventions = "database";
     private const string ReadyTag = "ready";
     private const string HealthPathPrefix = "/api/health";
-    private static readonly string[] RuntimeAndDataMeters = ["System.Runtime", "Microsoft.EntityFrameworkCore"];
+    private static readonly string[] RuntimeAndDataMeters = ["System.Runtime", "Microsoft.EntityFrameworkCore", "Npgsql"];
 
     public static WebApplicationBuilder AddObservability(this WebApplicationBuilder builder)
     {

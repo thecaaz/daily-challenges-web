@@ -2,10 +2,18 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "start postgres",
+      "detail": "The backend's database (docker-compose.yml); waits until it accepts connections.",
+      "type": "shell",
+      "command": "docker compose up --detach --wait postgres",
+      "problemMatcher": []
+    },
+    {
       "label": "build backend",
       "type": "shell",
       "command": "dotnet build src/backend",
       "group": "build",
+      "dependsOn": ["start postgres"],
       "problemMatcher": []
     }
   ]

@@ -41,11 +41,11 @@ internal sealed class LeagueInvitationConfiguration : IEntityTypeConfiguration<L
     private static void ConfigureOnePendingDirectInvitePerInvitee(EntityTypeBuilder<LeagueInvitation> invitation) =>
         invitation.HasIndex(i => new { i.LeagueId, i.InviteeId })
             .IsUnique()
-            .HasFilter("[Status] = 0 AND [InviteeId] IS NOT NULL");
+            .HasFilter("\"Status\" = 0 AND \"InviteeId\" IS NOT NULL");
 
     /// <summary>Invite-link tokens are unique, and indexed for join-by-link lookups.</summary>
     private static void ConfigureUniqueInviteLinkTokens(EntityTypeBuilder<LeagueInvitation> invitation) =>
         invitation.HasIndex(i => i.Token)
             .IsUnique()
-            .HasFilter("[Token] IS NOT NULL");
+            .HasFilter("\"Token\" IS NOT NULL");
 }

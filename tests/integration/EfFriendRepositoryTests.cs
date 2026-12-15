@@ -290,7 +290,7 @@ public class EfFriendRepositoryTests
 
     /// <summary>Someone else changes user 1 while the request is loaded, so the loaded Sender is stale.</summary>
     private static Task ChangeSenderXpBehindTheContextAsync(TestDb db, int totalXp) =>
-        db.Ctx.Database.ExecuteSqlRawAsync("UPDATE Users SET TotalXp = {0} WHERE Id = 1", totalXp);
+        db.Ctx.Database.ExecuteSqlRawAsync("UPDATE \"Users\" SET \"TotalXp\" = {0} WHERE \"Id\" = 1", totalXp);
 
     [Fact]
     public async Task Update_does_not_write_back_the_loaded_users()
