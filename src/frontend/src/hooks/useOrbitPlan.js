@@ -1,22 +1,27 @@
 import { useMemo } from 'react'
-import { ORBIT, PLANET_RADIUS, assignOrbits, placeLabels, pointAt } from '../utils/orbitGeometry'
+import { ORBIT, PLANET_RADIUS, assignOrbits, planetRadius, pointAt } from '../utils/orbitGeometry'
+import { placeLabels } from '../utils/orbitLabels'
 
 /**
  * Where every planet of the orbit map is right now: its orbit radius,
  * position, size and label spot. Recomputed when the games or the minute change.
  *
  * @param {object[]} missionGames - from buildMissionGames.
- * @returns {Map<number, { orbitRadius: number, x: number, y: number, radius: number, label: { dx: number, dy: number }, lines: string[] }>}
+ * @returns {Map<number, { orbitRadius: number, x: number, y: number, radius: number, isLanded: boolean, label: { dx: number, dy: number, leader: object|null }, lines: string[] }>}
  */
 export default function useOrbitPlan(missionGames) {
   return useMemo(() => {
     const orbits = assignOrbits(missionGames.map(entry => ({ id: entry.id, resetsAt: entry.window.end.getTime() })))
-    const planets = missionGames.map(entry => {
-      const orbitRadius = orbits.get(entry.id)
-      const point = pointAt(orbitRadius, entry.hoursLeft)
-      const radius = entry.isLanded ? PLANET_RADIUS.landed : PLANET_RADIUS.toPlay
-      return { id: entry.id, orbitRadius, ...point, radius, isLanded: entry.isLanded, lines: labelLines(entry) }
-    })
+    const points = missionGames.map(entry => pointAt(orbits.get(entry.id), entry.hoursLeft))
+    const radius = planetRadius(points)
+    const planets = missionGames.map((entry, index) => ({
+      id: entry.id,
+      orbitRadius: orbits.get(entry.id),
+      ...points[index],
+      radius: entry.isLanded ? radius * PLANET_RADIUS.landedScale : radius,
+      isLanded: entry.isLanded,
+      lines: labelLines(entry),
+    }))
     const labels = placeLabels(planets)
     return new Map(planets.map(planet => [planet.id, { ...planet, label: labels.get(planet.id) }]))
   }, [missionGames])

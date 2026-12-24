@@ -9,34 +9,44 @@ import getTokens, { gameAccentColor } from '../../styles/tokens'
 import { monoSmallSx } from './missionStyles'
 
 const LEGEND = ['Bright planet = to play', 'Ghost + flag = landed', 'Gate = daily reset', 'Ship = favorites player']
+const MAP_LABEL = 'Orbit map. Each planet is a game, wearing its image. It moves toward the reset gate at the top; distance to the gate is the time left. Select a planet to lock on.'
 
 /**
  * The orbit map: one ring per game, each planet as far clockwise from the
  * reset gate as it has hours left, with its trail to the gate. The sun
  * shows the time; the ship is the favourites player. During a launch the
  * 3-2-1 countdown covers the map.
+ *
+ * @param {{ orbit: { missionGames: object[], plan: Map<number, object>, freshLandingIds: Set<number>, launch: object, now: Date },
+ *   selection: { targetId?: number, previewedId: number|null, onSelect: Function, onPreview: Function }, mapRef: object }} props
  */
-export default function OrbitMap({ missionGames, plan, selectedId, onSelect, launch, now }) {
-  const theme = useTheme()
+export default function OrbitMap({ orbit, selection, mapRef }) {
+  const { missionGames, plan, freshLandingIds, launch, now } = orbit
+  const { palette } = useTheme()
   const idPrefix = useId().replace(/:/g, '')
-  const colorOf = gameId => gameAccentColor(gameId, theme.palette.mode)
-  const sun = getTokens(theme.palette.mode).sun
-  const label = 'Orbit map. Each planet is a game, wearing its image. It moves toward the reset gate at the top; distance to the gate is the time left. Select a planet to lock on.'
+  const colorOf = gameId => gameAccentColor(gameId, palette.mode)
 
   return (
-    <Box sx={{ position: 'relative' }}>
-      <Box component="svg" viewBox={ORBIT.viewBox} role="group" aria-label={label} sx={orbitMapSx}>
-        <MapDefs idPrefix={idPrefix} sun={sun} />
+    <Box ref={mapRef} sx={{ position: 'relative' }}>
+      <Box component="svg" viewBox={ORBIT.viewBox} role="group" aria-label={MAP_LABEL} sx={orbitMapSx}>
+        <MapDefs idPrefix={idPrefix} sun={getTokens(palette.mode).sun} />
         {missionGames.map(entry => <circle key={entry.id} className="orbit" cx={ORBIT.center} cy={ORBIT.center} r={plan.get(entry.id).orbitRadius} />)}
         <TickLabels />
         <ResetGate />
         {missionGames.map(entry => (
           <path key={entry.id} className={`trail${entry.isLanded ? ' landed' : ''}`} d={trailPath(plan.get(entry.id).orbitRadius, entry.hoursLeft)} style={{ stroke: colorOf(entry.id) }} />
         ))}
+        <circle className="sun-glow" cx={ORBIT.center} cy={ORBIT.center} r={ORBIT.sunRadius} />
         <circle cx={ORBIT.center} cy={ORBIT.center} r={ORBIT.sunRadius} fill={`url(#${idPrefix}-sun)`} />
         <text className="sun-time" x={ORBIT.center} y={ORBIT.center + 8} textAnchor="middle">{formatClock(now)}</text>
         {missionGames.map(entry => (
-          <OrbitPlanet key={entry.id} entry={entry} planet={plan.get(entry.id)} color={colorOf(entry.id)} idPrefix={idPrefix} isSelected={entry.id === selectedId} onSelect={onSelect} />
+          <OrbitPlanet
+            key={entry.id}
+            entry={entry}
+            planet={plan.get(entry.id)}
+            look={{ color: colorOf(entry.id), idPrefix, isFreshlyLanded: freshLandingIds.has(entry.id) }}
+            selection={selection}
+          />
         ))}
         <Ship ship={launch.ship} />
       </Box>

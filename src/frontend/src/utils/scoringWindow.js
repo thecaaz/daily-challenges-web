@@ -30,6 +30,12 @@ export function msUntilReset(window, now) {
   return Math.max(0, window.end.getTime() - now.getTime())
 }
 
+/** The games ordered by when their scoring day ends, soonest first; those without a scoring window come last. */
+export function soonestResetFirst(games) {
+  const resetsAt = game => scoringWindowOf(game)?.end.getTime() ?? Number.MAX_SAFE_INTEGER
+  return [...games].sort((a, b) => resetsAt(a) - resetsAt(b))
+}
+
 /** "8h 39m", or "39m" under an hour. */
 export function formatTimeLeft(milliseconds) {
   const totalMinutes = Math.floor(milliseconds / MS_PER_MINUTE)

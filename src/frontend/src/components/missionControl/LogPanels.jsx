@@ -12,10 +12,10 @@ const MAX_NAMES = 4
 
 const countOf = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`
 
-/** Panel 05: the viewer's rank and score in each game they played today. */
+/** Panel 06: the viewer's rank and score in each game they played today. */
 export function YourRanksPanel({ ranks, entryOf }) {
   return (
-    <LogPanel index="05" title="Your ranks today" subtitle={`${ranks.length} landed`} emptyText="No landings yet.">
+    <LogPanel index="06" title="Your ranks today" subtitle={`${ranks.length} landed`} emptyText="No landings yet.">
       {ranks.map(rank => (
         <MissionGameRow key={rank.gameId} entry={entryOf(rank.gameId, rankGame(rank))} isCompact detail={<><RankReadout rank={rank} /><Typography component="span" sx={monoSmallSx}>{formatNumber(rank.score)}</Typography></>} />
       ))}
@@ -23,10 +23,10 @@ export function YourRanksPanel({ ranks, entryOf }) {
   )
 }
 
-/** Panel 06: which friends played which game lately. */
+/** Panel 07: which friends played which game lately. */
 export function CommsPanel({ friendActivity, entryOf }) {
   return (
-    <LogPanel index="06" title="Comms · Friends' activity" subtitle={countOf(friendActivity.length, 'game')} emptyText="No friend activity in the last 7 days.">
+    <LogPanel index="07" title="Comms · Friends' activity" subtitle={countOf(friendActivity.length, 'game')} emptyText="No friend activity in the last 7 days.">
       {friendActivity.map(activity => (
         <MissionGameRow key={activity.gameId} entry={entryOf(activity.gameId, activityGame(activity))} isCompact detail={<CommsLine submissions={activity.recentSubmissions || []} />} />
       ))}
@@ -34,10 +34,10 @@ export function CommsPanel({ friendActivity, entryOf }) {
   )
 }
 
-/** Panel 07: games with submissions today, with player counts and time left. */
+/** Panel 08: games with submissions today, with player counts and time left. */
 export function TrafficPanel({ recentGames, entryOf, now }) {
   return (
-    <LogPanel index="07" title="Traffic · Active today" subtitle={countOf(recentGames.length, 'game')} emptyText="No games have submissions today yet.">
+    <LogPanel index="08" title="Traffic · Active today" subtitle={countOf(recentGames.length, 'game')} emptyText="No games have submissions today yet.">
       {recentGames.map(activity => (
         <MissionGameRow
           key={activity.game.id}

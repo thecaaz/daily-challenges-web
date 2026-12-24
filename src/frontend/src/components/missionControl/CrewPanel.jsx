@@ -6,18 +6,18 @@ import SectionCard from '../ui/SectionCard'
 import PlayerAvatar from '../ui/PlayerAvatar'
 import parseUtcDate from '../../utils/parseUtcDate'
 import timeAgo from '../../utils/timeAgo'
-import { monoSmallSx } from './missionStyles'
+import { monoSmallSx, rowLinkSx } from './missionStyles'
 
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
 
-/** Panel 04: friends with level, streak and a status light for when they last played. */
+/** Panel 05: friends with level, streak and a status light for when they last played. */
 export default function CrewPanel({ friends }) {
   return (
     <SectionCard
-      index="04"
+      index="05"
       title="Crew · Friends"
-      action={<Typography component={Link} to="/friends" sx={{ fontWeight: 700, fontSize: 13, color: 'primary.main', textDecoration: 'none' }}>Manage</Typography>}
+      action={<Typography component={Link} to="/friends" sx={{ ...rowLinkSx, fontSize: 13, color: 'primary.main' }}>Manage</Typography>}
       empty={friends.length === 0}
       emptyText="No friends yet. Add some!"
       isList={false}
@@ -35,7 +35,7 @@ function CrewMember({ friend }) {
     <Box component="li" sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.75, borderBottom: '1px dashed', borderColor: 'divider', '&:last-of-type': { borderBottom: 0 } }}>
       <PlayerAvatar userId={friend.userId} username={friend.username} size={34} shape="rounded" />
       <Box sx={{ minWidth: 0 }}>
-        <Typography component={Link} to={`/users/${friend.userId}`} sx={{ fontWeight: 600, color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>
+        <Typography component={Link} to={`/users/${friend.userId}`} sx={rowLinkSx}>
           {friend.username}
         </Typography>
         <Box component="small" sx={{ ...monoSmallSx, display: 'flex', alignItems: 'center', gap: 0.5 }}>

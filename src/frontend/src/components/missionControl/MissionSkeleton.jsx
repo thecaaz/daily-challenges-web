@@ -8,7 +8,7 @@ export default function MissionSkeleton() {
     <Box aria-busy="true">
       <Skeleton variant="rectangular" height={64} sx={{ mb: 2 }} />
       <Box sx={missionGridSx}>
-        {['board', 'map', 'launch', 'crew'].map(name => (
+        {['board', 'map', 'launch', 'duel', 'crew'].map(name => (
           <Box key={name} sx={area(name)}><Skeleton variant="rectangular" height={name === 'map' ? 640 : 300} /></Box>
         ))}
       </Box>

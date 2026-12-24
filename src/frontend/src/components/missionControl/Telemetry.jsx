@@ -5,26 +5,29 @@ import BoltIcon from '@mui/icons-material/Bolt'
 import { monoFont } from '../../styles/tokens'
 import { monoLabelSx } from './missionStyles'
 
+/** The 1px gaps let the strip's own colour through as hairlines. On phones the five cells sit three over two. */
 const stripSx = {
   display: 'grid',
-  gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(5, minmax(0, 1fr))' },
-  border: '1px solid',
-  borderColor: 'divider',
-  bgcolor: 'background.paper',
+  gridTemplateColumns: { xs: 'repeat(6, minmax(0, 1fr))', md: 'repeat(5, minmax(0, 1fr))' },
+  gap: '1px',
+  p: '1px',
+  bgcolor: 'divider',
   mb: 2,
 }
 
 const cellSx = {
-  px: 1.75,
-  py: 1.25,
-  borderRight: '1px solid',
-  borderBottom: { xs: '1px solid', md: 0 },
-  borderColor: 'divider',
-  '&:last-of-type': { borderRight: 0, gridColumn: { xs: '1 / -1', md: 'auto' }, borderBottom: 0 },
-  '&:nth-of-type(2n)': { borderRight: { xs: 0, md: '1px solid' }, borderRightColor: 'divider' },
+  gridColumn: { xs: 'span 2', md: 'auto' },
+  px: { xs: 1, sm: 1.75 },
+  py: { xs: 0.75, sm: 1.25 },
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  bgcolor: 'background.paper',
+  '&:nth-of-type(n + 4)': { gridColumn: { xs: 'span 3', md: 'auto' } },
 }
 
-const valueSx = { fontFamily: monoFont, fontSize: 26, fontWeight: 700, lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: 0.75 }
+const labelSx = { ...monoLabelSx, letterSpacing: { xs: '0.04em', sm: '0.12em' }, display: 'block' }
+const valueSx = { fontFamily: monoFont, fontSize: { xs: 20, sm: 26 }, fontWeight: 700, lineHeight: 1.2, display: 'flex', alignItems: 'center', gap: 0.75 }
 
 const pluralize = (count, noun) => `${count} ${noun}${count !== 1 ? 's' : ''}`
 
@@ -43,7 +46,7 @@ export default function Telemetry({ summary }) {
     <Box component="section" aria-label="Today's stats" sx={stripSx}>
       {cells.map(cell => (
         <Box key={cell.label} sx={cellSx}>
-          <Typography component="small" sx={{ ...monoLabelSx, fontSize: 10, display: 'block' }}>{cell.label}</Typography>
+          <Typography component="small" sx={labelSx}>{cell.label}</Typography>
           <Typography component="b" sx={valueSx}>
             {cell.icon}
             <span>{cell.value}</span>

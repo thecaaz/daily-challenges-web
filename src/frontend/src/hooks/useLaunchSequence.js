@@ -12,13 +12,16 @@ const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion:
 
 /**
  * The favourites player's launch: a 3-2-1 countdown over the orbit map, the
- * ship flying to the first planet in the queue, then the player opens. With
- * reduced motion the player opens straight away.
+ * ship flying to the first planet in the queue, then the player opens. The
+ * map is scrolled into view first, since the Launch button may be far below
+ * it on a phone. Launching again during the sequence skips the rest of it;
+ * with reduced motion the player opens straight away.
  *
  * @param {{ x: number, y: number, radius: number }|null} firstTarget - the first queued planet.
+ * @param {{ current: Element|null }} mapRef - the orbit map.
  * @returns {{ countdown: number|null, ship: { x: number, y: number, angle: number }, isLaunching: boolean, launch: () => void }}
  */
-export default function useLaunchSequence(firstTarget) {
+export default function useLaunchSequence(firstTarget, mapRef) {
   const navigate = useNavigate()
   const [countdown, setCountdown] = useState(null)
   const [ship, setShip] = useState(SHIP_IDLE)
@@ -43,11 +46,11 @@ export default function useLaunchSequence(firstTarget) {
   }, [firstTarget, navigate])
 
   const launch = useCallback(() => {
-    if (isLaunching) return
-    if (!firstTarget || prefersReducedMotion()) {
+    if (isLaunching || !firstTarget || prefersReducedMotion()) {
       navigate(PLAYER_ROUTE)
       return
     }
+    mapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
     setIsLaunching(true)
     setCountdown(COUNTDOWN_FROM)
     let remaining = COUNTDOWN_FROM
@@ -61,7 +64,7 @@ export default function useLaunchSequence(firstTarget) {
       setCountdown(null)
       fly()
     }, COUNTDOWN_STEP_MS)
-  }, [firstTarget, isLaunching, navigate, fly])
+  }, [firstTarget, isLaunching, mapRef, navigate, fly])
 
   return { countdown, ship, isLaunching, launch }
 }

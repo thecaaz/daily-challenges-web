@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { buildDayTable, describeStanding } from '../utils/dayTable'
-import { selectDialGames, defaultDialGame } from '../utils/dialGames'
-import { formatTimeLeft, fractionOfWindow, scoringWindowOf } from '../utils/scoringWindow'
-import { buildMissionGames, describeRule, landedOf, otherPendingOf, pendingFavoritesOf } from '../utils/missionGames'
-import { ORBIT, assignOrbits, placeLabels, pointAt, trailPath } from '../utils/orbitGeometry'
+import { formatTimeLeft, fractionOfWindow, scoringWindowOf, soonestResetFirst } from '../utils/scoringWindow'
+import { buildMissionGames, defaultTargetOf, describeRule, landedOf, otherPendingOf, pendingFavoritesOf } from '../utils/missionGames'
+import { ORBIT, PLANET_RADIUS, assignOrbits, planetRadius, pointAt, trailPath } from '../utils/orbitGeometry'
+import { overlapArea, placeLabels } from '../utils/orbitLabels'
+import { describeDuelToday } from '../utils/duelToday'
 
 const HOUR_MS = 60 * 60 * 1000
 const VIEWER_ID = 1
@@ -67,28 +68,6 @@ describe('dayTable', () => {
   })
 })
 
-describe('dialGames', () => {
-  it('keeps favourites, played and active games, soonest reset first', () => {
-    const games = [
-      aGame(1, 'Late', { resetsInHours: 20 }),
-      aGame(2, 'Skipped', { isFavorite: false, resetsInHours: 1 }),
-      aGame(3, 'Active', { isFavorite: false, resetsInHours: 4 }),
-      aGame(4, 'Broken', { currentScoringDayUtcEnd: null }),
-    ]
-
-    expect(selectDialGames(games, new Set([3])).map(game => game.name)).toEqual(['Active', 'Late'])
-  })
-
-  it('starts on the first favourite still to play', () => {
-    const played = aGame(1, 'Played', { hasSubmittedForLatest: true })
-    const pending = aGame(2, 'Pending')
-
-    expect(defaultDialGame([played, pending])).toBe(pending)
-    expect(defaultDialGame([played])).toBe(played)
-    expect(defaultDialGame([])).toBeNull()
-  })
-})
-
 describe('scoring window timing', () => {
   it('measures the scoring day and the time left', () => {
     const game = aGame(1, 'Any', { resetsInHours: 6 })
@@ -99,35 +78,74 @@ describe('scoring window timing', () => {
     expect(formatTimeLeft(59 * 60 * 1000)).toBe('59m')
     expect(scoringWindowOf({})).toBeNull()
   })
+
+  it('orders games by reset, those without a scoring window last', () => {
+    const games = [aGame(1, 'Broken', { currentScoringDayUtcEnd: null }), aGame(2, 'Late', { resetsInHours: 9 }), aGame(3, 'Soon', { resetsInHours: 1 })]
+
+    expect(soonestResetFirst(games).map(game => game.name)).toEqual(['Soon', 'Late', 'Broken'])
+  })
+})
+
+describe('describeDuelToday', () => {
+  const mira = { userId: 2, username: 'Mira' }
+  const viewerRow = { userId: VIEWER_ID, isViewer: true, score: '150' }
+  const miraRow = { userId: 2, isViewer: false, score: '137' }
+
+  it.each([
+    ['both played', [viewerRow, miraRow], '150 – 137'],
+    ['only the viewer played', [viewerRow], 'waiting for Mira'],
+    ['only the rival played', [{ ...miraRow, score: null }], 'Mira has played'],
+    ['nobody played', [], 'nobody has played'],
+  ])('when %s', (_, rows, expected) => {
+    expect(describeDuelToday(mira, rows)).toBe(expected)
+  })
 })
 
 describe('missionGames', () => {
   const today = {
     rankByGameId: new Map([[2, { gameId: 2, rank: 3, totalSubmissions: 7 }], [5, { gameId: 5, rank: 1, totalSubmissions: 4 }]]),
-    playerCountByGameId: new Map([[1, 4]]),
+    playerCountByGameId: new Map([[1, 4], [4, 2]]),
   }
+  const noActivity = { rankByGameId: new Map(), playerCountByGameId: new Map() }
   const games = [
     aGame(1, 'Late favourite', { resetsInHours: 9 }),
     aGame(2, 'Landed third', { hasSubmittedForLatest: true }),
     aGame(3, 'Soon favourite', { resetsInHours: 1 }),
-    aGame(4, 'Not a favourite', { isFavorite: false }),
+    aGame(4, 'Active today', { isFavorite: false }),
     aGame(5, 'Landed first', { hasSubmittedForLatest: true, isFavorite: false }),
     aGame(6, 'No window', { currentScoringDayUtcEnd: null }),
+    aGame(7, 'Nobody played', { isFavorite: false }),
   ]
+  const namesOf = entries => entries.map(entry => entry.game.name)
   const missionGames = buildMissionGames(games, today, new Date())
 
-  it('drops games without a scoring window and adds time left, rank and players', () => {
-    expect(missionGames.map(entry => entry.id)).toEqual([1, 2, 3, 4, 5])
-    const first = missionGames[0]
-    expect(first.hoursLeft).toBeCloseTo(9, 1)
-    expect(first.playerCount).toBe(4)
+  it('keeps favourites, played and active games, soonest reset first, with time left, rank and players', () => {
+    expect(namesOf(missionGames)).toEqual(['Soon favourite', 'Landed third', 'Active today', 'Landed first', 'Late favourite'])
+    const late = missionGames.at(-1)
+    expect(late.hoursLeft).toBeCloseTo(9, 1)
+    expect(late.playerCount).toBe(4)
     expect(missionGames[1].rank.rank).toBe(3)
   })
 
+  it('shows every game to a player without favourites', () => {
+    const unstarred = games.map(game => ({ ...game, isFavorite: false, hasSubmittedForLatest: false }))
+
+    expect(buildMissionGames(unstarred, noActivity, new Date())).toHaveLength(6)
+  })
+
   it('groups favourites to play by reset, other games, and landed games by rank', () => {
-    expect(pendingFavoritesOf(missionGames).map(entry => entry.game.name)).toEqual(['Soon favourite', 'Late favourite'])
-    expect(otherPendingOf(missionGames).map(entry => entry.game.name)).toEqual(['Not a favourite'])
-    expect(landedOf(missionGames).map(entry => entry.game.name)).toEqual(['Landed first', 'Landed third'])
+    expect(namesOf(pendingFavoritesOf(missionGames))).toEqual(['Soon favourite', 'Late favourite'])
+    expect(namesOf(otherPendingOf(missionGames))).toEqual(['Active today'])
+    expect(namesOf(landedOf(missionGames))).toEqual(['Landed first', 'Landed third'])
+  })
+
+  it('targets the favourite to play that resets first, then any game to play, then any game', () => {
+    const others = missionGames.filter(entry => !entry.isFavorite || entry.isLanded)
+
+    expect(defaultTargetOf(missionGames).game.name).toBe('Soon favourite')
+    expect(defaultTargetOf(others).game.name).toBe('Active today')
+    expect(defaultTargetOf(landedOf(missionGames)).isLanded).toBe(true)
+    expect(defaultTargetOf([])).toBeNull()
   })
 
   it('describes the ranking rule', () => {
@@ -165,14 +183,56 @@ describe('orbitGeometry', () => {
     expect(trailPath(200, 18)).toContain(' 0 1 0 ')
   })
 
-  it('places labels where they do not cover the other planet', () => {
-    const planets = [
-      { id: 1, x: 600, y: 380, radius: 38, isLanded: false, lines: ['CUTLE', 'T-5h 00m'] },
-      { id: 2, x: 690, y: 380, radius: 38, isLanded: false, lines: ['MAPTAP', 'T-5h 00m'] },
-    ]
-    const labels = placeLabels(planets)
-    const first = labels.get(1)
+  it('gives a game the same orbit all day long', () => {
+    const resetHours = [22, 22, 22, 22, 23, 0, 7]
+    const orbitsAt = hour => [...assignOrbits(resetHours.map((resetHour, id) => ({ id, resetsAt: nextReset(hour, resetHour) }))).entries()]
 
-    expect(first.dx).toBeLessThan(0)
+    expect(orbitsAt(15)).toEqual(orbitsAt(3))
+  })
+})
+
+const DAY_HOURS = 24
+
+/** Epoch ms of the next `resetHour` o'clock after `hour` o'clock on some day. */
+function nextReset(hour, resetHour) {
+  const hoursLeft = ((resetHour - hour) % DAY_HOURS + DAY_HOURS) % DAY_HOURS || DAY_HOURS
+  return (20_000 * DAY_HOURS + hour + hoursLeft) * HOUR_MS
+}
+
+function planetsAt(hour, resetHours) {
+  const games = resetHours.map((resetHour, id) => ({ id, resetsAt: nextReset(hour, resetHour) }))
+  const orbits = assignOrbits(games)
+  const points = games.map(game => pointAt(orbits.get(game.id), game.resetsAt / HOUR_MS - 20_000 * DAY_HOURS - hour))
+  const radius = planetRadius(points)
+  return points.map((point, id) => ({ id, ...point, radius, isLanded: id % 2 === 0, lines: ['MINECRAFTLE', 'T-21h 59m'] }))
+}
+
+describe('a crowded orbit map', () => {
+  /** The real games' resets (UTC): most of them around midnight. */
+  const RESET_HOURS = [22, 22, 22, 22, 23, 0, 7]
+  const hours = Array.from({ length: DAY_HOURS }, (_, hour) => hour)
+
+  it('never lets two planets touch, at any time of day', () => {
+    hours.forEach(hour => {
+      const planets = planetsAt(hour, RESET_HOURS)
+      const closest = Math.min(...planets.flatMap((a, index) => planets.slice(index + 1).map(b => Math.hypot(a.x - b.x, a.y - b.y))))
+
+      expect(closest).toBeGreaterThan(2 * planets[0].radius)
+    })
+  })
+
+  it('keeps every name readable, at any time of day', () => {
+    hours.forEach(hour => {
+      const planets = planetsAt(hour, RESET_HOURS)
+      const labels = placeLabels(planets)
+      const boxes = planets.map(planet => ({ id: planet.id, x: planet.x + labels.get(planet.id).dx, y: planet.y + labels.get(planet.id).dy, w: 100, h: 34 }))
+      const covered = boxes.flatMap((box, index) => boxes.slice(index + 1).map(other => overlapArea(box, other)))
+
+      expect(Math.max(...covered)).toBeLessThan(1)
+    })
+  })
+
+  it('draws a single planet at full size', () => {
+    expect(planetRadius([pointAt(ORBIT.outerRadius, 5)])).toBe(PLANET_RADIUS.max)
   })
 })

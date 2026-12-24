@@ -15,15 +15,17 @@ export const ORBIT = Object.freeze({
   shipIdleOffset: 70,
 })
 
-export const PLANET_RADIUS = Object.freeze({ toPlay: 38, landed: 30 })
+export const PLANET_RADIUS = Object.freeze({ max: 38, min: 16, landedScale: 0.8 })
 export const TICK_HOURS = [3, 6, 9, 12, 15, 18, 21]
 
 const HOURS_PER_DAY = 24
-const LABEL_HEIGHT = 34
-const LABEL_CHAR_WIDTH = 8.7
-const PLANET_LABEL_GAP = 10
-const OFF_MAP_PENALTY = 5000
-const LATER_CANDIDATE_PENALTY = 30
+const MS_PER_HOUR = 60 * 60 * 1000
+const MS_PER_DAY = HOURS_PER_DAY * MS_PER_HOUR
+const PLANET_CLEARANCE = 4
+/** High, so the closest pair decides how crowded an arrangement is. */
+const CROWDING_POWER = 8
+/** Ignores rounding noise, so the search for a better arrangement always ends. */
+const WORTHWHILE_IMPROVEMENT = 0.999
 
 /** The point `hours` clockwise from the gate on a circle of `radius`. */
 export function pointAt(radius, hours) {
@@ -40,26 +42,39 @@ export function trailPath(radius, hours) {
 }
 
 /**
- * One orbit radius per game id. Games that reset at the same time would
- * stand at the same angle, so they get every other orbit (the biggest such
- * group first) and their planets never touch; the rest fill the gaps.
+ * One orbit radius per game id, chosen so the planets keep as far apart as
+ * possible. Games that reset together stand on one line to the sun, so they
+ * start on every other orbit; then planets swap orbits while that makes the
+ * map less crowded. Planets all move at the same speed, so the result depends
+ * only on the times of day and stays the same around the clock.
  *
  * @param {{ id: number, resetsAt: number }[]} games
  * @returns {Map<number, number>}
  */
 export function assignOrbits(games) {
+  const radii = orbitRadii(games.length)
   const slots = alternatingSlots(games.length)
-  const ordered = groupByReset(games).flat()
-  const gap = games.length > 1
-    ? Math.min(ORBIT.maxOrbitGap, (ORBIT.outerRadius - ORBIT.innerRadius) / (games.length - 1))
-    : 0
-  return new Map(ordered.map((game, index) => [game.id, ORBIT.outerRadius - slots[index] * gap]))
+  const planets = biggestResetGroupFirst(games)
+    .map((game, index) => ({ id: game.id, hours: timeOfDay(game) / MS_PER_HOUR, radius: radii[slots[index]] }))
+  return new Map(spreadOut(planets).map(planet => [planet.id, planet.radius]))
 }
 
-function groupByReset(games) {
-  const groups = new Map()
-  games.forEach(game => groups.set(game.resetsAt, [...(groups.get(game.resetsAt) ?? []), game]))
-  return [...groups.values()].sort((a, b) => b.length - a.length || a[0].resetsAt - b[0].resetsAt)
+/** The biggest planet size at which no two of the `points` touch, within the map's limits. */
+export function planetRadius(points) {
+  const closest = Math.min(Infinity, ...pairsOf(points).map(([a, b]) => distanceBetween(a, b)))
+  return Math.max(PLANET_RADIUS.min, Math.min(PLANET_RADIUS.max, closest / 2 - PLANET_CLEARANCE))
+}
+
+const timeOfDay = game => game.resetsAt % MS_PER_DAY
+
+function orbitRadii(count) {
+  const gap = count > 1 ? Math.min(ORBIT.maxOrbitGap, (ORBIT.outerRadius - ORBIT.innerRadius) / (count - 1)) : 0
+  return Array.from({ length: count }, (_, slot) => ORBIT.outerRadius - slot * gap)
+}
+
+function biggestResetGroupFirst(games) {
+  const groupSize = game => games.filter(other => timeOfDay(other) === timeOfDay(game)).length
+  return [...games].sort((a, b) => groupSize(b) - groupSize(a) || timeOfDay(a) - timeOfDay(b) || a.id - b.id)
 }
 
 function alternatingSlots(count) {
@@ -67,69 +82,28 @@ function alternatingSlots(count) {
   return [...all.filter(slot => slot % 2 === 0), ...all.filter(slot => slot % 2 === 1)]
 }
 
-/**
- * Where each planet's two-line label goes: the first of a few spots around
- * the planet that overlaps the least with the sun, other planets and labels
- * already placed (and stays on the map). Landed planets are labelled last.
- *
- * @param {{ id: number, x: number, y: number, radius: number, isLanded: boolean, lines: string[] }[]} planets
- * @returns {Map<number, { dx: number, dy: number }>} the label's top-left, relative to its planet.
- */
-export function placeLabels(planets) {
-  const obstacles = planets.map(planet => ({ ...planetBox(planet), ownerId: planet.id }))
-  obstacles.push(sunBox())
-  const order = [...planets].sort((a, b) => Number(a.isLanded) - Number(b.isLanded))
-  const offsets = new Map()
-  order.forEach(planet => {
-    const best = bestLabelBox(planet, obstacles)
-    obstacles.push(best)
-    offsets.set(planet.id, { dx: best.x - planet.x, dy: best.y - planet.y })
+function spreadOut(planets) {
+  const limit = crowdingOf(planets) * WORTHWHILE_IMPROVEMENT
+  const roomier = pairsOf(planets)
+    .map(pair => withSwappedOrbits(planets, pair))
+    .find(arrangement => crowdingOf(arrangement) < limit)
+  return roomier ? spreadOut(roomier) : planets
+}
+
+function withSwappedOrbits(planets, [first, second]) {
+  return planets.map(planet => {
+    if (planet === first) return { ...planet, radius: second.radius }
+    if (planet === second) return { ...planet, radius: first.radius }
+    return planet
   })
-  return offsets
 }
 
-function bestLabelBox(planet, obstacles) {
-  const width = Math.max(...planet.lines.map(line => line.length)) * LABEL_CHAR_WIDTH + 4
-  const candidates = labelCandidates(planet, width)
-  const scored = candidates.map((box, index) => ({ box, score: labelScore(box, planet.id, obstacles) + index * LATER_CANDIDATE_PENALTY }))
-  return scored.reduce((best, candidate) => (candidate.score < best.score ? candidate : best)).box
+function crowdingOf(planets) {
+  const points = planets.map(planet => pointAt(planet.radius, planet.hours))
+  return pairsOf(points).reduce((sum, [a, b]) => sum + distanceBetween(a, b) ** -CROWDING_POWER, 0)
 }
 
-function labelCandidates(planet, width) {
-  const gap = planet.radius + PLANET_LABEL_GAP
-  const isRightSide = planet.x >= ORBIT.center
-  const outside = isRightSide ? planet.x + gap : planet.x - gap - width
-  const inside = isRightSide ? planet.x - gap - width : planet.x + gap
-  const diagonal = isRightSide ? planet.x + gap * 0.75 : planet.x - gap * 0.75 - width
-  return [
-    { x: outside, y: planet.y - LABEL_HEIGHT / 2 },
-    { x: inside, y: planet.y - LABEL_HEIGHT / 2 },
-    { x: planet.x - width / 2, y: planet.y + gap },
-    { x: planet.x - width / 2, y: planet.y - gap - LABEL_HEIGHT - 24 },
-    { x: diagonal, y: planet.y + gap * 0.6 },
-    { x: diagonal, y: planet.y - gap * 0.6 - LABEL_HEIGHT },
-  ].map(spot => ({ ...spot, w: width, h: LABEL_HEIGHT }))
-}
-
-function labelScore(box, ownerId, obstacles) {
-  const overlap = obstacles.reduce((sum, obstacle) => sum + (obstacle.ownerId === ownerId ? 0 : overlapArea(box, obstacle)), 0)
-  const isOffMap = box.x < -20 || box.x + box.w > 780
-  return overlap + (isOffMap ? OFF_MAP_PENALTY : 0)
-}
-
-function planetBox({ x, y, radius }) {
-  return { x: x - radius - 4, y: y - radius - 30, w: 2 * radius + 8, h: 2 * radius + 34 }
-}
-
-function sunBox() {
-  const size = 2 * (ORBIT.sunRadius + 4)
-  return { x: ORBIT.center - size / 2, y: ORBIT.center - size / 2, w: size, h: size }
-}
-
-function overlapArea(a, b) {
-  const width = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x))
-  const height = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
-  return width * height
-}
+const pairsOf = items => items.flatMap((item, index) => items.slice(index + 1).map(other => [item, other]))
+const distanceBetween = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
 
 export const round = value => Math.round(value * 10) / 10

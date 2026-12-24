@@ -65,14 +65,22 @@ const dashboard = {
   submissionCountToday: 40,
 }
 
+const palRecord = {
+  opponentUsername: 'pal',
+  record: { wins: 5, losses: 3, meetings: 8 },
+  currentRun: { winnerUserId: 9, winnerUsername: 'pal', length: 2 },
+  games: [{ gameId: 4, gameName: 'Cutle', record: { wins: 4, losses: 1, meetings: 5 } }],
+}
+
 const palOnCutle = {
   scoresHidden: true,
   items: [{ id: 70, userId: 9, username: 'pal', score: null, rank: null, createdAt: new Date(Date.now() - HOUR_MS).toISOString() }],
 }
 
-function serve({ dashboardData = dashboard, games = allGames, days = { 4: palOnCutle } } = {}) {
+function serve({ dashboardData = dashboard, games = allGames, days = { 4: palOnCutle }, headToHead = palRecord } = {}) {
   mockGet.mockImplementation(async url => {
     if (url === '/games') return { data: games }
+    if (url.includes('/head-to-head/')) return { data: headToHead }
     const day = /^\/submissions\/game\/(\d+)$/.exec(url)
     if (day) return { data: days[day[1]] ?? { items: [], scoresHidden: false } }
     return { data: dashboardData }
@@ -99,6 +107,8 @@ function statValue(label) {
 describe('Mission Control dashboard', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    window.localStorage.clear()
+    window.sessionStorage.clear()
     mockFavorites = NO_FAVORITES
   })
 
@@ -174,7 +184,7 @@ describe('Mission Control dashboard', () => {
     const launch = await screen.findByRole('region', { name: 'Launch sequence' })
     expect(within(launch).getByText('01')).toBeInTheDocument()
     expect(within(launch).getByText('manual · new tab')).toBeInTheDocument()
-    expect(within(launch).getByRole('img', { name: '1 of 3 favourites landed' })).toBeInTheDocument()
+    expect(within(launch).getByRole('img', { name: '1 of 3 favorites landed' })).toBeInTheDocument()
     expect(within(launch).getByRole('button', { name: 'Launch the favorites player, Play (1)' })).toBeEnabled()
   })
 
@@ -189,12 +199,128 @@ describe('Mission Control dashboard', () => {
     expect(await screen.findByText('Favourites player')).toBeInTheDocument()
   })
 
-  it('shows an ellipsis while checking playable games and disables Launch when none', async () => {
+  it('brings the map into view for the countdown, and skips the rest when launched again', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+    mockFavorites = { ...NO_FAVORITES, playable: [cutle], playableCount: 1 }
+    serve()
+    renderPage()
+    const launchButton = await screen.findByRole('button', { name: 'Launch the favorites player, Play (1)' })
+
+    fireEvent.click(launchButton)
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    expect(within(panel('Orbit map')).getByText('3')).toBeInTheDocument()
+    expect(launchButton).toHaveTextContent('Skip countdown')
+
+    fireEvent.click(launchButton)
+
+    expect(await screen.findByText('Favourites player')).toBeInTheDocument()
+    scrollIntoView.mockRestore()
+  })
+
+  it('disables Launch while the extension is still being asked', async () => {
     mockFavorites = { ...NO_FAVORITES, checkingPlayable: true }
     serve()
     renderPage()
 
     expect(await screen.findByRole('button', { name: 'Launch the favorites player, Play (…)' })).toBeDisabled()
+  })
+
+  it('offers the next favourite to open by hand when none can be played in the app', async () => {
+    serve()
+    renderPage()
+
+    const launch = await screen.findByRole('region', { name: 'Launch sequence' })
+    expect(within(launch).getByRole('link', { name: 'Open Cutle in a new tab' })).toHaveAttribute('href', cutle.url)
+    expect(within(launch).getByRole('link', { name: 'Submit Cutle score' })).toHaveAttribute('href', '/submit/4')
+  })
+
+  it('wraps the day up once every favourite has landed', async () => {
+    serve({ games: [loldle, wordle] })
+    renderPage()
+
+    const launch = await screen.findByRole('region', { name: 'Launch sequence' })
+    expect(within(launch).getByText('Mission complete')).toBeInTheDocument()
+    expect(within(launch).getByText('Every favorite has landed, +25 XP today.')).toBeInTheDocument()
+    expect(within(launch).getByText(/^Loldle in \d+h \d\dm$/)).toBeInTheDocument()
+  })
+
+  it('helps a player without favourites to pick some, with every game on the map', async () => {
+    serve({ dashboardData: {}, games: allGames.map(game => ({ ...game, isFavorite: false, hasSubmittedForLatest: false })) })
+    renderPage()
+
+    const launch = await screen.findByRole('region', { name: 'Launch sequence' })
+    expect(within(launch).getByRole('link', { name: 'Choose your games' })).toHaveAttribute('href', '/games')
+    expect(within(panel('Countdown board')).getByText('No favorites yet. Star a game to add it to your mission.')).toBeInTheDocument()
+    expect(within(panel('Orbit map')).getAllByRole('button', { name: /Lock on target$/ })).toHaveLength(4)
+  })
+
+  it('shows the record against a friend, overall, in the targeted game and today', async () => {
+    serve()
+    renderPage()
+
+    const duel = await screen.findByRole('region', { name: 'Head-to-head' })
+    expect(await within(duel).findByRole('img', { name: 'You against pal: 5 wins, 3 losses' })).toBeInTheDocument()
+    expect(within(duel).getByText('In Cutle').nextSibling).toHaveTextContent('4–1')
+    expect(within(duel).getByText('Form').nextSibling).toHaveTextContent('pal has won the last 2')
+    expect(await within(duel).findByText('pal has played')).toBeInTheDocument()
+    expect(within(duel).getByRole('link', { name: "Full record on pal's profile" })).toHaveAttribute('href', '/users/9')
+    expect(mockGet).toHaveBeenCalledWith('/users/1/head-to-head/9')
+  })
+
+  it('compares with the friend who played last until another one is picked, and remembers the pick', async () => {
+    const mira = { userId: 12, username: 'mira', level: 9, streak: 0, lastSubmissionAt: new Date(Date.now() - HOUR_MS).toISOString() }
+    serve({ dashboardData: { ...dashboard, friends: [mira, ...dashboard.friends] } })
+    const { unmount } = renderPage()
+    const duel = await screen.findByRole('region', { name: 'Head-to-head' })
+    expect(within(duel).getByRole('button', { name: 'Compare with pal' })).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(within(duel).getByRole('button', { name: 'Compare with mira' }))
+    await waitFor(() => expect(mockGet).toHaveBeenCalledWith('/users/1/head-to-head/12'))
+    unmount()
+    renderPage()
+
+    expect(await screen.findByRole('button', { name: 'Compare with mira' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('invites to add friends when there is nobody to compare with', async () => {
+    serve({ dashboardData: { ...dashboard, friends: [] } })
+    renderPage()
+
+    const duel = await screen.findByRole('region', { name: 'Head-to-head' })
+    expect(within(duel).getByRole('link', { name: 'Find friends' })).toHaveAttribute('href', '/friends')
+  })
+
+  it('links a game to play to its submit page from the target lock, but not a landed one', async () => {
+    serve()
+    renderPage()
+    const map = await screen.findByRole('region', { name: 'Orbit map' })
+    expect(within(map).getByRole('link', { name: 'Submit score' })).toHaveAttribute('href', '/submit/4')
+
+    fireEvent.click(within(map).getByRole('button', { name: /^Loldle, landed/ }))
+
+    expect(within(map).queryByRole('link', { name: 'Submit score' })).not.toBeInTheDocument()
+  })
+
+  it('puts the logs behind tabs on phones', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+    serve()
+    renderPage()
+
+    const ranks = await screen.findByRole('region', { name: 'Your ranks today' })
+    expect(ranks).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Comms' }))
+
+    expect(screen.getByRole('region', { name: "Comms · Friends' activity" })).toBeInTheDocument()
+    expect(ranks).not.toBeInTheDocument()
+  })
+
+  it('names the page and the browser tab', async () => {
+    serve()
+    renderPage()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mission Control' })).toBeInTheDocument()
+    expect(document.title).toBe('Mission Control · Daily Challenges')
   })
 
   it('lists the crew, your ranks, friends\' activity and the active games', async () => {
@@ -217,8 +343,8 @@ describe('Mission Control dashboard', () => {
     expect(screen.getByText('No friend activity in the last 7 days.')).toBeInTheDocument()
     expect(screen.getByText('No landings yet.')).toBeInTheDocument()
     expect(screen.getByText('No friends yet. Add some!')).toBeInTheDocument()
-    expect(screen.getByText('No favourites left today')).toBeInTheDocument()
-    expect(await screen.findByText('Favourite a game, or play one, to put it on the map.')).toBeInTheDocument()
+    expect(screen.getByText('Plan your mission')).toBeInTheDocument()
+    expect(screen.getByText('No games to put on the map yet.')).toBeInTheDocument()
   })
 
   it('shows an error with Retry when the dashboard fails to load', async () => {
