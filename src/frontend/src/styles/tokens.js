@@ -78,6 +78,9 @@ const dark = {
   sunInk: '#3a2200',
 }
 
+/** Rounded display face for titles and big numbers. */
+export const displayFont = "'Baloo 2', 'Poppins', sans-serif"
+
 /** Monospace face for console labels, telemetry and countdowns. */
 export const monoFont = "'Space Mono', ui-monospace, monospace"
 

@@ -26,7 +26,7 @@ const progressSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight:
 /** Title, progress and controls of the favorites player; `player` is useFavoritesPlayer's state. */
 export default function PlayerToolbar({ player }) {
   const navigate = useNavigate()
-  const { current, currentIndex, queue, currentUrl, isMaximized, setIsMaximized, advance } = player
+  const { current, currentIndex, queue, currentUrl, isMaximized, setIsMaximized, skip } = player
   const { canCapture, showSubmission, capturing, submitScore } = player.capture
   const isPlaying = Boolean(currentUrl) && !showSubmission
   const canSubmit = isPlaying && canCapture
@@ -61,13 +61,13 @@ export default function PlayerToolbar({ player }) {
         )}
         <Tooltip title="Skip">
           <span>
-            <IconButton size="small" onClick={advance} disabled={capturing} aria-label="Skip">
+            <IconButton size="small" onClick={skip} disabled={capturing} aria-label="Skip">
               <SkipNextIcon fontSize="small" />
             </IconButton>
           </span>
         </Tooltip>
         <Tooltip title="Quit">
-          <IconButton size="small" onClick={() => navigate('/dashboard')} aria-label="Quit">
+          <IconButton size="small" onClick={() => navigate('/')} aria-label="Quit">
             <ExitToAppIcon fontSize="small" />
           </IconButton>
         </Tooltip>

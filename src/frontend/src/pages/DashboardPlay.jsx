@@ -1,5 +1,5 @@
 import React from 'react'
-import { Alert, Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
+import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material'
 import AppButton from '../components/ui/AppButton'
 import PageHeader from '../components/ui/PageHeader'
 import useRequireAuth from '../hooks/useRequireAuth'
@@ -7,32 +7,34 @@ import useFavoritesPlayer from '../hooks/useFavoritesPlayer'
 import SubmissionForm from '../components/SubmissionForm/SubmissionForm'
 import GameIframePlayer from '../components/ui/GameIframePlayer'
 import PlayerToolbar from '../components/dashboard/PlayerToolbar'
-import PlayerQueue from '../components/dashboard/PlayerQueue'
-import { surfaceRadius } from '../styles/tokens'
+import FlightPath from '../components/missionControl/FlightPath'
+import FlightDebrief from '../components/missionControl/FlightDebrief'
+import ConsolePanel from '../components/ui/ConsolePanel'
+import { displayFont } from '../styles/tokens'
 
-const PLAYER_SUBTITLE = 'Plays your pending favourites one after another inside the app, through the extension.'
-const noticeSx = { borderRadius: surfaceRadius.card, textAlign: 'center', px: 2, py: { xs: 4, sm: 6 } }
-const noticeTitleSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: 30, lineHeight: 1.1, mb: 1 }
+const PLAYER_SUBTITLE = 'Plays your pending favorites one after another inside the app, through the extension.'
+const noticeSx = { textAlign: 'center', px: 2, py: { xs: 4, sm: 6 } }
+const noticeTitleSx = { fontFamily: displayFont, fontWeight: 800, fontSize: 30, lineHeight: 1.1, mb: 1 }
 
 function PlayerHeader() {
-  return <PageHeader eyebrow="Today" title="Favorites player" subtitle={PLAYER_SUBTITLE} />
+  return <PageHeader eyebrow="Launch sequence" title="Favorites player" subtitle={PLAYER_SUBTITLE} />
 }
 
 function PlayerNotice({ title, children }) {
   return (
     <Box>
       <PlayerHeader />
-      <Paper elevation={0} sx={noticeSx}>
+      <ConsolePanel sx={noticeSx}>
         <Typography component="h2" sx={noticeTitleSx}>{title}</Typography>
         {children}
-        <AppButton to="/dashboard" variant="contained">Back to Dashboard</AppButton>
-      </Paper>
+        <AppButton to="/" variant="contained">Back to Mission Control</AppButton>
+      </ConsolePanel>
     </Box>
   )
 }
 
 function CurrentGame({ player }) {
-  const { current, currentUrl, iframeRef, isMaximized, setIsMaximized, advance, cancelSubmission } = player
+  const { current, currentUrl, iframeRef, isMaximized, setIsMaximized, land, cancelSubmission } = player
   const { showSubmission, score, capturedFile } = player.capture
 
   if (!currentUrl) return <Typography sx={{ color: 'text.secondary', py: 2 }}>No playable URL for this game.</Typography>
@@ -45,7 +47,7 @@ function CurrentGame({ player }) {
         initialScreenshot={capturedFile}
         hasSubmitted={current.hasSubmittedForLatest}
         onCancel={cancelSubmission}
-        onSubmitted={advance}
+        onSubmitted={land}
       />
     )
   }
@@ -64,7 +66,7 @@ function CurrentGame({ player }) {
 export default function DashboardPlay() {
   const { user, loading: authLoading } = useRequireAuth()
   const player = useFavoritesPlayer(user?.id, { enabled: !authLoading })
-  const { favorites, queue, isFinished } = player
+  const { favorites, queue, outcomes, isFinished } = player
   const { showSubmission, captureError } = player.capture
 
   if (authLoading || favorites.loading || favorites.checkingPlayable) {
@@ -73,7 +75,7 @@ export default function DashboardPlay() {
 
   if (favorites.error) {
     return (
-      <PlayerNotice title="Couldn't load your favourites">
+      <PlayerNotice title="Couldn't load your favorites">
         <Alert severity="error" sx={{ mb: 2, textAlign: 'left' }} action={<AppButton color="inherit" size="small" onClick={favorites.reload}>Retry</AppButton>}>
           Could not load your favorite games.
         </Alert>
@@ -91,9 +93,10 @@ export default function DashboardPlay() {
 
   if (isFinished) {
     return (
-      <PlayerNotice title="All done">
-        <Typography sx={{ color: 'text.secondary', mb: 2 }}>You have finished the available playable favorites for today.</Typography>
-      </PlayerNotice>
+      <Box>
+        <PlayerHeader />
+        <FlightDebrief queue={queue} outcomes={outcomes} />
+      </Box>
     )
   }
 
@@ -104,7 +107,7 @@ export default function DashboardPlay() {
       <PlayerHeader />
       <Stack spacing={1.5}>
         <PlayerToolbar player={player} />
-        <PlayerQueue queue={queue} currentIndex={player.currentIndex} />
+        <FlightPath queue={queue} outcomes={outcomes} />
         {hasCaptureFailed && (
           <Alert severity="warning">Automatic capture failed ({captureError}). Enter the score and add a screenshot manually.</Alert>
         )}

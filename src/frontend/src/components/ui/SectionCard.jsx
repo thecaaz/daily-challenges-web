@@ -1,30 +1,7 @@
 import React, { useId } from 'react'
-import { Paper, Box, Typography, List } from '@mui/material'
+import { Box, Typography, List } from '@mui/material'
+import ConsolePanel from './ConsolePanel'
 import { monoFont } from '../../styles/tokens'
-
-const BRACKET_SIZE = 12
-
-/** A console panel: hairline border with gold corner brackets top-left and bottom-right. */
-export const consolePanelSx = {
-  position: 'relative',
-  borderRadius: 0,
-  border: '1px solid',
-  borderColor: 'divider',
-  bgcolor: 'background.paper',
-  p: { xs: '12px 10px', sm: '14px' },
-  minWidth: 0,
-  '&::before, &::after': {
-    content: '""',
-    position: 'absolute',
-    width: BRACKET_SIZE,
-    height: BRACKET_SIZE,
-    border: '2px solid',
-    borderColor: 'secondary.dark',
-    pointerEvents: 'none',
-  },
-  '&::before': { top: -2, left: -2, borderRight: 0, borderBottom: 0 },
-  '&::after': { bottom: -2, right: -2, borderLeft: 0, borderTop: 0 },
-}
 
 const headerSx = theme => ({
   display: 'flex',
@@ -52,7 +29,7 @@ export default function SectionCard({ title, index, subtitle, action, children, 
   const titleId = useId()
 
   return (
-    <Paper component="section" aria-labelledby={titleId} elevation={0} sx={{ ...consolePanelSx, height: '100%', ...sx }}>
+    <ConsolePanel component="section" aria-labelledby={titleId} sx={{ height: '100%', ...sx }}>
       <Box sx={headerSx}>
         <Typography id={titleId} component="h2" sx={consoleTitleSx}>
           {index && <Box component="span" aria-hidden="true" sx={{ color: 'text.secondary', mr: 1 }}>{index}</Box>}
@@ -61,7 +38,7 @@ export default function SectionCard({ title, index, subtitle, action, children, 
         {action ?? (subtitle && <Typography component="span" sx={asideSx}>{subtitle}</Typography>)}
       </Box>
       <SectionBody empty={empty} emptyText={emptyText} isList={isList}>{children}</SectionBody>
-    </Paper>
+    </ConsolePanel>
   )
 }
 
