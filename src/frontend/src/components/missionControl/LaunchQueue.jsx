@@ -10,6 +10,9 @@ import { isSafeHttpUrl } from '../../utils/safeUrl'
 import { monoFont } from '../../styles/tokens'
 import { monoSmallSx } from './missionStyles'
 
+const stageListSx = { listStyle: 'none', m: 0, mb: 1.5, p: 0 }
+/** On phones the countdown board follows right below and lists the same games. */
+const manualListSx = { ...stageListSx, display: { xs: 'none', md: 'block' } }
 const stageSx = { display: 'flex', alignItems: 'center', gap: 1.25, py: 1, borderBottom: '1px dashed', borderColor: 'divider', fontSize: 13 }
 const hintSx = { fontSize: 12, color: 'text.secondary', mt: 1.25 }
 
@@ -36,7 +39,7 @@ export default function LaunchQueue({ favoriteGames, favorites, launch, now }) {
 
   return (
     <>
-      <Box component="ol" sx={{ listStyle: 'none', m: 0, mb: 1.5, p: 0 }}>
+      <Box component="ol" sx={isManualOnly ? manualListSx : stageListSx}>
         {queue.map((game, index) => (
           <Stage key={game.id} game={game} marker={String(index + 1).padStart(2, '0')} note={timeLeftNote(game, now)} />
         ))}
