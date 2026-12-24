@@ -123,6 +123,7 @@ public static class FeatureServiceCollectionExtensions
         services.AddScoped<IAdminXpEventService, AdminXpEventService>();
         services.AddScoped<IAdminUserDeletionService, AdminUserDeletionService>();
         services.AddScoped<IUserDeletionRepository, EfUserDeletionRepository>();
+        services.AddScoped<IAdminAuditRepository, EfAdminAuditRepository>();
         return services;
     }
 

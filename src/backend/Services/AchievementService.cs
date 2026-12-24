@@ -28,7 +28,7 @@ public sealed class AchievementService(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Achievement check failed for user {UserId} on trigger {Trigger}", userId, trigger);
+            logger.LogError(ex, "Achievement check failed on trigger {Trigger}", trigger);
         }
     }
 
@@ -79,7 +79,7 @@ public sealed class AchievementService(
         var now = time.GetUtcNow().UtcDateTime;
 
         foreach (var def in newlyUnlocked)
-            logger.LogInformation("User {UserId} unlocked achievement {AchievementId}", userId, def.Id);
+            logger.LogInformation("Achievement {AchievementId} unlocked", def.Id);
 
         await userAchievements.AddBatchAsync(newlyUnlocked.Select(def => new UserAchievement
         {

@@ -25,6 +25,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<LeagueMember> LeagueMembers => Set<LeagueMember>();
     public DbSet<LeagueInvitation> LeagueInvitations => Set<LeagueInvitation>();
     public DbSet<RevokedRefreshToken> RevokedRefreshTokens => Set<RevokedRefreshToken>();
+    public DbSet<AdminAuditEntry> AdminAuditEntries => Set<AdminAuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder
@@ -42,5 +43,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             .ApplyConfiguration(new UserAchievementConfiguration())
             .ApplyConfiguration(new LeagueConfiguration())
             .ApplyConfiguration(new LeagueMemberConfiguration())
-            .ApplyConfiguration(new LeagueInvitationConfiguration());
+            .ApplyConfiguration(new LeagueInvitationConfiguration())
+            .ApplyConfiguration(new AdminAuditEntryConfiguration());
 }

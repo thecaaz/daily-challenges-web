@@ -46,14 +46,14 @@ public sealed class RefreshTokenRevocations(ISessionRepository sessions, TimePro
             return;
         }
 
-        logger.LogWarning("Refresh rejected for user {UserId}: refresh token {Jti} was already used or revoked", token.UserId, token.Jti);
+        logger.LogWarning("Refresh rejected: the refresh token was already used or revoked");
     }
 
     private async Task EndAllSessionsAsync(RefreshTokenClaims token, TimeSpan sinceRotation)
     {
         var ended = await sessions.EndAllSessionsAsync(token.UserId, token.TokenVersion, CancellationToken.None);
         logger.LogWarning(
-            "Refresh token {Jti} of user {UserId} was replayed {Seconds:F0}s after its rotation; treating it as stolen and ending all sessions (bumped: {Bumped})",
-            token.Jti, token.UserId, sinceRotation.TotalSeconds, ended);
+            "A refresh token was replayed {Seconds:F0}s after its rotation; treating it as stolen and ending all sessions (bumped: {Bumped})",
+            sinceRotation.TotalSeconds, ended);
     }
 }
