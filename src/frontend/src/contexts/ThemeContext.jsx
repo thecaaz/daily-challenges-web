@@ -3,7 +3,7 @@ import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import GlobalStyles from '@mui/material/GlobalStyles'
 import createAppTheme from '../theme'
-import { cssVariables } from '../styles/tokens'
+import tokens, { cssVariables } from '../styles/tokens'
 
 const ThemeContext = createContext()
 
@@ -24,9 +24,15 @@ function readInitialMode() {
   return ThemeMode.LIGHT
 }
 
+/** Colours the browser's own bars like the page. index.html has one tag per system preference; the app's choice wins over both. */
+function applyBrowserBarColor(mode) {
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta => { meta.content = tokens(mode).bg1 })
+}
+
 function applyMode(mode) {
   try {
     document.documentElement.setAttribute('data-theme', mode)
+    applyBrowserBarColor(mode)
     localStorage.setItem(STORAGE_KEY, mode)
   } catch (error) {
     ignoreStorageUnavailable(error)
