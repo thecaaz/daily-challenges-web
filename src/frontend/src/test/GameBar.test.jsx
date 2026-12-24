@@ -65,6 +65,12 @@ describe('GameBar', () => {
     expect(screen.getByTestId('bell')).toBeInTheDocument()
   })
 
+  it('names the profile link, which shows only an avatar on most screens', () => {
+    renderBar()
+
+    expect(screen.getByRole('link', { name: 'ann, your profile' })).toHaveAttribute('href', '/users/4')
+  })
+
   it('uses defaults for a user without XP data and hides a streak of 1', () => {
     mockAuthValue = { user: { id: 4, username: 'ann', streak: 1 }, logout: mockLogout }
     renderBar()

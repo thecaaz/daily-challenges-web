@@ -3,6 +3,7 @@ import { Box, Chip, Paper, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import GroupsIcon from '@mui/icons-material/Groups'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import ConsolePanel from '../ui/ConsolePanel'
 import { surfaceRadius } from '../../styles/tokens'
 import { cardGridSx, cardHeadingSx, iconTileSx, plainListSx } from '../Friends/socialStyles'
 
@@ -28,11 +29,11 @@ function leagueSummary(league) {
 export default function LeagueList({ leagues, currentUserId }) {
   if (leagues.length === 0) {
     return (
-      <Paper elevation={0} sx={{ p: 3, borderRadius: surfaceRadius.card, textAlign: 'center' }}>
+      <ConsolePanel sx={{ p: 3, textAlign: 'center' }}>
         <Typography sx={{ color: 'text.secondary' }}>
           You are not in any leagues yet. Create one or ask a friend to invite you.
         </Typography>
-      </Paper>
+      </ConsolePanel>
     )
   }
 

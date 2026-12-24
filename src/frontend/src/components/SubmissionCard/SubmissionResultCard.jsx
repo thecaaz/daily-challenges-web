@@ -1,11 +1,11 @@
 import React from 'react'
-import { Box, Divider, Paper, Typography } from '@mui/material'
+import { Box, Divider, Typography } from '@mui/material'
 import LockIcon from '@mui/icons-material/Lock'
 import RankPosition from './RankPosition'
 import WinnerCrown from './WinnerCrown'
 import formatNumber from '../../utils/formatNumber'
 import { formatDateTime } from '../../utils/dateFormat'
-import { surfaceRadius } from '../../styles/tokens'
+import ConsolePanel from '../ui/ConsolePanel'
 
 const scoreSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: 44, lineHeight: 1, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }
 const factSx = { display: 'flex', justifyContent: 'space-between', gap: 2, py: 0.75 }
@@ -13,7 +13,7 @@ const factSx = { display: 'flex', justifyContent: 'space-between', gap: 2, py: 0
 /** A submission's score, rank, day-winner crown, scoring day and submission time, for a page's side column. */
 export default function SubmissionResultCard({ submission, masked }) {
   return (
-    <Paper elevation={0} component="section" aria-label="Result" sx={{ borderRadius: surfaceRadius.card, p: { xs: 2, sm: 2.5 } }}>
+    <ConsolePanel component="section" aria-label="Result" sx={{ p: { xs: 2, sm: 2.5 } }}>
       <Typography variant="overline" component="p" sx={{ color: 'text.secondary' }}>Score</Typography>
       {masked ? <HiddenScore /> : <Typography sx={scoreSx}>{formatNumber(submission.score)}</Typography>}
       {submission.rank != null && (
@@ -26,7 +26,7 @@ export default function SubmissionResultCard({ submission, masked }) {
       <Divider sx={{ my: 1.5 }} />
       {submission.scoringDay && <Fact label="Scoring day" value={submission.scoringDay} />}
       <Fact label="Submitted" value={formatDateTime(submission.createdAt)} />
-    </Paper>
+    </ConsolePanel>
   )
 }
 

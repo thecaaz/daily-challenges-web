@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import LockIcon from '@mui/icons-material/Lock'
 import PanZoomImage from '../ui/PanZoomImage'
 import PlayerAvatar from '../ui/PlayerAvatar'
@@ -11,7 +11,7 @@ import { isScoreHidden } from '../SubmissionCard'
 import formatNumber from '../../utils/formatNumber'
 import imageUrl from '../../utils/imageUrl'
 import { formatDateTime } from '../../utils/dateFormat'
-import { surfaceRadius } from '../../styles/tokens'
+import ConsolePanel from '../ui/ConsolePanel'
 
 const SCREENSHOT_HEIGHT = { xs: 360, md: 500 }
 const headerSx = { display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto', gap: 1.25, alignItems: 'center', mb: 1.5 }
@@ -24,7 +24,7 @@ export default function ComparePanel({ submission }) {
   const missingScreenshotText = masked ? 'Screenshot hidden until you submit today' : 'No screenshot attached'
 
   return (
-    <Paper elevation={0} component="section" aria-label={`${submission.username ?? 'Anonymous'}'s submission`} sx={{ borderRadius: surfaceRadius.card, p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
+    <ConsolePanel component="section" aria-label={`${submission.username ?? 'Anonymous'}'s submission`} sx={{ p: { xs: 1.5, sm: 2 } }}>
       <Box sx={headerSx}>
         <PlayerAvatar userId={submission.userId} username={submission.username} size={40} />
         <Box sx={{ minWidth: 0 }}>
@@ -43,7 +43,7 @@ export default function ComparePanel({ submission }) {
       {submission.screenshotUrl
         ? <PanZoomImage src={imageUrl(submission.screenshotUrl)} alt={`${submission.username ?? 'Anonymous'} screenshot`} height={SCREENSHOT_HEIGHT} />
         : <NoScreenshot text={missingScreenshotText} height={SCREENSHOT_HEIGHT} />}
-    </Paper>
+    </ConsolePanel>
   )
 }
 

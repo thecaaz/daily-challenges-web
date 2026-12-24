@@ -29,7 +29,7 @@ export default function Submit() {
 
   return (
     <Box>
-      <PageHeader eyebrow={game.name} title="Submit score" actions={game.url && <PlayButton game={game} />} />
+      <PageHeader documentTitle={`Submit ${game.name} score`} eyebrow={game.name} title="Submit score" actions={game.url && <PlayButton game={game} />} />
       <Box sx={dashboardLayoutSx}>
         <SubmissionForm gameId={gameId} hasSubmitted={Boolean(user?.id && hasSubmittedForLatest)} />
         <Box sx={sideColumnSx}>

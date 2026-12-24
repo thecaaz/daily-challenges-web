@@ -2,9 +2,9 @@
 
 exports[`style characterization > keeps the brand logo styles 1`] = `"<a class="MuiBox-root css-1re0kbe" aria-label="Daily Challenges home" href="/"><div class="MuiBox-root css-168o1ed" aria-hidden="true"><i></i></div><div class="MuiBox-root css-13tqxrv"><p class="MuiTypography-root MuiTypography-body1 css-ixk2zq-MuiTypography-root">Daily Challenges</p><span class="MuiTypography-root MuiTypography-body1 css-ppdq2a-MuiTypography-root">MISSION CONTROL</span></div></a>"`;
 
-exports[`style characterization > keeps the changelog code block background in dark mode 1`] = `"MuiBox-root css-vrrv4i"`;
+exports[`style characterization > keeps the changelog code block background in dark mode 1`] = `"MuiBox-root css-1kqfxw0"`;
 
-exports[`style characterization > keeps the changelog code block background in light mode 1`] = `"MuiBox-root css-17wqpp3"`;
+exports[`style characterization > keeps the changelog code block background in light mode 1`] = `"MuiBox-root css-1tatvfq"`;
 
 exports[`style characterization > keeps the countdown caption colour 1`] = `"MuiBox-root css-1ovumeb"`;
 

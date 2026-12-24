@@ -7,7 +7,8 @@ const ANONYMOUS_NAME = 'Anonymous'
 const ACTIVATION_KEYS = ['Enter', ' ']
 
 const nameSx = { fontWeight: 600, lineHeight: 1.3, minWidth: 0 }
-const profileLinkSx = { ...nameSx, cursor: 'pointer', color: 'text.primary', '&:hover, &:focus-visible': { color: 'primary.main', textDecoration: 'underline' } }
+/** The padding makes the name tall enough to tap; the margin keeps the row's height. */
+const profileLinkSx = { ...nameSx, py: '3px', my: '-3px', cursor: 'pointer', color: 'text.primary', '&:hover, &:focus-visible': { color: 'primary.main', textDecoration: 'underline' } }
 
 /** Submitter name; links to the profile without triggering the card's own link. */
 export default function SubmitterName({ submission }) {

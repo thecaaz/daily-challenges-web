@@ -1,12 +1,13 @@
 import React from 'react'
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import SportsScoreIcon from '@mui/icons-material/SportsScore'
 import useSeriesRecord from '../../hooks/useSeriesRecord'
 import { describeRun, formatSeries } from '../../utils/headToHeadText'
 import { surfaceRadius } from '../../styles/tokens'
+import ConsolePanel from '../ui/ConsolePanel'
 
-const bannerSx = { display: 'flex', alignItems: 'flex-start', gap: 1.5, p: { xs: 1.5, sm: 2 }, borderRadius: surfaceRadius.card }
-const iconSx = { display: 'grid', placeItems: 'center', flexShrink: 0, width: 40, height: 40, borderRadius: '50%', bgcolor: 'primary.light', color: 'primary.dark' }
+const bannerSx = { display: 'flex', alignItems: 'flex-start', gap: 1.5, p: { xs: 1.5, sm: 2 } }
+const iconSx = { display: 'grid', placeItems: 'center', flexShrink: 0, width: 40, height: 40, borderRadius: surfaceRadius.item, bgcolor: 'primary.light', color: 'primary.dark' }
 const seriesSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: 22, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }
 
 /**
@@ -22,7 +23,7 @@ export default function SeriesRecordBanner({ first, second }) {
   const { username, opponentUsername } = headToHead
 
   return (
-    <Paper elevation={0} component="section" aria-label="Series record" sx={bannerSx}>
+    <ConsolePanel component="section" aria-label="Series record" sx={bannerSx}>
       <Box sx={iconSx} aria-hidden="true"><SportsScoreIcon /></Box>
       <Box sx={{ minWidth: 0 }}>
         {gameRecord && (
@@ -36,6 +37,6 @@ export default function SeriesRecordBanner({ first, second }) {
           Overall: {formatSeries(headToHead.record, username, opponentUsername)}
         </Typography>
       </Box>
-    </Paper>
+    </ConsolePanel>
   )
 }

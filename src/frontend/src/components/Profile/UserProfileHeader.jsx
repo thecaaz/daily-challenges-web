@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, LinearProgress, Paper, Typography } from '@mui/material'
+import { Box, LinearProgress, Typography } from '@mui/material'
 import WhatshotIcon from '@mui/icons-material/Whatshot'
 import BoltIcon from '@mui/icons-material/Bolt'
 import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
@@ -11,7 +11,7 @@ import OptionalUserLink from '../ui/OptionalUserLink'
 import StatCard from '../dashboard/StatCard'
 import FriendButton from './FriendButton'
 import LevelAvatar from './LevelAvatar'
-import { surfaceRadius } from '../../styles/tokens'
+import ConsolePanel from '../ui/ConsolePanel'
 
 const heroSx = {
   display: 'flex',
@@ -20,7 +20,6 @@ const heroSx = {
   gap: { xs: 2, sm: 3 },
   p: { xs: 2, sm: 3 },
   mb: 1.5,
-  borderRadius: surfaceRadius.card,
   '& header': { mb: 1.5 },
 }
 
@@ -38,17 +37,18 @@ export default function UserProfileHeader({ profile }) {
 
   return (
     <Box component="section" aria-label="Profile" sx={{ mb: 2.5 }}>
-      <Paper elevation={0} sx={heroSx}>
+      <ConsolePanel sx={heroSx}>
         <LevelAvatar userId={userId} username={username} level={progress.level} percent={progress.percent} />
         <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
           <PageHeader
+            documentTitle={username}
             eyebrow="Player profile"
             title={<OptionalUserLink userId={userId}>{username}</OptionalUserLink>}
             actions={userId && <FriendButton targetUserId={userId} />}
           />
           <XpProgress progress={progress} />
         </Box>
-      </Paper>
+      </ConsolePanel>
       <ProfileStats profile={profile} level={progress.level} />
     </Box>
   )

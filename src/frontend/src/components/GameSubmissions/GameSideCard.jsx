@@ -1,10 +1,11 @@
 import React from 'react'
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import GamePlate from '../ui/GamePlate'
 import AppButton from '../ui/AppButton'
 import { ResetPill, RulePill } from '../ui/GameCard/GamePills'
 import { surfaceRadius } from '../../styles/tokens'
+import ConsolePanel from '../ui/ConsolePanel'
 
 const titleSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 700, fontSize: 21, lineHeight: 1.2 }
 
@@ -14,7 +15,7 @@ const titleSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 70
  */
 export default function GameSideCard({ game, links }) {
   return (
-    <Paper elevation={0} component="aside" aria-label={`About ${game.name}`} sx={{ borderRadius: surfaceRadius.card, p: { xs: 1.5, sm: 2 }, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+    <ConsolePanel component="aside" aria-label={`About ${game.name}`} sx={{ p: { xs: 1.5, sm: 2 }, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <GamePlate game={game} width="100%" height={96} radius={surfaceRadius.tile} padding={1.5} />
       <Typography component="h2" sx={titleSx}>
         <Box component={Link} to={`/games/${game.id}`} sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{game.name}</Box>
@@ -26,7 +27,7 @@ export default function GameSideCard({ game, links }) {
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         {links}
       </Box>
-    </Paper>
+    </ConsolePanel>
   )
 }
 

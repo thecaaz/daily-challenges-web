@@ -72,7 +72,7 @@ export default function Play() {
 
   return (
     <Box>
-      <PageHeader eyebrow="Play" title={game.name} actions={url && controls} />
+      <PageHeader documentTitle={`Play ${game.name}`} eyebrow="Play" title={game.name} actions={url && controls} />
 
       {hasCaptureFailed && (
         <Alert severity="warning" sx={{ mb: 2 }}>Automatic capture failed ({captureError}). Enter the score and add a screenshot manually.</Alert>

@@ -27,6 +27,8 @@ vi.mock('../hooks/useFavorite', () => ({
 }))
 
 import Dashboard from '../pages/Dashboard'
+// The page loads its console lazily; importing it here keeps the first test from waiting for the compile.
+import '../components/missionControl/MissionConsole'
 
 const HOUR_MS = 60 * 60 * 1000
 

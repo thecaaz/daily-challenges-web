@@ -1,17 +1,18 @@
 import React, { useRef } from 'react'
-import { Box, Paper, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import AppButton from '../components/ui/AppButton'
 import PageHeader from '../components/ui/PageHeader'
 import { useScoreCapture } from '../hooks/useScoreCapture'
 import useObjectUrl from '../hooks/useObjectUrl'
 import getTokens, { surfaceRadius } from '../styles/tokens'
+import ConsolePanel from '../components/ui/ConsolePanel'
 
 const GAME_URL = 'https://timeguessr.com/roundonedaily'
 const FRAME_HEIGHT = 800
 const PREVIEW_MAX_WIDTH = 480
 
 const stageSx = { height: FRAME_HEIGHT, maxHeight: '80vh', overflow: 'hidden', borderRadius: surfaceRadius.tile, border: '1.5px solid', borderColor: 'divider' }
-const outputSx = { borderRadius: surfaceRadius.card, p: 2, mt: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }
+const outputSx = { p: 2, mt: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }
 const scoreSx = { m: 0, p: 1.5, whiteSpace: 'pre-wrap', borderRadius: surfaceRadius.item, bgcolor: theme => getTokens(theme.palette.mode).codeBackground, fontSize: 13 }
 const previewSx = { display: 'block', maxWidth: `min(100%, ${PREVIEW_MAX_WIDTH}px)`, border: '1px solid', borderColor: 'divider', borderRadius: surfaceRadius.item, p: 0.5 }
 
@@ -33,11 +34,11 @@ export default function TimeguessrDebug() {
         <iframe ref={iframeRef} src={GAME_URL} style={{ width: '100%', height: '100%', border: 0 }} title="Timeguessr" />
       </Box>
       {hasOutput && (
-        <Paper elevation={0} sx={outputSx}>
+        <ConsolePanel sx={outputSx}>
           {captureError && <Typography color="error">Capture failed: {captureError}</Typography>}
           {score && <Box component="pre" sx={scoreSx}>{score}</Box>}
           {previewUrl && <Box component="img" src={previewUrl} alt="capture preview" sx={previewSx} />}
-        </Paper>
+        </ConsolePanel>
       )}
     </Box>
   )

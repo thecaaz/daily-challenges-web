@@ -1,5 +1,5 @@
 import React from 'react'
-import { Box, Chip, Paper, Tooltip, Typography } from '@mui/material'
+import { Box, Chip, Tooltip, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
 import AppButton from './ui/AppButton'
 import PlayButton from './ui/PlayButton'
@@ -10,6 +10,7 @@ import Countdown from './Countdown'
 import useAdapter from '../hooks/useAdapter'
 import parseUtcDate from '../utils/parseUtcDate'
 import { surfaceRadius } from '../styles/tokens'
+import ConsolePanel from './ui/ConsolePanel'
 
 const FALLBACK_DESCRIPTION = 'Compete on daily challenges — climb the leaderboard!'
 const MAX_DESCRIPTION_LENGTH = 300
@@ -20,7 +21,6 @@ const headerSx = {
   gap: { xs: 1.5, sm: 2.5 },
   alignItems: 'center',
   p: { xs: 1.5, sm: 2 },
-  borderRadius: surfaceRadius.card,
 }
 const descriptionSx = { color: 'text.secondary', whiteSpace: 'pre-line', overflowWrap: 'anywhere', maxWidth: '75ch' }
 const truncatedDescriptionSx = { ...descriptionSx, cursor: 'help' }
@@ -50,7 +50,7 @@ export default function GameHeader({ game, onExpire }) {
   if (!game) return null
 
   return (
-    <Paper elevation={0} component="section" aria-label={`About ${game.name}`} sx={headerSx}>
+    <ConsolePanel component="section" aria-label={`About ${game.name}`} sx={headerSx}>
       <GamePlate game={game} width={{ xs: '100%', sm: 220 }} height={{ xs: 88, sm: 104 }} radius={surfaceRadius.tile} padding={1.5} alt={game.name} />
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25, minWidth: 0 }}>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
@@ -63,7 +63,7 @@ export default function GameHeader({ game, onExpire }) {
         <GameDescription description={game.description} />
         <GameLinks game={game} adapter={adapter} />
       </Box>
-    </Paper>
+    </ConsolePanel>
   )
 }
 

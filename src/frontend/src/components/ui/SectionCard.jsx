@@ -5,8 +5,9 @@ import { monoFont } from '../../styles/tokens'
 
 const headerSx = theme => ({
   display: 'flex',
-  alignItems: 'baseline',
+  alignItems: 'center',
   justifyContent: 'space-between',
+  flexWrap: 'wrap',
   gap: 1,
   m: { xs: '-12px -10px 10px', sm: '-14px -14px 12px' },
   px: { xs: 1.25, sm: 1.75 },

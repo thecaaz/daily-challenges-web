@@ -25,10 +25,10 @@ const linkSx = {
   borderColor: 'divider',
   '&:last-of-type': { borderRight: 0 },
   '&:hover': { bgcolor: 'action.hover', color: 'text.primary' },
-  '&[aria-current="page"]': { color: 'background.default', bgcolor: 'secondary.main' },
+  '&[aria-current="page"]': { color: 'secondary.contrastText', bgcolor: 'secondary.main' },
 }
 
-const adminTagSx = { fontSize: 9, px: 0.75, py: 0.1, border: '1px solid currentColor', borderRadius: 999 }
+const adminTagSx = { fontSize: 9, px: 0.75, py: 0.1, border: '1px solid currentColor', borderRadius: '2px' }
 
 export default function MainNav({ user }) {
   const { pathname } = useLocation()

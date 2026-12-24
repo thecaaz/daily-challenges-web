@@ -21,7 +21,7 @@ const badgeSx = {
 }
 
 const unlockedSx = theme => ({ borderColor: 'transparent', bgcolor: alpha(theme.palette.primary.main, 0.1) })
-const lockedSx = { borderColor: 'divider', borderStyle: 'dashed', opacity: 0.55 }
+const lockedSx = { borderColor: 'divider', borderStyle: 'dashed' }
 
 const iconCircleSx = isUnlocked => theme => ({
   width: 40,
@@ -45,7 +45,7 @@ export default function AchievementBadge({ achievement }) {
         <Box sx={iconCircleSx(isUnlocked)}>
           {isUnlocked ? (achievementIcon(iconKey) || <EmojiEventsIcon />) : <LockIcon />}
         </Box>
-        <Typography variant="caption" align="center" sx={{ fontSize: '0.68rem', fontWeight: 600, lineHeight: 1.2, wordBreak: 'break-word', color: 'text.primary' }}>
+        <Typography variant="caption" align="center" sx={{ fontSize: '0.68rem', fontWeight: 600, lineHeight: 1.2, wordBreak: 'break-word', color: isUnlocked ? 'text.primary' : 'text.secondary' }}>
           {name}
         </Typography>
       </Box>

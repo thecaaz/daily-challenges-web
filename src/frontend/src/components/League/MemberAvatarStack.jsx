@@ -7,7 +7,7 @@ const AVATAR_SIZE = 32
 
 const stackedSx = {
   display: 'flex',
-  '& > *': { position: 'relative', borderRadius: '50%', boxShadow: theme => `0 0 0 2px ${theme.palette.background.paper}` },
+  '& > *': { position: 'relative', borderRadius: '8px', boxShadow: theme => `0 0 0 2px ${theme.palette.background.paper}` },
   '& > * + *': { ml: -0.75 },
 }
 

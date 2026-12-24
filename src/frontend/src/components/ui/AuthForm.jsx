@@ -1,16 +1,16 @@
 import React from 'react'
 import { Link as RouterLink } from 'react-router-dom'
-import { Box, Paper, Stack, TextField, Typography } from '@mui/material'
+import { Box, Stack, TextField, Typography } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import AppButton from './AppButton'
 import AuthHeading from './AuthHeading'
 import useCredentialsForm from '../../hooks/useCredentialsForm'
-import { surfaceRadius } from '../../styles/tokens'
+import ConsolePanel from './ConsolePanel'
 
 const DEFAULT_SUBMIT_LABELS = { idle: 'Submit', loading: 'Submitting…' }
 
 const pageSx = { display: 'flex', justifyContent: 'center', pt: { xs: 2, sm: 6 } }
-const cardSx = { p: { xs: 3, sm: 5 }, width: '100%', maxWidth: 440, borderRadius: surfaceRadius.card }
+const cardSx = { p: { xs: 3, sm: 5 }, width: '100%', maxWidth: 440 }
 
 /**
  * Login/Register form layout. `credentials` sets the validator and field
@@ -27,7 +27,7 @@ export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS
 
   return (
     <Box sx={pageSx}>
-      <Paper elevation={0} sx={cardSx}>
+      <ConsolePanel sx={cardSx}>
         <AuthHeading {...heading} />
 
         <Box component="form" onSubmit={handleSubmit}>
@@ -69,7 +69,7 @@ export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS
         </Box>
 
         {alternative && <AlternativeLink {...alternative} />}
-      </Paper>
+      </ConsolePanel>
     </Box>
   )
 }

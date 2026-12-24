@@ -1,6 +1,6 @@
 import React from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import { Typography, Box, Paper } from '@mui/material'
+import { Typography, Box } from '@mui/material'
 import AppButton from '../components/ui/AppButton'
 import PageHeader from '../components/ui/PageHeader'
 import PanZoomImage from '../components/ui/PanZoomImage'
@@ -15,7 +15,7 @@ import { dashboardLayoutSx, sideColumnSx } from '../components/dashboard/dashboa
 import useSubmission from '../hooks/useSubmission'
 import imageUrl from '../utils/imageUrl'
 import goBackOrRoute from '../utils/navigation'
-import { surfaceRadius } from '../styles/tokens'
+import ConsolePanel from '../components/ui/ConsolePanel'
 
 const SCREENSHOT_HEIGHT = { xs: 360, md: 600 }
 
@@ -43,16 +43,17 @@ export default function SubmissionDetail() {
   return (
     <Box>
       <PageHeader
+        documentTitle={`${submission.username ?? 'Anonymous'}'s submission`}
         eyebrow={submission.scoringDay ? `Submission · Day ${submission.scoringDay}` : 'Submission'}
         title={<SubmitterTitle submission={submission} />}
         actions={<AppButton onClick={goBack} variant="outlined">Back</AppButton>}
       />
       <Box sx={dashboardLayoutSx}>
-        <Paper elevation={0} sx={{ borderRadius: surfaceRadius.card, p: { xs: 1.5, sm: 2 }, minWidth: 0 }}>
+        <ConsolePanel sx={{ p: { xs: 1.5, sm: 2 } }}>
           {submission.screenshotUrl
             ? <PanZoomImage src={imageUrl(submission.screenshotUrl)} alt="screenshot" height={SCREENSHOT_HEIGHT} />
             : <NoScreenshot text={missingScreenshotText} height={SCREENSHOT_HEIGHT} />}
-        </Paper>
+        </ConsolePanel>
         <Box sx={sideColumnSx}>
           <SubmissionResultCard submission={submission} masked={masked} />
         </Box>

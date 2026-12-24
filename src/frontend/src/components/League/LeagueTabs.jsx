@@ -1,29 +1,19 @@
 import React from 'react'
-import { Box, Paper, Tab, Tabs } from '@mui/material'
-import { alpha } from '@mui/material/styles'
+import { Box, Tab, Tabs } from '@mui/material'
+import ConsolePanel from '../ui/ConsolePanel'
 import MemberAvatarStack from './MemberAvatarStack'
-import { surfaceRadius } from '../../styles/tokens'
 
-const hiddenIndicator = { indicator: { sx: { display: 'none' } } }
-
-const tabSx = {
-  minHeight: 38,
-  minWidth: 0,
-  px: 2,
-  py: 0.75,
-  borderRadius: 999,
-  '&.Mui-selected': { color: 'text.primary', bgcolor: theme => alpha(theme.palette.primary.main, 0.14) },
-}
+const tabSx = { minHeight: 44, minWidth: 0, px: { xs: 1.25, sm: 2 } }
 
 /**
- * The league's sections as pill tabs inside a card, with the members'
+ * The league's sections as tabs on a console panel, with the members'
  * avatars on the right; `children` are the tab panels.
  */
 export default function LeagueTabs({ tab, onChange, tabLabels, members, currentUserId, children }) {
   return (
-    <Paper elevation={0} sx={{ borderRadius: surfaceRadius.card, p: { xs: 1.25, sm: 2 } }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, borderBottom: '1px solid', borderColor: 'divider', pb: 1.25 }}>
-        <Tabs value={tab} onChange={(_, selectedTab) => onChange(selectedTab)} variant="scrollable" scrollButtons="auto" slotProps={hiddenIndicator} sx={{ minHeight: 0, minWidth: 0, flex: '1 1 auto' }}>
+    <ConsolePanel sx={{ p: { xs: 1.25, sm: 2 } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Tabs value={tab} onChange={(_, selectedTab) => onChange(selectedTab)} variant="scrollable" scrollButtons="auto" sx={{ minHeight: 0, minWidth: 0, flex: '1 1 auto' }}>
           {tabLabels.map(label => <Tab key={label} label={label} sx={tabSx} />)}
         </Tabs>
         <Box sx={{ display: { xs: 'none', md: 'block' } }}>
@@ -31,7 +21,7 @@ export default function LeagueTabs({ tab, onChange, tabLabels, members, currentU
         </Box>
       </Box>
       {children}
-    </Paper>
+    </ConsolePanel>
   )
 }
 

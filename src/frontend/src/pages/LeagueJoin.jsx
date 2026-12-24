@@ -1,13 +1,13 @@
 import React from 'react'
-import { Box, Paper, Typography, CircularProgress, Button } from '@mui/material'
+import { Box, Typography, CircularProgress, Button } from '@mui/material'
 import LinkOffIcon from '@mui/icons-material/LinkOff'
 import { useParams, useNavigate } from 'react-router-dom'
 import useJoinLeague from '../hooks/useJoinLeague'
 import PageHeader from '../components/ui/PageHeader'
 import { cardHeadingSx, iconTileSx } from '../components/Friends/socialStyles'
-import { surfaceRadius } from '../styles/tokens'
+import ConsolePanel from '../components/ui/ConsolePanel'
 
-const statusCardSx = { maxWidth: 480, p: { xs: 3, sm: 4 }, borderRadius: surfaceRadius.card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, textAlign: 'center' }
+const statusCardSx = { maxWidth: 480, p: { xs: 3, sm: 4 }, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, textAlign: 'center' }
 
 export default function LeagueJoin() {
   const { token } = useParams()
@@ -17,9 +17,9 @@ export default function LeagueJoin() {
   return (
     <Box>
       <PageHeader eyebrow="Leagues" title="Join a league" />
-      <Paper elevation={0} sx={statusCardSx}>
+      <ConsolePanel sx={statusCardSx}>
         {hasFailed ? <JoinFailed onBack={() => navigate('/leagues')} /> : <Joining />}
-      </Paper>
+      </ConsolePanel>
     </Box>
   )
 }

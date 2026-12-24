@@ -14,7 +14,7 @@ const levelBadgeSx = {
   bottom: -6,
   transform: 'translateX(-50%)',
   px: 1,
-  borderRadius: 999,
+  borderRadius: '2px',
   fontFamily: HEADING_FONT,
   fontWeight: 800,
   fontSize: 13,
@@ -36,7 +36,7 @@ export default function LevelAvatar({ userId, username, level, percent }) {
         <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={radius} fill="none" strokeWidth={RING_STROKE} stroke={theme.palette.divider} />
         <circle cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={radius} fill="none" strokeWidth={RING_STROKE} strokeLinecap="round" stroke={theme.palette.primary.main} pathLength="100" strokeDasharray={`${percent} 100`} />
       </svg>
-      <PlayerAvatar userId={userId} username={username} size={AVATAR_SIZE} />
+      <PlayerAvatar userId={userId} username={username} size={AVATAR_SIZE} shape="circular" />
       <Box component="span" sx={levelBadgeSx}>Lv {level}</Box>
     </Box>
   )

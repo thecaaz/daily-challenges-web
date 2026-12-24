@@ -44,6 +44,11 @@ export function formatTimeLeft(milliseconds) {
   return hours > 0 ? `${hours}h ${pad(minutes)}m` : `${minutes}m`
 }
 
+/** "8h", or "39m" under an hour, where there is no room for formatTimeLeft. */
+export function formatHoursLeft(milliseconds) {
+  return milliseconds >= MS_PER_HOUR ? `${Math.floor(milliseconds / MS_PER_HOUR)}h` : formatTimeLeft(milliseconds)
+}
+
 /** Local 24-hour clock time, "14:08". */
 export function formatClock(date) {
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`

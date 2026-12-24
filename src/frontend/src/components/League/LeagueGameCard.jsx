@@ -10,6 +10,7 @@ import { surfaceRadius, leaderCrownColor } from '../../styles/tokens'
 import { bigNumberSx, cardHeadingSx } from '../Friends/socialStyles'
 
 const cardSx = {
+  position: 'relative',
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
@@ -21,34 +22,35 @@ const cardSx = {
 
 const leaderCardSx = { borderColor: leaderCrownColor, boxShadow: theme => `inset 0 0 0 1px ${leaderCrownColor(theme)}` }
 
-const actionAreaSx = { flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', gap: 1.5, p: 1.75, borderRadius: 0 }
-
-const stopPropagation = (event) => event.stopPropagation()
+const paddingX = 1.75
+/** Static, with a pseudo-element over the whole card: a click anywhere opens the leaderboard, without nesting the links in a button. */
+const actionAreaSx = { position: 'static', flexGrow: 1, px: paddingX, py: 1.5, borderRadius: 0, '&::after': { content: '""', position: 'absolute', inset: 0 } }
+const aboveActionAreaSx = { position: 'relative', zIndex: 1 }
 
 /**
- * One game in a league's games tab. Clicking the card calls `onSelect(gameId)`;
- * clicking a recent-plays bar calls `onSelect(gameId, isoDate)` to jump to that
- * day's leaderboard.
+ * One game in a league's games tab. Clicking the card calls `onSelect(gameId)`
+ * to open its leaderboard, a recent-plays bar `onSelect(gameId, isoDate)` to
+ * jump to that day's; the name links to the game.
  */
 export default function LeagueGameCard({ summary, onSelect }) {
-  const { gameId, lastPlayedAt, myRank, recentPlays, recentPlayDays } = summary
+  const { gameId, gameName, lastPlayedAt, myRank, recentPlays, recentPlayDays } = summary
   const hasRecentPlays = recentPlays && recentPlays.length > 0
 
   return (
     <Paper elevation={0} sx={[cardSx, myRank === 1 && leaderCardSx]}>
-      <CardActionArea onClick={() => onSelect(gameId)} sx={actionAreaSx}>
-        <GameTitle summary={summary} />
+      <GameTitle summary={summary} />
+      <CardActionArea aria-label={`Open the ${gameName} leaderboard`} onClick={() => onSelect(gameId)} sx={actionAreaSx}>
         <GameStats summary={summary} />
-        {hasRecentPlays && (
-          <Box onClick={stopPropagation}>
-            <RecentPlaysBar
-              recentPlays={recentPlays}
-              recentPlayDays={recentPlayDays}
-              onDayClick={(isoDate) => onSelect(gameId, isoDate)}
-            />
-          </Box>
-        )}
       </CardActionArea>
+      {hasRecentPlays && (
+        <Box sx={{ ...aboveActionAreaSx, px: paddingX, py: 1 }}>
+          <RecentPlaysBar
+            recentPlays={recentPlays}
+            recentPlayDays={recentPlayDays}
+            onDayClick={(isoDate) => onSelect(gameId, isoDate)}
+          />
+        </Box>
+      )}
       <LastPlayed lastPlayedAt={lastPlayedAt} />
     </Paper>
   )
@@ -59,19 +61,18 @@ function GameTitle({ summary }) {
   const playsLabel = `${formatNumber(playCount)} play${playCount !== 1 ? 's' : ''}`
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: paddingX, pt: 1.75, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
       <GamePlate game={{ name: gameName, imageUrl: iconUrl }} width={76} height={36} alt={gameName} />
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
           component={Link}
           to={`/games/${gameId}`}
-          onClick={stopPropagation}
           noWrap
-          sx={{ ...cardHeadingSx, display: 'block', textDecoration: 'none', color: 'inherit', '&:hover': { textDecoration: 'underline' } }}
+          sx={{ ...cardHeadingSx, ...aboveActionAreaSx, display: 'inline-block', maxWidth: '100%', verticalAlign: 'bottom', textDecoration: 'none', color: 'inherit', '&:hover': { textDecoration: 'underline' } }}
         >
           {gameName}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>{playsLabel}</Typography>
+        <Typography variant="caption" component="p" sx={{ color: 'text.secondary' }}>{playsLabel}</Typography>
       </Box>
       <MyRank rank={myRank} />
     </Box>
@@ -96,9 +97,9 @@ function GameStats({ summary }) {
   const hasPlayed = myBestScore != null
 
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1, py: 1, borderTop: '1px solid', borderBottom: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 1 }}>
       <Stat label="My best">
-        {hasPlayed ? myBestScore : <Typography component="span" variant="body2" sx={{ color: 'text.disabled', fontWeight: 600 }}>Not played</Typography>}
+        {hasPlayed ? myBestScore : <Typography component="span" variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>Not played</Typography>}
       </Stat>
       {topScore != null && <Stat label="Top score">{topScore}</Stat>}
     </Box>
@@ -116,7 +117,7 @@ function Stat({ label, children }) {
 
 function LastPlayed({ lastPlayedAt }) {
   return (
-    <Box sx={{ px: 1.75, pb: 1.5 }}>
+    <Box sx={{ px: paddingX, pb: 1.5, mt: 'auto' }}>
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {lastPlayedAt ? `Last played ${timeAgo(lastPlayedAt)}` : 'Not played recently'}
       </Typography>

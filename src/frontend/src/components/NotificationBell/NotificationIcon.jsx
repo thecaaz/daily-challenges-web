@@ -5,13 +5,13 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'
 import PersonAddIcon from '@mui/icons-material/PersonAdd'
 import GroupsIcon from '@mui/icons-material/Groups'
 import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
-import tokens from '../../styles/tokens'
+import tokens, { surfaceRadius } from '../../styles/tokens'
 import { ACHIEVEMENT_TYPE, DAY_WIN_TYPE, isFriendType, isLeagueType } from './notificationTypes'
 
 const iconSx = { fontSize: 18 }
 
 /**
- * A round badge: a gold trophy for a day win, the rank for a placement,
+ * A square badge: a gold trophy for a day win, the rank for a placement,
  * otherwise an icon per type. On an unread (tinted) row the badge is plain surface.
  */
 export default function NotificationIcon({ n, isRead = true }) {
@@ -41,7 +41,7 @@ function badgeSx(isWin, isRead) {
       flexShrink: 0,
       display: 'grid',
       placeItems: 'center',
-      borderRadius: '50%',
+      borderRadius: surfaceRadius.item,
       fontFamily: "'Baloo 2', 'Poppins', sans-serif",
       fontWeight: 800,
       fontSize: 13,

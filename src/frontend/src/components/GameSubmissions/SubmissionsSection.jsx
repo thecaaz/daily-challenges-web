@@ -1,27 +1,21 @@
-import React, { useId } from 'react'
-import { Box, Paper, Typography } from '@mui/material'
-import { surfaceRadius } from '../../styles/tokens'
+import React from 'react'
+import { Box, Typography } from '@mui/material'
+import SectionCard from '../ui/SectionCard'
+import { monoFont } from '../../styles/tokens'
 
-const sectionSx = { borderRadius: surfaceRadius.card, p: { xs: '14px 10px 12px', sm: '18px 16px 16px' } }
-const headerSx = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, flexWrap: 'wrap', px: 0.5, pb: 1.5 }
-const titleSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 700, fontSize: 21, lineHeight: 1.2 }
+const actionSx = { display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }
+const daySx = { fontFamily: monoFont, fontSize: 12, color: 'text.secondary' }
 
-/** The card around a game's submissions: its title with the shown day, the `toolbar` and the list. */
+/** The panel around a game's submissions: its title, the shown day, the `toolbar` and the list. */
 export default function SubmissionsSection({ selectedDate, currentScoringDay, toolbar, children }) {
-  const titleId = useId()
-
-  return (
-    <Paper elevation={0} component="section" aria-labelledby={titleId} sx={sectionSx}>
-      <Box sx={headerSx}>
-        <Box>
-          <Typography id={titleId} component="h2" sx={titleSx}>Submissions</Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>{describeDay(selectedDate, currentScoringDay)}</Typography>
-        </Box>
-        {toolbar}
-      </Box>
-      {children}
-    </Paper>
+  const dayAndToolbar = (
+    <Box sx={actionSx}>
+      <Typography component="span" sx={daySx}>{describeDay(selectedDate, currentScoringDay)}</Typography>
+      {toolbar}
+    </Box>
   )
+
+  return <SectionCard title="Submissions" action={dayAndToolbar} isList={false} sx={{ height: 'auto' }}>{children}</SectionCard>
 }
 
 function describeDay(selectedDate, currentScoringDay) {

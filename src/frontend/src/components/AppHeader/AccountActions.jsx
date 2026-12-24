@@ -61,7 +61,7 @@ export default function AccountActions({ user }) {
         </IconButton>
       </Tooltip>
       <NotificationBell />
-      <Box component={Link} to={`/users/${user.id}`} sx={profileLinkSx}>
+      <Box component={Link} to={`/users/${user.id}`} aria-label={`${user.username}, your profile`} sx={profileLinkSx}>
         <PlayerAvatar userId={user.id} username={user.username} size={32} shape="rounded" />
         <Typography variant="body2" sx={{ fontFamily: monoFont, fontSize: 13, display: { xs: 'none', xl: 'block' } }}>
           {user.username}

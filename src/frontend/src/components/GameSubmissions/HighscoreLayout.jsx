@@ -18,7 +18,7 @@ import { dashboardColumnSx, dashboardLayoutSx, sideColumnSx } from '../dashboard
 export default function HighscoreLayout({ game, page, results, notice }) {
   return (
     <Box>
-      <PageHeader eyebrow={game.name} title={page.title} subtitle={page.subtitle} actions={game.url && <PlayButton game={game} />} />
+      <PageHeader documentTitle={`${page.title} in ${game.name}`} eyebrow={game.name} title={page.title} subtitle={page.subtitle} actions={game.url && <PlayButton game={game} />} />
       <Box sx={dashboardLayoutSx}>
         <Box sx={dashboardColumnSx}>
           {notice}

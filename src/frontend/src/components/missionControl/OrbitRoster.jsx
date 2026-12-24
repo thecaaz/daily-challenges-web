@@ -3,7 +3,7 @@ import { Box, ButtonBase } from '@mui/material'
 import FlagIcon from '@mui/icons-material/Flag'
 import { useTheme } from '@mui/material/styles'
 import { gameAccentColor } from '../../styles/tokens'
-import { formatTimeLeft } from '../../utils/scoringWindow'
+import { formatHoursLeft } from '../../utils/scoringWindow'
 import { monoSmallSx } from './missionStyles'
 
 const listSx = { display: { xs: 'grid', sm: 'none' }, gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 0.75, listStyle: 'none', m: 0, mb: 1.5, p: 0 }
@@ -26,7 +26,7 @@ export default function OrbitRoster({ missionGames, selection }) {
               <Box component="span" sx={nameSx}>{entry.game.name}</Box>
               {entry.isLanded
                 ? <FlagIcon role="img" aria-label="landed" sx={{ fontSize: 16, color: 'success.main' }} />
-                : <Box component="small" sx={monoSmallSx}>{formatTimeLeft(entry.msLeft)}</Box>}
+                : <Box component="small" sx={monoSmallSx}>{formatHoursLeft(entry.msLeft)}</Box>}
             </ButtonBase>
           </li>
         )

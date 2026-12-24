@@ -16,12 +16,13 @@ function initialsOfGame(name) {
  */
 export default function GameMonogram({ gameId, name }) {
   const theme = useTheme()
-  const color = gameAccentColor(gameId, theme.palette.mode)
+  const accent = gameAccentColor(gameId, theme.palette.mode)
+  const readableAccent = `color-mix(in srgb, ${accent} 55%, ${theme.palette.text.primary})`
 
   return (
     <Box
       aria-hidden="true"
-      sx={{ width: SIZE, height: SIZE, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: surfaceRadius.item, color, bgcolor: alpha(color, 0.16), fontFamily: HEADING_FONT, fontWeight: 800, fontSize: 17 }}
+      sx={{ width: SIZE, height: SIZE, flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: surfaceRadius.item, color: readableAccent, bgcolor: alpha(accent, 0.16), fontFamily: HEADING_FONT, fontWeight: 800, fontSize: 17 }}
     >
       {initialsOfGame(name)}
     </Box>

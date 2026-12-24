@@ -29,7 +29,7 @@ const changelogSx = theme => ({
   '& pre': {
     backgroundColor: tokens(theme.palette.mode).codeBackground,
     padding: theme.spacing(1),
-    borderRadius: '12px',
+    borderRadius: '4px',
     overflow: 'auto',
     fontFamily: 'monospace',
     fontSize: '0.9rem',

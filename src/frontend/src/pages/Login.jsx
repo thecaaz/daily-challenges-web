@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useSnackbar } from '../contexts/SnackbarContext'
+import useDocumentTitle from '../hooks/useDocumentTitle'
 import AuthForm from '../components/ui/AuthForm'
 import { LOGIN_CREDENTIALS } from '../utils/credentialRules'
 import { getApiErrorMessage } from '../utils/apiError'
@@ -12,6 +13,7 @@ export default function Login() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const redirect = getSafeRedirect(searchParams.get('redirect'), '/')
+  useDocumentTitle('Log in')
 
   const handleSubmit = async (username, password) => {
     try {

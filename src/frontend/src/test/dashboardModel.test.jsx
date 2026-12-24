@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildDayTable, describeStanding } from '../utils/dayTable'
-import { formatTimeLeft, fractionOfWindow, scoringWindowOf, soonestResetFirst } from '../utils/scoringWindow'
+import { formatHoursLeft, formatTimeLeft, fractionOfWindow, scoringWindowOf, soonestResetFirst } from '../utils/scoringWindow'
 import { buildMissionGames, defaultTargetOf, describeRule, landedOf, otherPendingOf, pendingFavoritesOf } from '../utils/missionGames'
 import { ORBIT, PLANET_RADIUS, assignOrbits, planetRadius, pointAt, trailPath } from '../utils/orbitGeometry'
 import { overlapArea, placeLabels } from '../utils/orbitLabels'
@@ -76,6 +76,8 @@ describe('scoring window timing', () => {
     expect(fractionOfWindow(window, new Date())).toBeCloseTo(0.75, 2)
     expect(formatTimeLeft(2 * HOUR_MS + 5 * 60 * 1000)).toBe('2h 05m')
     expect(formatTimeLeft(59 * 60 * 1000)).toBe('59m')
+    expect(formatHoursLeft(2.9 * HOUR_MS)).toBe('2h')
+    expect(formatHoursLeft(59 * 60 * 1000)).toBe('59m')
     expect(scoringWindowOf({})).toBeNull()
   })
 

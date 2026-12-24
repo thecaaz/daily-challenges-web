@@ -9,7 +9,7 @@ export default function LeagueHeader({ league, children }) {
     <PageHeader
       eyebrow="League"
       title={league.name}
-      subtitle={`${memberCount} members · Owner: ${league.ownerUsername}`}
+      subtitle={`${memberCount} ${memberCount === 1 ? 'member' : 'members'} · Owner: ${league.ownerUsername}`}
       actions={children}
     />
   )

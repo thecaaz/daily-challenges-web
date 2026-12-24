@@ -1,5 +1,6 @@
 import React from 'react'
 import { Box, Typography } from '@mui/material'
+import useDocumentTitle from '../../hooks/useDocumentTitle'
 
 const titleSx = {
   fontFamily: "'Baloo 2', 'Poppins', sans-serif",
@@ -13,9 +14,12 @@ const titleSx = {
 /**
  * The top of a page: a small uppercase `eyebrow` (e.g. a date or a section
  * name), the page title as its h1, an optional `subtitle` line, and
- * `actions` aligned to the right (they wrap below on phones).
+ * `actions` aligned to the right (they wrap below on phones). The browser
+ * tab is named `documentTitle`, by default the title.
  */
-export default function PageHeader({ eyebrow, title, subtitle, actions }) {
+export default function PageHeader({ eyebrow, title, documentTitle = title, subtitle, actions }) {
+  useDocumentTitle(documentTitle)
+
   return (
     <Box component="header" sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', mb: 2.5 }}>
       <Box sx={{ minWidth: 0 }}>

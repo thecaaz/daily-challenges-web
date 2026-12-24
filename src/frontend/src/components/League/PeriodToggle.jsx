@@ -6,11 +6,11 @@ const PERIOD_DAY_OPTIONS = [7, 14, 30]
 const segmentedSx = {
   p: 0.5,
   gap: 0.5,
-  borderRadius: 999,
+  borderRadius: '4px',
   bgcolor: 'action.hover',
   '& .MuiToggleButtonGroup-grouped': {
     border: 0,
-    borderRadius: '999px !important',
+    borderRadius: '2px !important',
     m: 0,
     px: 1.5,
     py: 0.25,
@@ -21,7 +21,7 @@ const segmentedSx = {
   '& .MuiToggleButtonGroup-grouped.Mui-selected': { color: 'text.primary', bgcolor: 'background.paper', boxShadow: theme => `0 1px 3px ${theme.palette.divider}` },
 }
 
-/** A pill-shaped segmented control for the 7/14/30-day period of the league's games. */
+/** A segmented control for the 7/14/30-day period of the league's games. */
 export default function PeriodToggle({ days, onChange }) {
   const handleChange = (_, selectedDays) => {
     if (selectedDays != null) onChange(selectedDays)
