@@ -1,3 +1,21 @@
+## [1.33.0](https://github.com/thecaaz/daily-challenges-web/compare/v1.32.0...v1.33.0) (2026-12-25)
+
+### Features
+
+* **app:** Mission Control icon, install data and link preview ([3dc1ff3](https://github.com/thecaaz/daily-challenges-web/commit/3dc1ff306a66dfcdea930bcec991e9feb1016346))
+* **dashboard:** head-to-head, a readable orbit map and a complete mission day ([8bcfa59](https://github.com/thecaaz/daily-challenges-web/commit/8bcfa59bb5b34d5d3a532698aed4783d84cd79f6))
+* **dashboard:** social dial home page ([4e884cf](https://github.com/thecaaz/daily-challenges-web/commit/4e884cf80f68268e009d2c0fb9dca2162f02177d))
+* Mission Control design ([3f25d2b](https://github.com/thecaaz/daily-challenges-web/commit/3f25d2b1c72297ee82c7def97245b3035ca50ec8))
+* **player:** show the favorites player's flight path and a debrief ([f8633d4](https://github.com/thecaaz/daily-challenges-web/commit/f8633d4fa4e71206844d07ffc724abd437e1ded4))
+* Refined design on every page ([515f333](https://github.com/thecaaz/daily-challenges-web/commit/515f33397d3fa431f3acfd5a350cfc343acb21c2))
+* Refined theme and app shell for the whole app ([39d4ab9](https://github.com/thecaaz/daily-challenges-web/commit/39d4ab9508dfb46671c7669fb8f51940a9142448))
+* **ui:** one console look on every page, and accessibility fixes ([fd3f2a5](https://github.com/thecaaz/daily-challenges-web/commit/fd3f2a5ee434cbed01bf42e9ab6dd2add7a70d67))
+
+### Bug Fixes
+
+* **dashboard:** do not list the same games twice in a row on phones ([74bbd0f](https://github.com/thecaaz/daily-challenges-web/commit/74bbd0fe15204559179b2d1f2e47814947567004))
+* **frontend:** send the web app manifest with its proper type ([85ed6ab](https://github.com/thecaaz/daily-challenges-web/commit/85ed6ab849ec5a6e3134b39865c57d95616071e9))
+
 ## [1.32.0](https://github.com/thecaaz/daily-challenges-web/compare/v1.31.1...v1.32.0) (2026-12-04)
 
 ### Features
