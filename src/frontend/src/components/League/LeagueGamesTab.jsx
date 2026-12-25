@@ -1,12 +1,12 @@
 import React from 'react'
-import {
-  Box, Typography, Button, Alert, Grid, Skeleton, CircularProgress,
-  ToggleButtonGroup, ToggleButton,
-} from '@mui/material'
+import { Box, Typography, Button, Alert, Skeleton, CircularProgress } from '@mui/material'
 import LeagueGameCard from './LeagueGameCard'
+import PeriodToggle from './PeriodToggle'
+import { cardGridSx } from '../Friends/socialStyles'
+import { surfaceRadius } from '../../styles/tokens'
 
-const PERIOD_DAY_OPTIONS = [7, 14, 30]
 const SKELETON_CARD_COUNT = 3
+const gameGridSx = cardGridSx(250)
 
 function playedGamesLabel(totalCount) {
   if (totalCount <= 0) return ''
@@ -21,27 +21,13 @@ export default function LeagueGamesTab({ summaries, onSelectGame }) {
   return (
     <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>
           {playedGamesLabel(summaries.totalCount)}
         </Typography>
         <PeriodToggle days={summaries.days} onChange={summaries.setDays} />
       </Box>
       <GameSummaries summaries={summaries} onSelectGame={onSelectGame} />
     </>
-  )
-}
-
-function PeriodToggle({ days, onChange }) {
-  const handleChange = (_, selectedDays) => {
-    if (selectedDays != null) onChange(selectedDays)
-  }
-
-  return (
-    <ToggleButtonGroup size="small" value={days} exclusive onChange={handleChange}>
-      {PERIOD_DAY_OPTIONS.map(option => (
-        <ToggleButton key={option} value={option}>{option}d</ToggleButton>
-      ))}
-    </ToggleButtonGroup>
   )
 }
 
@@ -64,13 +50,9 @@ function GameSummaries({ summaries, onSelectGame }) {
 
   return (
     <>
-      <Grid container spacing={2}>
-        {items.map(summary => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={summary.gameId}>
-            <LeagueGameCard summary={summary} onSelect={onSelectGame} />
-          </Grid>
-        ))}
-      </Grid>
+      <Box sx={gameGridSx}>
+        {items.map(summary => <LeagueGameCard key={summary.gameId} summary={summary} onSelect={onSelectGame} />)}
+      </Box>
       {error && (
         <Alert
           severity="error"
@@ -82,7 +64,7 @@ function GameSummaries({ summaries, onSelectGame }) {
       )}
       {hasMoreGames && (
         <Box sx={{ textAlign: 'center', mt: 2 }}>
-          <Button onClick={loadMore} disabled={loading}>
+          <Button variant="outlined" onClick={loadMore} disabled={loading}>
             {loading ? <CircularProgress size={20} /> : 'Load more'}
           </Button>
         </Box>
@@ -93,12 +75,10 @@ function GameSummaries({ summaries, onSelectGame }) {
 
 function GameCardSkeletons() {
   return (
-    <Grid container spacing={2}>
+    <Box sx={gameGridSx}>
       {Array.from({ length: SKELETON_CARD_COUNT }, (_, index) => (
-        <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
-          <Skeleton variant="rounded" height={200} />
-        </Grid>
+        <Skeleton key={index} variant="rounded" height={200} sx={{ borderRadius: surfaceRadius.tile }} />
       ))}
-    </Grid>
+    </Box>
   )
 }

@@ -93,8 +93,8 @@ describe('SubmissionDetail page', () => {
     renderSubmission(5)
 
     expect(await screen.findByRole('link', { name: 'player5' })).toHaveAttribute('href', '/users/105')
-    expect(screen.getByText(new RegExp(`Score: ${(1234).toLocaleString()}`))).toBeInTheDocument()
-    expect(screen.getByText('#2')).toBeInTheDocument()
+    expect(screen.getByText((1234).toLocaleString())).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rank 2' })).toBeInTheDocument()
     expect(screen.getByText('No screenshot attached.')).toBeInTheDocument()
   })
 

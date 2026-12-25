@@ -7,6 +7,14 @@ on:
         description: 'Branch to build and push'
         required: true
         default: 'dev'
+      tag:
+        description: 'Image tag: dev for the test stage, dev2 for the second test stage'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - dev2
 
 permissions:
   contents: read
@@ -75,7 +83,7 @@ jobs:
         run: npm test
 
   build-and-push:
-    name: Build and push backend + frontend images (:dev)
+    name: Build and push backend + frontend images (:${{ inputs.tag }})
     needs: [resolve, test-backend, test-frontend]
     runs-on: ubuntu-latest
     steps:
@@ -102,7 +110,7 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            caaz/daily-challenge-web-backend:dev
+            caaz/daily-challenge-web-backend:${{ inputs.tag }}
 
       - name: Build and push frontend
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -112,4 +120,4 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            caaz/daily-challenge-web-frontend:dev
+            caaz/daily-challenge-web-frontend:${{ inputs.tag }}

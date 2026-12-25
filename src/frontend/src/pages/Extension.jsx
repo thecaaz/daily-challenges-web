@@ -1,20 +1,22 @@
 import React from 'react'
-import { Box, Button, Typography, Paper, List, ListItem, ListItemText, Chip } from '@mui/material'
-import ExtensionIcon from '@mui/icons-material/Extension'
-import DownloadIcon from '@mui/icons-material/Download'
+import { Box, Chip, Typography } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import EXTENSION_UPDATES from '../../../extension/updates.json'
 import useExtensionInstalled from '../hooks/useExtensionInstalled'
-
-const DOWNLOAD_URL = '/extension.xpi'
+import PageHeader from '../components/ui/PageHeader'
+import SectionCard from '../components/ui/SectionCard'
+import ExtensionDownloadCard from '../components/Extension/ExtensionDownloadCard'
+import ExtensionSteps from '../components/Extension/ExtensionSteps'
 
 const FEATURES = [
-  'Reads your score automatically from supported game pages',
-  'Captures a screenshot of your result for submission',
-  'Pre-fills the submission form so you only need to confirm',
+  { title: 'Reads your score', text: 'Reads your score automatically from supported game pages' },
+  { title: 'Captures the result', text: 'Captures a screenshot of your result for submission' },
+  { title: 'Fills in the form', text: 'Pre-fills the submission form so you only need to confirm' },
 ]
 
 const SUPPORTED_GAMES = ['TimeGuessr', 'MapTap', 'Cutle', 'BlindCut', 'MotionPath']
+
+const sectionTitleSx = { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 700, fontSize: 21, mt: 3.5, mb: 1.5 }
 
 /**
  * The released version is the one updates.json advertises (bumped only after
@@ -30,64 +32,29 @@ export function releasedVersion(updates) {
 
 const RELEASED_VERSION = releasedVersion(EXTENSION_UPDATES)
 
-function PlainList({ items }) {
-  return (
-    <List dense disablePadding>
-      {items.map(item => (
-        <ListItem disableGutters key={item}>
-          <ListItemText primary={item} />
-        </ListItem>
-      ))}
-    </List>
-  )
-}
-
 export default function Extension() {
   const installed = useExtensionInstalled()
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-        <ExtensionIcon fontSize="large" />
-        <Typography variant="h4" component="h1">Browser Extension</Typography>
-        {installed && (
-          <Chip
-            color="success"
-            icon={<CheckCircleIcon />}
-            label="Extension already installed"
-            sx={{ ml: 2 }}
-          />
-        )}
+      <PageHeader
+        eyebrow="ScoreBridge"
+        title="Browser Extension"
+        subtitle="Submit your scores without typing them."
+        actions={installed && <Chip color="success" icon={<CheckCircleIcon />} label="Extension already installed" />}
+      />
+      <ExtensionDownloadCard releasedVersion={RELEASED_VERSION} />
+
+      <Typography component="h2" sx={sectionTitleSx}>What it does</Typography>
+      <ExtensionSteps steps={FEATURES} />
+
+      <Box sx={{ mt: 3.5 }}>
+        <SectionCard title="Supported games" subtitle={`${SUPPORTED_GAMES.length} games`} isList={false}>
+          <Box component="ul" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, listStyle: 'none', m: 0, px: 0.5, pt: 0.5, pb: 1 }}>
+            {SUPPORTED_GAMES.map(game => <li key={game}><Chip label={game} /></li>)}
+          </Box>
+        </SectionCard>
       </Box>
-
-      <Typography variant="body1" sx={{ mb: 3 }}>
-        The <strong>DailyChallenges ScoreBridge</strong> Firefox extension bridges embedded game pages
-        with the daily-challenges site. It reads your score directly from the game and captures a screenshot
-        of the result, so you can submit without typing your score manually.
-      </Typography>
-
-      <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 'bold', mb: 1 }}>What it does</Typography>
-        <PlainList items={FEATURES} />
-        <Typography variant="subtitle2" sx={{ mt: 1 }}>Supported games</Typography>
-        <PlainList items={SUPPORTED_GAMES} />
-      </Paper>
-
-      <Button
-        variant="contained"
-        size="large"
-        startIcon={<DownloadIcon />}
-        href={DOWNLOAD_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        component="a"
-      >
-        Download for Firefox
-      </Button>
-
-      <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary' }}>
-        {RELEASED_VERSION && <>Version {RELEASED_VERSION} &mdash; </>}Firefox only
-      </Typography>
     </Box>
   )
 }

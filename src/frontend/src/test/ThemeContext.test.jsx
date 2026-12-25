@@ -2,6 +2,7 @@ import React from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, act } from '@testing-library/react'
 import { ThemeProvider, useThemeMode } from '../contexts/ThemeContext'
+import tokens from '../styles/tokens'
 
 function ModeProbe() {
   const { mode, toggleMode } = useThemeMode()
@@ -57,6 +58,18 @@ describe('ThemeProvider', () => {
     expect(screen.getByRole('button')).toHaveTextContent('dark')
     expect(localStorage.getItem('themeMode')).toBe('dark')
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+  })
+
+  it('colours the browser bars like the page', () => {
+    document.head.innerHTML = '<meta name="theme-color" content="#000000" />'
+    localStorage.setItem('themeMode', 'dark')
+    renderProvider()
+    const barColor = () => document.querySelector('meta[name="theme-color"]').content
+    expect(barColor()).toBe(tokens('dark').bg1)
+
+    act(() => screen.getByRole('button').click())
+
+    expect(barColor()).toBe(tokens('light').bg1)
   })
 
   it('falls back to light when storage is unavailable', () => {

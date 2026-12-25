@@ -253,7 +253,7 @@ describe('LeagueDetail leaderboard', () => {
       entries: [{ rank: 1, userId: 2, username: 'boss' }],
     })
     renderPage()
-    fireEvent.click(await screen.findByText('2 plays'))
+    fireEvent.click(await screen.findByRole('button', { name: /^Open the .* leaderboard$/ }))
 
     await waitFor(() => expect(screen.getByText('Hidden')).toBeInTheDocument())
     const call = mockGet.mock.calls.find(c => c[0] === '/leagues/7/leaderboard')

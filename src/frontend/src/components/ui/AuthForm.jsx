@@ -1,18 +1,23 @@
 import React from 'react'
 import { Link as RouterLink } from 'react-router-dom'
-import { Box, Paper, Stack, TextField, Typography } from '@mui/material'
+import { Box, Stack, TextField, Typography } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import AppButton from './AppButton'
+import AuthHeading from './AuthHeading'
 import useCredentialsForm from '../../hooks/useCredentialsForm'
+import ConsolePanel from './ConsolePanel'
 
 const DEFAULT_SUBMIT_LABELS = { idle: 'Submit', loading: 'Submitting…' }
+
+const pageSx = { display: 'flex', justifyContent: 'center', pt: { xs: 2, sm: 6 } }
+const cardSx = { p: { xs: 3, sm: 5 }, width: '100%', maxWidth: 440 }
 
 /**
  * Login/Register form layout. `credentials` sets the validator and field
  * hints/limits (see utils/credentialRules); the username is trimmed before
  * `onSubmit(username, password)`.
  *
- * @param {{ heading: { icon, title, subtitle? }, submitLabels?: { idle, loading },
+ * @param {{ heading: { title, subtitle? }, submitLabels?: { idle, loading },
  *   alternative?: { prefix?, text, to }, credentials: object, onSubmit: Function }} props
  */
 export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS, alternative, credentials, onSubmit }) {
@@ -21,8 +26,8 @@ export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS
   const submitLabel = loading ? submitLabels.loading : submitLabels.idle
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', pt: 6 }}>
-      <Paper elevation={0} sx={{ p: { xs: 3, sm: 5 }, width: '100%', maxWidth: 420 }}>
+    <Box sx={pageSx}>
+      <ConsolePanel sx={cardSx}>
         <AuthHeading {...heading} />
 
         <Box component="form" onSubmit={handleSubmit}>
@@ -55,6 +60,7 @@ export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS
               color="primary"
               size="large"
               disabled={loading}
+              fullWidth
               sx={{ mt: 1 }}
             >
               {submitLabel}
@@ -63,24 +69,14 @@ export default function AuthForm({ heading, submitLabels = DEFAULT_SUBMIT_LABELS
         </Box>
 
         {alternative && <AlternativeLink {...alternative} />}
-      </Paper>
-    </Box>
-  )
-}
-
-function AuthHeading({ icon, title, subtitle }) {
-  return (
-    <Box sx={{ textAlign: 'center', mb: 3 }}>
-      <Typography variant="h1" sx={{ fontSize: '2.8rem', mb: 0.5 }}>{icon}</Typography>
-      <Typography variant="h5" component="h1">{title}</Typography>
-      {subtitle && <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>{subtitle}</Typography>}
+      </ConsolePanel>
     </Box>
   )
 }
 
 function AlternativeLink({ prefix, text, to }) {
   return (
-    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 3, textAlign: 'center' }}>
+    <Typography variant="body2" sx={{ color: 'text.secondary', mt: 3, pt: 2.5, textAlign: 'center', borderTop: '1px solid', borderColor: 'divider' }}>
       {prefix && <span>{prefix} </span>}
       <AccentLink to={to}>{text}</AccentLink>
     </Typography>

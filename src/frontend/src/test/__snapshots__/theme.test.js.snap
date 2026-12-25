@@ -6,7 +6,9 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
     "MuiAlert": {
       "styleOverrides": {
         "root": {
-          "borderRadius": 12,
+          "border": "1px solid currentColor",
+          "borderRadius": 2,
+          "boxShadow": "none",
           "fontWeight": 500,
         },
       },
@@ -14,11 +16,21 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
     "MuiAppBar": {
       "styleOverrides": {
         "root": {
-          "backdropFilter": "blur(16px)",
-          "background": "rgba(8,10,12,0.68)",
-          "borderBottom": "1px solid rgba(255,255,255,0.06)",
-          "boxShadow": "0 2px 12px rgba(34,34,34,0.06)",
-          "color": "#fff",
+          "backdropFilter": "blur(8px)",
+          "background": "rgba(7,7,15,0.88)",
+          "borderBottom": "1px solid rgba(255,209,102,0.16)",
+          "borderRadius": 0,
+          "boxShadow": "none",
+          "color": "#f3eee2",
+        },
+      },
+    },
+    "MuiBackdrop": {
+      "styleOverrides": {
+        "root": {
+          "&:not(.MuiBackdrop-invisible)": {
+            "backgroundColor": "rgba(3,3,10,0.7)",
+          },
         },
       },
     },
@@ -28,15 +40,10 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       },
       "styleOverrides": {
         "root": {
-          "&:active": {
-            "transform": "translateY(1px) scale(0.997)",
-          },
-          "&:hover": {
-            "transform": "translateY(-2px)",
-          },
-          "borderRadius": 999,
-          "padding": "9px 22px",
-          "transition": "transform 150ms ease, box-shadow 150ms ease",
+          "borderRadius": 4,
+          "fontWeight": 600,
+          "minHeight": 40,
+          "padding": "0 18px",
           "variants": [
             {
               "props": {
@@ -45,19 +52,15 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
               },
               "style": {
                 "&.Mui-disabled": {
-                  "background": "linear-gradient(90deg, rgba(255, 122, 182,0.36), rgba(255, 209, 102,0.36))",
-                  "boxShadow": "none",
-                  "color": "rgba(255,255,255,0.95)",
-                  "textShadow": "none",
+                  "background": "#ff7ab6",
+                  "color": "#2a0a1a",
+                  "opacity": 0.45,
                 },
                 "&:hover": {
-                  "background": "linear-gradient(90deg, #ff90c4, #ffe080)",
-                  "boxShadow": "0 10px 24px rgba(255,122,182,0.30)",
+                  "background": "#ff9cc9",
                 },
-                "background": "linear-gradient(90deg, #ff7ab6, #ffd166)",
-                "boxShadow": "0 6px 18px rgba(255,122,182,0.22)",
-                "color": "#fff",
-                "textShadow": "0 1px 0 rgba(0,0,0,0.18)",
+                "background": "#ff7ab6",
+                "color": "#2a0a1a",
               },
             },
             {
@@ -67,19 +70,15 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
               },
               "style": {
                 "&.Mui-disabled": {
-                  "background": "linear-gradient(90deg, rgba(255, 209, 102,0.36), rgba(255, 122, 182,0.18))",
-                  "boxShadow": "none",
-                  "color": "rgba(0,0,0,0.85)",
-                  "textShadow": "none",
+                  "background": "#ffd166",
+                  "color": "#24192b",
+                  "opacity": 0.45,
                 },
                 "&:hover": {
                   "background": "#ffe080",
-                  "boxShadow": "0 10px 24px rgba(255,209,102,0.4)",
                 },
                 "background": "#ffd166",
-                "boxShadow": "0 6px 18px rgba(255,209,102,0.3)",
-                "color": "#222",
-                "textShadow": "0 1px 0 rgba(0,0,0,0.08)",
+                "color": "#24192b",
               },
             },
             {
@@ -88,20 +87,41 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
                 "variant": "outlined",
               },
               "style": {
-                "&:hover": {
-                  "background": "rgba(255,122,182,0.06)",
-                  "borderColor": "#e05090",
+                "&.Mui-disabled": {
+                  "border": "1px solid rgba(255,209,102,0.16)",
+                  "color": "#b4ab98",
                 },
-                "borderColor": "#ff7ab6",
-                "color": "#ff7ab6",
+                "&:hover": {
+                  "background": "rgba(255,209,102,0.06)",
+                  "border": "1px solid #ffd166",
+                },
+                "border": "1px solid rgba(255,209,102,0.4)",
+                "color": "#f3eee2",
+              },
+            },
+            {
+              "props": {
+                "color": "primary",
+                "variant": "text",
+              },
+              "style": {
+                "&:hover": {
+                  "background": "rgba(255,122,182,0.14)",
+                },
+                "color": "#ff9cc9",
               },
             },
           ],
+          "whiteSpace": "nowrap",
         },
-        "text": {
-          "&:hover": {
-            "background": "rgba(255,122,182,0.06)",
-          },
+        "sizeLarge": {
+          "minHeight": 48,
+          "padding": "0 24px",
+        },
+        "sizeSmall": {
+          "fontSize": "0.8125rem",
+          "minHeight": 34,
+          "padding": "0 14px",
         },
       },
     },
@@ -109,14 +129,13 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "&:hover": {
-            "boxShadow": "0 16px 32px rgba(0,0,0,0.6)",
-            "transform": "translateY(-6px)",
+            "borderColor": "rgba(255,209,102,0.4)",
           },
-          "background": "linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))",
-          "border": "1px solid rgba(255,255,255,0.02)",
-          "borderRadius": 18,
-          "boxShadow": "0 8px 20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02)",
-          "transition": "transform 180ms cubic-bezier(.2,.9,.2,1), box-shadow 180ms",
+          "background": "#0e0d1c",
+          "border": "1px solid rgba(255,209,102,0.16)",
+          "borderRadius": 0,
+          "boxShadow": "none",
+          "transition": "border-color 150ms ease",
         },
       },
     },
@@ -126,48 +145,113 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
           "&:hover .MuiCardActionArea-focusHighlight": {
             "opacity": 0,
           },
-          "borderRadius": 18,
+          "borderRadius": 0,
         },
       },
     },
     "MuiChip": {
       "styleOverrides": {
+        "outlined": {
+          "borderColor": "rgba(255,209,102,0.4)",
+        },
         "root": {
-          "borderRadius": 999,
-          "fontWeight": 600,
+          "borderRadius": 4,
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.72rem",
+          "fontWeight": 400,
+          "letterSpacing": "0.04em",
+          "variants": [
+            {
+              "props": {
+                "color": "default",
+                "variant": "filled",
+              },
+              "style": {
+                "background": "transparent",
+                "boxShadow": "inset 0 0 0 1px rgba(255,209,102,0.16)",
+                "color": "#b4ab98",
+              },
+            },
+          ],
         },
       },
     },
     "MuiDialog": {
       "styleOverrides": {
         "paper": {
-          "borderRadius": 20,
+          "background": "#0e0d1c",
+          "border": "1px solid rgba(255,209,102,0.4)",
+          "borderRadius": 4,
           "boxShadow": "0 24px 60px rgba(0,0,0,0.6)",
+        },
+      },
+    },
+    "MuiDialogTitle": {
+      "styleOverrides": {
+        "root": {
+          "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
+          "fontSize": "1.5rem",
+          "fontWeight": 800,
+          "lineHeight": 1.2,
+        },
+      },
+    },
+    "MuiDrawer": {
+      "styleOverrides": {
+        "paper": {
+          "background": "#0e0d1c",
+          "border": 0,
+          "borderRadius": 0,
+          "borderRight": "1px solid rgba(255,209,102,0.4)",
+        },
+      },
+    },
+    "MuiIconButton": {
+      "styleOverrides": {
+        "root": {
+          "&:hover": {
+            "background": "rgba(255,209,102,0.06)",
+          },
+          "borderRadius": 4,
         },
       },
     },
     "MuiLinearProgress": {
       "styleOverrides": {
         "bar": {
-          "background": "linear-gradient(90deg, #ffd166, #ff7ab6)",
-          "borderRadius": 999,
-          "boxShadow": "0 6px 18px rgba(255, 122, 182,0.14)",
+          "background": "repeating-linear-gradient(90deg, #ffd166 0 7px, transparent 7px 9px)",
+          "borderRadius": 0,
         },
         "root": {
-          "background": "rgba(255,255,255,0.06)",
-          "borderRadius": 999,
+          "background": "repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 7px, transparent 7px 9px)",
+          "borderRadius": 0,
           "height": 10,
+        },
+      },
+    },
+    "MuiListItemButton": {
+      "styleOverrides": {
+        "root": {
+          "&.Mui-selected, &.Mui-selected:hover": {
+            "background": "rgba(255,209,102,0.14)",
+            "boxShadow": "inset 2px 0 0 #ffd166",
+            "color": "#f3eee2",
+          },
+          "&:hover": {
+            "background": "rgba(255,209,102,0.06)",
+          },
+          "borderRadius": 0,
         },
       },
     },
     "MuiMenu": {
       "styleOverrides": {
         "paper": {
-          "background": "#0b1220",
-          "borderRadius": 12,
-          "boxShadow": "0 12px 36px rgba(0,0,0,0.6)",
-          "color": "#edf2f7",
-          "padding": "6px 0",
+          "background": "#0e0d1c",
+          "border": "1px solid rgba(255,209,102,0.4)",
+          "borderRadius": 4,
+          "boxShadow": "0 24px 60px rgba(0,0,0,0.6)",
+          "padding": "4px 0",
         },
       },
     },
@@ -175,13 +259,14 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "&.Mui-selected": {
-            "backgroundColor": "rgba(255,122,182,0.08)",
+            "backgroundColor": "rgba(255,209,102,0.14)",
           },
           "&:hover": {
-            "backgroundColor": "rgba(255,122,182,0.06)",
+            "backgroundColor": "rgba(255,209,102,0.06)",
           },
-          "borderRadius": 8,
-          "color": "#edf2f7",
+          "borderRadius": 2,
+          "color": "#f3eee2",
+          "margin": "0 4px",
           "paddingBottom": 8,
           "paddingTop": 8,
         },
@@ -191,7 +276,7 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "& fieldset": {
-            "borderColor": "rgba(255,255,255,0.23)",
+            "borderColor": "rgba(255,209,102,0.4)",
           },
           "&.Mui-focused fieldset": {
             "borderColor": "#ff7ab6",
@@ -200,50 +285,100 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
           "&:hover fieldset": {
             "borderColor": "#ff7ab6",
           },
-          "background": "rgba(255,255,255,0.03)",
-          "borderRadius": 12,
+          "background": "#0e0d1c",
+          "borderRadius": 4,
         },
       },
     },
     "MuiPaper": {
       "styleOverrides": {
         "elevation0": {
+          "border": "1px solid rgba(255,209,102,0.16)",
           "boxShadow": "none",
         },
+        "outlined": {
+          "borderColor": "rgba(255,209,102,0.16)",
+        },
         "root": {
-          "background": "#0b1220",
-          "borderRadius": 18,
-          "boxShadow": "0 8px 24px rgba(0,0,0,0.6)",
+          "background": "#0e0d1c",
+          "backgroundImage": "none",
+          "borderRadius": 0,
+          "boxShadow": "none",
+        },
+      },
+    },
+    "MuiPopover": {
+      "styleOverrides": {
+        "paper": {
+          "border": "1px solid rgba(255,209,102,0.4)",
+          "borderRadius": 4,
+          "boxShadow": "0 24px 60px rgba(0,0,0,0.6)",
         },
       },
     },
     "MuiSelect": {
       "styleOverrides": {
         "root": {
-          "borderRadius": 12,
+          "borderRadius": 4,
         },
       },
     },
-    "MuiTableHead": {
+    "MuiTab": {
       "styleOverrides": {
         "root": {
-          "& .MuiTableCell-head": {
-            "background": "rgba(255,122,182,0.10)",
-            "color": "#d6dde6",
-            "fontWeight": 700,
+          "&.Mui-selected": {
+            "color": "#f3eee2",
           },
+          "color": "#b4ab98",
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.75rem",
+          "fontWeight": 400,
+          "letterSpacing": "0.08em",
+          "minHeight": 44,
+          "textTransform": "uppercase",
+        },
+      },
+    },
+    "MuiTableCell": {
+      "styleOverrides": {
+        "head": {
+          "background": "transparent",
+          "borderBottom": "1px solid rgba(255,209,102,0.16)",
+          "color": "#b4ab98",
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.6875rem",
+          "fontWeight": 400,
+          "letterSpacing": "0.12em",
+          "textTransform": "uppercase",
+        },
+        "root": {
+          "borderBottom": "1px dashed rgba(255,209,102,0.16)",
         },
       },
     },
     "MuiTableRow": {
       "styleOverrides": {
+        "head": {
+          "&:hover": {
+            "background": "transparent",
+          },
+        },
         "root": {
           "&:hover": {
-            "background": "rgba(255,122,182,0.04)",
+            "background": "rgba(255,209,102,0.06)",
           },
           "&:last-child td, &:last-child th": {
             "border": 0,
           },
+        },
+      },
+    },
+    "MuiTabs": {
+      "styleOverrides": {
+        "indicator": {
+          "background": "#ffd166",
+          "borderRadius": 0,
+          "height": 2,
         },
       },
     },
@@ -255,11 +390,11 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "& .MuiInputLabel-root.Mui-focused": {
-            "color": "#ff7ab6",
+            "color": "#ff9cc9",
           },
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
-              "borderColor": "rgba(255,255,255,0.23)",
+              "borderColor": "rgba(255,209,102,0.4)",
             },
             "&.Mui-focused fieldset": {
               "borderColor": "#ff7ab6",
@@ -268,18 +403,24 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
             "&:hover fieldset": {
               "borderColor": "#ff7ab6",
             },
-            "background": "rgba(255,255,255,0.03)",
-            "borderRadius": 12,
+            "background": "#0e0d1c",
+            "borderRadius": 4,
           },
         },
       },
     },
     "MuiTooltip": {
       "styleOverrides": {
+        "arrow": {
+          "color": "#f3eee2",
+        },
         "tooltip": {
-          "background": "#333",
-          "borderRadius": 8,
-          "fontSize": "0.78rem",
+          "background": "#f3eee2",
+          "borderRadius": 2,
+          "color": "#07070f",
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.72rem",
+          "fontWeight": 400,
         },
       },
     },
@@ -300,20 +441,20 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
     },
     "augmentColor": [Function],
     "background": {
-      "default": "#0b1220",
-      "paper": "#0b1220",
+      "default": "#07070f",
+      "paper": "#0e0d1c",
     },
     "common": {
       "black": "#000",
       "white": "#fff",
     },
     "contrastThreshold": 3,
-    "divider": "rgba(255, 255, 255, 0.12)",
+    "divider": "rgba(255,209,102,0.16)",
     "error": {
-      "contrastText": "#fff",
-      "dark": "rgb(170, 46, 37)",
-      "light": "rgb(246, 104, 94)",
-      "main": "#f44336",
+      "contrastText": "rgba(0, 0, 0, 0.87)",
+      "dark": "rgb(178, 74, 74)",
+      "light": "rgb(255, 136, 136)",
+      "main": "#ff6b6b",
     },
     "getContrastText": [Function],
     "grey": {
@@ -334,41 +475,41 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
     },
     "info": {
       "contrastText": "rgba(0, 0, 0, 0.87)",
-      "dark": "#0288d1",
-      "light": "#4fc3f7",
-      "main": "#29b6f6",
+      "dark": "rgb(110, 135, 178)",
+      "light": "rgb(177, 206, 255)",
+      "main": "#9ec2ff",
     },
     "mode": "dark",
     "primary": {
-      "contrastText": "#ffffff",
-      "dark": "#e05090",
-      "light": "#ffaad4",
+      "contrastText": "#2a0a1a",
+      "dark": "#ff9cc9",
+      "light": "rgba(255,122,182,0.14)",
       "main": "#ff7ab6",
     },
     "secondary": {
-      "contrastText": "#222222",
-      "dark": "#c9a23d",
-      "light": "#ffe299",
+      "contrastText": "#2b1d00",
+      "dark": "#ffd166",
+      "light": "rgba(255,209,102,0.14)",
       "main": "#ffd166",
     },
     "success": {
       "contrastText": "rgba(0, 0, 0, 0.87)",
-      "dark": "rgb(71, 130, 74)",
-      "light": "rgb(132, 200, 135)",
-      "main": "#66bb6a",
+      "dark": "rgb(77, 161, 117)",
+      "light": "rgb(139, 235, 185)",
+      "main": "#6ee7a8",
     },
     "text": {
       "disabled": "rgba(255, 255, 255, 0.5)",
       "icon": "rgba(255, 255, 255, 0.5)",
-      "primary": "#edf2f7",
-      "secondary": "#aeb3b8",
+      "primary": "#f3eee2",
+      "secondary": "#b4ab98",
     },
     "tonalOffset": 0.2,
     "warning": {
       "contrastText": "rgba(0, 0, 0, 0.87)",
-      "dark": "#f57c00",
-      "light": "#ffb74d",
-      "main": "#ffa726",
+      "dark": "rgb(178, 123, 60)",
+      "light": "rgb(255, 191, 120)",
+      "main": "#ffb057",
     },
   },
   "shadows": [
@@ -399,7 +540,7 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
     "0 48px 100px rgba(34,34,34,0.21)",
   ],
   "shape": {
-    "borderRadius": 14,
+    "borderRadius": 4,
   },
   "typography": {
     "body1": {
@@ -418,12 +559,12 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
       "fontSize": "0.875rem",
       "fontWeight": 600,
-      "letterSpacing": "0.01em",
+      "letterSpacing": 0,
       "lineHeight": 1.75,
       "textTransform": "none",
     },
     "caption": {
-      "color": "#aeb3b8",
+      "color": "#b4ab98",
       "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
       "fontSize": "0.75rem",
       "fontWeight": 400,
@@ -437,40 +578,41 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
     "fontWeightRegular": 400,
     "h1": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "2.2rem",
+      "fontSize": "2.5rem",
       "fontWeight": 800,
       "letterSpacing": "-0.02em",
-      "lineHeight": 1.167,
+      "lineHeight": 1.05,
     },
     "h2": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "3.75rem",
-      "fontWeight": 700,
-      "lineHeight": 1.2,
+      "fontSize": "2.2rem",
+      "fontWeight": 800,
+      "letterSpacing": "-0.02em",
+      "lineHeight": 1.1,
     },
     "h3": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "3rem",
-      "fontWeight": 700,
-      "lineHeight": 1.167,
+      "fontSize": "1.9rem",
+      "fontWeight": 800,
+      "lineHeight": 1.1,
     },
     "h4": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "2.125rem",
-      "fontWeight": 700,
-      "lineHeight": 1.235,
+      "fontSize": "1.7rem",
+      "fontWeight": 800,
+      "lineHeight": 1.15,
     },
     "h5": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "1.5rem",
+      "fontSize": "1.4rem",
       "fontWeight": 700,
-      "lineHeight": 1.334,
+      "lineHeight": 1.2,
     },
     "h6": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "1.25rem",
+      "fontSize": "1.3rem",
       "fontWeight": 700,
-      "lineHeight": 1.6,
+      "lineHeight": 1.2,
     },
     "htmlFontSize": 16,
     "inherit": {
@@ -481,9 +623,10 @@ exports[`createAppTheme > builds the dark theme unchanged 1`] = `
       "lineHeight": "inherit",
     },
     "overline": {
-      "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
-      "fontSize": "0.75rem",
+      "fontFamily": "'Space Mono', ui-monospace, monospace",
+      "fontSize": "0.6875rem",
       "fontWeight": 400,
+      "letterSpacing": "0.12em",
       "lineHeight": 2.66,
       "textTransform": "uppercase",
     },
@@ -510,7 +653,9 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
     "MuiAlert": {
       "styleOverrides": {
         "root": {
-          "borderRadius": 12,
+          "border": "1px solid currentColor",
+          "borderRadius": 2,
+          "boxShadow": "none",
           "fontWeight": 500,
         },
       },
@@ -518,11 +663,21 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
     "MuiAppBar": {
       "styleOverrides": {
         "root": {
-          "backdropFilter": "blur(16px)",
-          "background": "rgba(255,255,255,0.88)",
-          "borderBottom": "1px solid rgba(0,0,0,0.04)",
-          "boxShadow": "0 2px 12px rgba(34,34,34,0.06)",
-          "color": "#222",
+          "backdropFilter": "blur(8px)",
+          "background": "rgba(230,238,250,0.9)",
+          "borderBottom": "1px solid rgba(15,42,92,0.22)",
+          "borderRadius": 0,
+          "boxShadow": "none",
+          "color": "#0f2a5c",
+        },
+      },
+    },
+    "MuiBackdrop": {
+      "styleOverrides": {
+        "root": {
+          "&:not(.MuiBackdrop-invisible)": {
+            "backgroundColor": "rgba(3,3,10,0.7)",
+          },
         },
       },
     },
@@ -532,15 +687,10 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       },
       "styleOverrides": {
         "root": {
-          "&:active": {
-            "transform": "translateY(1px) scale(0.997)",
-          },
-          "&:hover": {
-            "transform": "translateY(-2px)",
-          },
-          "borderRadius": 999,
-          "padding": "9px 22px",
-          "transition": "transform 150ms ease, box-shadow 150ms ease",
+          "borderRadius": 4,
+          "fontWeight": 600,
+          "minHeight": 40,
+          "padding": "0 18px",
           "variants": [
             {
               "props": {
@@ -549,19 +699,15 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
               },
               "style": {
                 "&.Mui-disabled": {
-                  "background": "linear-gradient(90deg, rgba(255, 122, 182,0.36), rgba(255, 209, 102,0.36))",
-                  "boxShadow": "none",
-                  "color": "rgba(255,255,255,0.95)",
-                  "textShadow": "none",
+                  "background": "#c42a72",
+                  "color": "#ffffff",
+                  "opacity": 0.45,
                 },
                 "&:hover": {
-                  "background": "linear-gradient(90deg, #ff90c4, #ffe080)",
-                  "boxShadow": "0 10px 24px rgba(255,122,182,0.30)",
+                  "background": "#a81f5f",
                 },
-                "background": "linear-gradient(90deg, #ff7ab6, #ffd166)",
-                "boxShadow": "0 6px 18px rgba(255,122,182,0.22)",
-                "color": "#fff",
-                "textShadow": "0 1px 0 rgba(0,0,0,0.18)",
+                "background": "#c42a72",
+                "color": "#ffffff",
               },
             },
             {
@@ -571,19 +717,15 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
               },
               "style": {
                 "&.Mui-disabled": {
-                  "background": "linear-gradient(90deg, rgba(255, 209, 102,0.36), rgba(255, 122, 182,0.18))",
-                  "boxShadow": "none",
-                  "color": "rgba(34,34,34,0.9)",
-                  "textShadow": "none",
+                  "background": "#ffd34d",
+                  "color": "#24192b",
+                  "opacity": 0.45,
                 },
                 "&:hover": {
                   "background": "#ffe080",
-                  "boxShadow": "0 10px 24px rgba(255,209,102,0.4)",
                 },
-                "background": "#ffd166",
-                "boxShadow": "0 6px 18px rgba(255,209,102,0.3)",
-                "color": "#222",
-                "textShadow": "0 1px 0 rgba(0,0,0,0.08)",
+                "background": "#ffd34d",
+                "color": "#24192b",
               },
             },
             {
@@ -592,20 +734,41 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
                 "variant": "outlined",
               },
               "style": {
-                "&:hover": {
-                  "background": "rgba(255,122,182,0.06)",
-                  "borderColor": "#e05090",
+                "&.Mui-disabled": {
+                  "border": "1px solid rgba(15,42,92,0.22)",
+                  "color": "#3f5784",
                 },
-                "borderColor": "#ff7ab6",
-                "color": "#ff7ab6",
+                "&:hover": {
+                  "background": "rgba(15,42,92,0.05)",
+                  "border": "1px solid #8a5600",
+                },
+                "border": "1px solid rgba(15,42,92,0.5)",
+                "color": "#0f2a5c",
+              },
+            },
+            {
+              "props": {
+                "color": "primary",
+                "variant": "text",
+              },
+              "style": {
+                "&:hover": {
+                  "background": "rgba(196,42,114,0.12)",
+                },
+                "color": "#a81f5f",
               },
             },
           ],
+          "whiteSpace": "nowrap",
         },
-        "text": {
-          "&:hover": {
-            "background": "rgba(255,122,182,0.06)",
-          },
+        "sizeLarge": {
+          "minHeight": 48,
+          "padding": "0 24px",
+        },
+        "sizeSmall": {
+          "fontSize": "0.8125rem",
+          "minHeight": 34,
+          "padding": "0 14px",
         },
       },
     },
@@ -613,14 +776,13 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "&:hover": {
-            "boxShadow": "0 16px 32px rgba(34,34,34,0.13)",
-            "transform": "translateY(-6px)",
+            "borderColor": "rgba(15,42,92,0.5)",
           },
-          "background": "linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,250,250,0.82))",
-          "border": "1px solid rgba(0,0,0,0.04)",
-          "borderRadius": 18,
-          "boxShadow": "0 8px 20px rgba(34,34,34,0.08), inset 0 1px 0 rgba(255,255,255,0.6)",
-          "transition": "transform 180ms cubic-bezier(.2,.9,.2,1), box-shadow 180ms",
+          "background": "#f7faff",
+          "border": "1px solid rgba(15,42,92,0.22)",
+          "borderRadius": 0,
+          "boxShadow": "none",
+          "transition": "border-color 150ms ease",
         },
       },
     },
@@ -630,48 +792,113 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
           "&:hover .MuiCardActionArea-focusHighlight": {
             "opacity": 0,
           },
-          "borderRadius": 18,
+          "borderRadius": 0,
         },
       },
     },
     "MuiChip": {
       "styleOverrides": {
+        "outlined": {
+          "borderColor": "rgba(15,42,92,0.5)",
+        },
         "root": {
-          "borderRadius": 999,
-          "fontWeight": 600,
+          "borderRadius": 4,
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.72rem",
+          "fontWeight": 400,
+          "letterSpacing": "0.04em",
+          "variants": [
+            {
+              "props": {
+                "color": "default",
+                "variant": "filled",
+              },
+              "style": {
+                "background": "transparent",
+                "boxShadow": "inset 0 0 0 1px rgba(15,42,92,0.22)",
+                "color": "#3f5784",
+              },
+            },
+          ],
         },
       },
     },
     "MuiDialog": {
       "styleOverrides": {
         "paper": {
-          "borderRadius": 20,
-          "boxShadow": "0 24px 60px rgba(34,34,34,0.18)",
+          "background": "#f7faff",
+          "border": "1px solid rgba(15,42,92,0.5)",
+          "borderRadius": 4,
+          "boxShadow": "0 20px 50px rgba(15,42,92,0.2)",
+        },
+      },
+    },
+    "MuiDialogTitle": {
+      "styleOverrides": {
+        "root": {
+          "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
+          "fontSize": "1.5rem",
+          "fontWeight": 800,
+          "lineHeight": 1.2,
+        },
+      },
+    },
+    "MuiDrawer": {
+      "styleOverrides": {
+        "paper": {
+          "background": "#f7faff",
+          "border": 0,
+          "borderRadius": 0,
+          "borderRight": "1px solid rgba(15,42,92,0.5)",
+        },
+      },
+    },
+    "MuiIconButton": {
+      "styleOverrides": {
+        "root": {
+          "&:hover": {
+            "background": "rgba(15,42,92,0.05)",
+          },
+          "borderRadius": 4,
         },
       },
     },
     "MuiLinearProgress": {
       "styleOverrides": {
         "bar": {
-          "background": "linear-gradient(90deg, #ffd166, #ff7ab6)",
-          "borderRadius": 999,
-          "boxShadow": undefined,
+          "background": "repeating-linear-gradient(90deg, #f0a500 0 7px, transparent 7px 9px)",
+          "borderRadius": 0,
         },
         "root": {
-          "background": "rgba(0,0,0,0.06)",
-          "borderRadius": 999,
+          "background": "repeating-linear-gradient(90deg, rgba(15,42,92,0.12) 0 7px, transparent 7px 9px)",
+          "borderRadius": 0,
           "height": 10,
+        },
+      },
+    },
+    "MuiListItemButton": {
+      "styleOverrides": {
+        "root": {
+          "&.Mui-selected, &.Mui-selected:hover": {
+            "background": "rgba(240,165,0,0.15)",
+            "boxShadow": "inset 2px 0 0 #8a5600",
+            "color": "#0f2a5c",
+          },
+          "&:hover": {
+            "background": "rgba(15,42,92,0.05)",
+          },
+          "borderRadius": 0,
         },
       },
     },
     "MuiMenu": {
       "styleOverrides": {
         "paper": {
-          "background": "rgba(255,255,255,0.95)",
-          "borderRadius": 12,
-          "boxShadow": undefined,
-          "color": "#222222",
-          "padding": "6px 0",
+          "background": "#f7faff",
+          "border": "1px solid rgba(15,42,92,0.5)",
+          "borderRadius": 4,
+          "boxShadow": "0 20px 50px rgba(15,42,92,0.2)",
+          "padding": "4px 0",
         },
       },
     },
@@ -679,13 +906,14 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "&.Mui-selected": {
-            "backgroundColor": "rgba(255,122,182,0.08)",
+            "backgroundColor": "rgba(240,165,0,0.15)",
           },
           "&:hover": {
-            "backgroundColor": "rgba(255,122,182,0.06)",
+            "backgroundColor": "rgba(15,42,92,0.05)",
           },
-          "borderRadius": 8,
-          "color": "#222222",
+          "borderRadius": 2,
+          "color": "#0f2a5c",
+          "margin": "0 4px",
           "paddingBottom": 8,
           "paddingTop": 8,
         },
@@ -695,59 +923,109 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "& fieldset": {
-            "borderColor": "rgba(0,0,0,0.1)",
+            "borderColor": "rgba(15,42,92,0.5)",
           },
           "&.Mui-focused fieldset": {
-            "borderColor": "#ff7ab6",
+            "borderColor": "#c42a72",
             "borderWidth": 2,
           },
           "&:hover fieldset": {
-            "borderColor": "#ff7ab6",
+            "borderColor": "#c42a72",
           },
-          "background": "rgba(255,255,255,0.9)",
-          "borderRadius": 12,
+          "background": "#f7faff",
+          "borderRadius": 4,
         },
       },
     },
     "MuiPaper": {
       "styleOverrides": {
         "elevation0": {
+          "border": "1px solid rgba(15,42,92,0.22)",
           "boxShadow": "none",
         },
+        "outlined": {
+          "borderColor": "rgba(15,42,92,0.22)",
+        },
         "root": {
-          "background": "rgba(255,255,255,0.95)",
-          "borderRadius": 18,
-          "boxShadow": "0 8px 24px rgba(34,34,34,0.08)",
+          "background": "#f7faff",
+          "backgroundImage": "none",
+          "borderRadius": 0,
+          "boxShadow": "none",
+        },
+      },
+    },
+    "MuiPopover": {
+      "styleOverrides": {
+        "paper": {
+          "border": "1px solid rgba(15,42,92,0.5)",
+          "borderRadius": 4,
+          "boxShadow": "0 20px 50px rgba(15,42,92,0.2)",
         },
       },
     },
     "MuiSelect": {
       "styleOverrides": {
         "root": {
-          "borderRadius": 12,
+          "borderRadius": 4,
         },
       },
     },
-    "MuiTableHead": {
+    "MuiTab": {
       "styleOverrides": {
         "root": {
-          "& .MuiTableCell-head": {
-            "background": "rgba(255,122,182,0.06)",
-            "color": "#444",
-            "fontWeight": 700,
+          "&.Mui-selected": {
+            "color": "#0f2a5c",
           },
+          "color": "#3f5784",
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.75rem",
+          "fontWeight": 400,
+          "letterSpacing": "0.08em",
+          "minHeight": 44,
+          "textTransform": "uppercase",
+        },
+      },
+    },
+    "MuiTableCell": {
+      "styleOverrides": {
+        "head": {
+          "background": "transparent",
+          "borderBottom": "1px solid rgba(15,42,92,0.22)",
+          "color": "#3f5784",
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.6875rem",
+          "fontWeight": 400,
+          "letterSpacing": "0.12em",
+          "textTransform": "uppercase",
+        },
+        "root": {
+          "borderBottom": "1px dashed rgba(15,42,92,0.22)",
         },
       },
     },
     "MuiTableRow": {
       "styleOverrides": {
+        "head": {
+          "&:hover": {
+            "background": "transparent",
+          },
+        },
         "root": {
           "&:hover": {
-            "background": "rgba(255,122,182,0.04)",
+            "background": "rgba(15,42,92,0.05)",
           },
           "&:last-child td, &:last-child th": {
             "border": 0,
           },
+        },
+      },
+    },
+    "MuiTabs": {
+      "styleOverrides": {
+        "indicator": {
+          "background": "#8a5600",
+          "borderRadius": 0,
+          "height": 2,
         },
       },
     },
@@ -759,31 +1037,37 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       "styleOverrides": {
         "root": {
           "& .MuiInputLabel-root.Mui-focused": {
-            "color": "#ff7ab6",
+            "color": "#a81f5f",
           },
           "& .MuiOutlinedInput-root": {
             "& fieldset": {
-              "borderColor": "rgba(0,0,0,0.1)",
+              "borderColor": "rgba(15,42,92,0.5)",
             },
             "&.Mui-focused fieldset": {
-              "borderColor": "#ff7ab6",
+              "borderColor": "#c42a72",
               "borderWidth": 2,
             },
             "&:hover fieldset": {
-              "borderColor": "#ff7ab6",
+              "borderColor": "#c42a72",
             },
-            "background": "rgba(255,255,255,0.9)",
-            "borderRadius": 12,
+            "background": "#f7faff",
+            "borderRadius": 4,
           },
         },
       },
     },
     "MuiTooltip": {
       "styleOverrides": {
+        "arrow": {
+          "color": "#0f2a5c",
+        },
         "tooltip": {
-          "background": "#333",
-          "borderRadius": 8,
-          "fontSize": "0.78rem",
+          "background": "#0f2a5c",
+          "borderRadius": 2,
+          "color": "#e6eefa",
+          "fontFamily": "'Space Mono', ui-monospace, monospace",
+          "fontSize": "0.72rem",
+          "fontWeight": 400,
         },
       },
     },
@@ -804,20 +1088,20 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
     },
     "augmentColor": [Function],
     "background": {
-      "default": "#fff7f0",
-      "paper": "rgba(255,255,255,0.95)",
+      "default": "#e6eefa",
+      "paper": "#f7faff",
     },
     "common": {
       "black": "#000",
       "white": "#fff",
     },
     "contrastThreshold": 3,
-    "divider": "rgba(0, 0, 0, 0.12)",
+    "divider": "rgba(15,42,92,0.22)",
     "error": {
       "contrastText": "#fff",
-      "dark": "rgb(170, 46, 37)",
-      "light": "rgb(246, 104, 94)",
-      "main": "#f44336",
+      "dark": "rgb(138, 28, 28)",
+      "light": "rgb(209, 83, 83)",
+      "main": "#c62828",
     },
     "getContrastText": [Function],
     "grey": {
@@ -838,40 +1122,40 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
     },
     "info": {
       "contrastText": "#fff",
-      "dark": "#01579b",
-      "light": "#03a9f4",
-      "main": "#0288d1",
+      "dark": "rgb(21, 58, 128)",
+      "light": "rgb(75, 117, 198)",
+      "main": "#1f53b8",
     },
     "mode": "light",
     "primary": {
       "contrastText": "#ffffff",
-      "dark": "#e05090",
-      "light": "#ffaad4",
-      "main": "#ff7ab6",
+      "dark": "#a81f5f",
+      "light": "rgba(196,42,114,0.12)",
+      "main": "#c42a72",
     },
     "secondary": {
-      "contrastText": "#222222",
-      "dark": "#c9a23d",
-      "light": "#ffe299",
-      "main": "#ffd166",
+      "contrastText": "#2b1d00",
+      "dark": "#8a5600",
+      "light": "rgba(240,165,0,0.15)",
+      "main": "#f0a500",
     },
     "success": {
-      "contrastText": "rgba(0, 0, 0, 0.87)",
-      "dark": "rgb(71, 130, 74)",
-      "light": "rgb(132, 200, 135)",
-      "main": "#66bb6a",
+      "contrastText": "#fff",
+      "dark": "rgb(7, 85, 57)",
+      "light": "rgb(59, 148, 116)",
+      "main": "#0b7a52",
     },
     "text": {
       "disabled": "rgba(0, 0, 0, 0.38)",
-      "primary": "#222222",
-      "secondary": "#6b6b6b",
+      "primary": "#0f2a5c",
+      "secondary": "#3f5784",
     },
     "tonalOffset": 0.2,
     "warning": {
       "contrastText": "#fff",
-      "dark": "#e65100",
-      "light": "#ff9800",
-      "main": "#ed6c02",
+      "dark": "rgb(123, 55, 0)",
+      "light": "rgb(191, 114, 51)",
+      "main": "#b04f00",
     },
   },
   "shadows": [
@@ -902,7 +1186,7 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
     "0 48px 100px rgba(34,34,34,0.21)",
   ],
   "shape": {
-    "borderRadius": 14,
+    "borderRadius": 4,
   },
   "typography": {
     "body1": {
@@ -921,12 +1205,12 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
       "fontSize": "0.875rem",
       "fontWeight": 600,
-      "letterSpacing": "0.01em",
+      "letterSpacing": 0,
       "lineHeight": 1.75,
       "textTransform": "none",
     },
     "caption": {
-      "color": "#6b6b6b",
+      "color": "#3f5784",
       "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
       "fontSize": "0.75rem",
       "fontWeight": 400,
@@ -940,40 +1224,41 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
     "fontWeightRegular": 400,
     "h1": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "2.2rem",
+      "fontSize": "2.5rem",
       "fontWeight": 800,
       "letterSpacing": "-0.02em",
-      "lineHeight": 1.167,
+      "lineHeight": 1.05,
     },
     "h2": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "3.75rem",
-      "fontWeight": 700,
-      "lineHeight": 1.2,
+      "fontSize": "2.2rem",
+      "fontWeight": 800,
+      "letterSpacing": "-0.02em",
+      "lineHeight": 1.1,
     },
     "h3": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "3rem",
-      "fontWeight": 700,
-      "lineHeight": 1.167,
+      "fontSize": "1.9rem",
+      "fontWeight": 800,
+      "lineHeight": 1.1,
     },
     "h4": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "2.125rem",
-      "fontWeight": 700,
-      "lineHeight": 1.235,
+      "fontSize": "1.7rem",
+      "fontWeight": 800,
+      "lineHeight": 1.15,
     },
     "h5": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "1.5rem",
+      "fontSize": "1.4rem",
       "fontWeight": 700,
-      "lineHeight": 1.334,
+      "lineHeight": 1.2,
     },
     "h6": {
       "fontFamily": "'Baloo 2', 'Poppins', sans-serif",
-      "fontSize": "1.25rem",
+      "fontSize": "1.3rem",
       "fontWeight": 700,
-      "lineHeight": 1.6,
+      "lineHeight": 1.2,
     },
     "htmlFontSize": 16,
     "inherit": {
@@ -984,9 +1269,10 @@ exports[`createAppTheme > builds the light theme unchanged 1`] = `
       "lineHeight": "inherit",
     },
     "overline": {
-      "fontFamily": "'Poppins', 'Baloo 2', Roboto, Arial, sans-serif",
-      "fontSize": "0.75rem",
+      "fontFamily": "'Space Mono', ui-monospace, monospace",
+      "fontSize": "0.6875rem",
       "fontWeight": 400,
+      "letterSpacing": "0.12em",
       "lineHeight": 2.66,
       "textTransform": "uppercase",
     },

@@ -26,7 +26,7 @@ export default function FriendButton({ targetUserId }) {
 
   if (error) {
     return (
-      <Button size="small" variant="outlined" color="inherit" onClick={refresh}>
+      <Button variant="outlined" onClick={refresh}>
         Couldn't load friend status — Retry
       </Button>
     )
@@ -35,9 +35,8 @@ export default function FriendButton({ targetUserId }) {
   if (status === 'none') {
     return (
       <Button
-        size="small"
-        variant="outlined"
-        startIcon={isBusy ? <CircularProgress size={14} /> : <PersonAddIcon />}
+        variant="contained"
+        startIcon={isBusy ? <CircularProgress size={14} color="inherit" /> : <PersonAddIcon />}
         disabled={isBusy}
         onClick={sendRequest}
       >
@@ -50,9 +49,7 @@ export default function FriendButton({ targetUserId }) {
     return (
       <Box sx={{ display: 'flex', gap: 1 }}>
         <Button
-          size="small"
           variant="outlined"
-          color="inherit"
           startIcon={isBusy ? <CircularProgress size={14} /> : <HourglassEmptyIcon />}
           disabled={isBusy}
           onClick={cancelRequest}
@@ -67,19 +64,15 @@ export default function FriendButton({ targetUserId }) {
     return (
       <Box sx={{ display: 'flex', gap: 1 }}>
         <Button
-          size="small"
           variant="contained"
-          color="success"
-          startIcon={isBusy ? <CircularProgress size={14} /> : <CheckIcon />}
+          startIcon={isBusy ? <CircularProgress size={14} color="inherit" /> : <CheckIcon />}
           disabled={isBusy}
           onClick={acceptRequest}
         >
           Accept
         </Button>
         <Button
-          size="small"
           variant="outlined"
-          color="error"
           disabled={isBusy}
           onClick={declineRequest}
         >
@@ -93,7 +86,6 @@ export default function FriendButton({ targetUserId }) {
     return (
       <>
         <Button
-          size="small"
           variant="outlined"
           color="error"
           disabled={isBusy}

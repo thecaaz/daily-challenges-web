@@ -1,21 +1,42 @@
-import React from 'react'
+import React, { Suspense, lazy, useCallback, useEffect } from 'react'
 import { Box, Alert } from '@mui/material'
 import useRequireAuth from '../hooks/useRequireAuth'
 import useDashboard from '../hooks/useDashboard'
+import useDashboardGames from '../hooks/useDashboardGames'
+import useDocumentTitle from '../hooks/useDocumentTitle'
 import usePlayableFavorites from '../hooks/usePlayableFavorites'
+import useScoringDayRollover from '../hooks/useScoringDayRollover'
 import AppButton from '../components/ui/AppButton'
-import DashboardSkeleton from '../components/dashboard/DashboardSkeleton'
-import DashboardStats from '../components/dashboard/DashboardStats'
-import FavoritesProgress from '../components/dashboard/FavoritesProgress'
-import DashboardSections from '../components/dashboard/DashboardSections'
-import FriendsPanel from '../components/dashboard/FriendsPanel'
+import MissionSkeleton from '../components/missionControl/MissionSkeleton'
+import { visuallyHiddenSx } from '../styles/visuallyHidden'
+
+const PAGE_TITLE = 'Mission Control'
+const loadConsole = () => import('../components/missionControl/MissionConsole')
+
+/** The console is most of the home page's code, so it stays out of the first-visit bundle. */
+const MissionConsole = lazy(loadConsole)
+
+/** Rendering the console asks for it again and shows the error, if there still is one. */
+const ignoreFailedPreload = () => {}
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useRequireAuth()
   const favorites = usePlayableFavorites(user?.id, { enabled: !authLoading })
   const { summary, loading, error, retry } = useDashboard(user?.id)
+  const { games, isLoaded: areGamesLoaded, reload: reloadGames } = useDashboardGames(user?.id, { enabled: !authLoading })
+  useDocumentTitle(PAGE_TITLE)
 
-  if (loading) return <DashboardSkeleton />
+  useEffect(() => { loadConsole().catch(ignoreFailedPreload) }, [])
+
+  const reloadFavorites = favorites.reload
+  const loadNewScoringDay = useCallback(() => {
+    reloadGames()
+    retry()
+    reloadFavorites()
+  }, [reloadGames, retry, reloadFavorites])
+  useScoringDayRollover(games, loadNewScoringDay)
+
+  if (loading || !areGamesLoaded) return <MissionSkeleton />
 
   if (error || !summary) {
     return (
@@ -25,14 +46,12 @@ export default function Dashboard() {
     )
   }
 
-  const hasFavorites = favorites.total > 0
-
   return (
-    <Box>
-      <DashboardStats summary={summary} favorites={favorites} />
-      {hasFavorites && <FavoritesProgress submittedCount={favorites.submittedCount} total={favorites.total} />}
-      <DashboardSections summary={summary} pendingFavorites={favorites.pendingGames} />
-      <FriendsPanel friends={summary.friends} />
-    </Box>
+    <>
+      <Box component="h1" sx={visuallyHiddenSx}>{PAGE_TITLE}</Box>
+      <Suspense fallback={<MissionSkeleton />}>
+        <MissionConsole user={user} summary={summary} games={games} favorites={favorites} />
+      </Suspense>
+    </>
   )
 }

@@ -7,8 +7,8 @@ export default function SetPasswordDialog({ passwordDialog }) {
   const { isOpen, close, password, setPassword, error, submit } = passwordDialog
 
   return (
-    <Dialog open={isOpen} onClose={close}>
-      <DialogTitle>Set Password</DialogTitle>
+    <Dialog open={isOpen} onClose={close} maxWidth="xs" fullWidth>
+      <DialogTitle sx={{ pt: 2.5 }}>Set Password</DialogTitle>
       <DialogContent>
         <TextField
           autoFocus
@@ -19,11 +19,11 @@ export default function SetPasswordDialog({ passwordDialog }) {
           onChange={event => setPassword(event.target.value)}
           error={!!error}
           helperText={error}
-          style={{ marginTop: 8 }}
+          sx={{ mt: 1 }}
         />
       </DialogContent>
-      <DialogActions>
-        <AppButton variant="text" onClick={close}>Cancel</AppButton>
+      <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+        <AppButton variant="outlined" onClick={close}>Cancel</AppButton>
         <AppButton variant="contained" onClick={submit}>Confirm</AppButton>
       </DialogActions>
     </Dialog>

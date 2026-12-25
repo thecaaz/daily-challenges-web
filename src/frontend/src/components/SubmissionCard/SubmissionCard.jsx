@@ -1,21 +1,30 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Card, CardContent, CardMedia, Typography, Checkbox } from '@mui/material'
+import { Box, Checkbox, Paper, Typography } from '@mui/material'
+import LockIcon from '@mui/icons-material/Lock'
 import imageUrl from '../../utils/imageUrl'
-import { formatDateTime } from '../../utils/dateFormat'
+import getTokens, { surfaceRadius } from '../../styles/tokens'
 import { isScoreHidden } from './isScoreHidden'
 import stopCardNavigation from './stopCardNavigation'
-import SubmissionBadges from './SubmissionBadges'
-import ScoreValue from './ScoreValue'
+import SubmissionSummary from './SubmissionSummary'
 
-const SCREENSHOT_HEIGHT = 160
+const SCREENSHOT_HEIGHT = { xs: 120, sm: 150 }
 
-const selectedOutlineSx = { outline: '3px solid', outlineColor: 'primary.main', outlineOffset: -3 }
+const cardSx = {
+  position: 'relative',
+  height: '100%',
+  overflow: 'hidden',
+  borderRadius: surfaceRadius.tile,
+  transition: 'border-color 150ms ease',
+}
+const hoverableSx = { '&:hover': { borderColor: theme => getTokens(theme.palette.mode).lineStrong } }
+const selectedSx = { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: -2 }
 const compareCursorSx = { cursor: 'pointer' }
-const compareCheckboxSx = { position: 'absolute', top: 4, right: 4, zIndex: 1 }
-const screenshotSx = { objectFit: 'cover' }
-const linkResetStyle = { textDecoration: 'none', color: 'inherit', display: 'block' }
-const unlinkedStyle = { display: 'block' }
+const compareCheckboxSx = { position: 'absolute', top: 6, right: 6, zIndex: 1, bgcolor: 'background.paper', borderRadius: surfaceRadius.item, '&:hover': { bgcolor: 'background.paper' } }
+const screenshotSx = { display: 'block', width: '100%', height: SCREENSHOT_HEIGHT, objectFit: 'contain', bgcolor: 'action.hover' }
+const noScreenshotSx = { height: SCREENSHOT_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, bgcolor: 'action.hover', color: 'text.secondary' }
+const linkResetStyle = { textDecoration: 'none', color: 'inherit', display: 'block', height: '100%' }
+const unlinkedStyle = { display: 'block', height: '100%' }
 
 export default function SubmissionCard({ submission, compareMode, selected, onToggleCompare }) {
   const location = useLocation()
@@ -23,7 +32,6 @@ export default function SubmissionCard({ submission, compareMode, selected, onTo
 
   const masked = isScoreHidden(submission)
   const canSelectForCompare = compareMode && !masked
-  const hasVisibleScreenshot = !masked && Boolean(submission.screenshotUrl)
   const isLinkedToDetail = !compareMode && !masked
 
   const handleCompareClick = event => {
@@ -32,28 +40,15 @@ export default function SubmissionCard({ submission, compareMode, selected, onTo
   }
 
   const card = (
-    <Card sx={cardSxFor({ compareMode, selected })} onClick={compareMode ? handleCompareClick : undefined}>
+    <Paper elevation={0} sx={cardSxFor({ compareMode, selected, isLinkedToDetail })} onClick={compareMode ? handleCompareClick : undefined}>
       {canSelectForCompare && (
-        <Checkbox checked={!!selected} sx={compareCheckboxSx} onClick={handleCompareClick} />
+        <Checkbox checked={!!selected} size="small" sx={compareCheckboxSx} onClick={handleCompareClick} />
       )}
-      {hasVisibleScreenshot && (
-        <CardMedia
-          component="img"
-          image={imageUrl(submission.thumbnailUrl ?? submission.screenshotUrl)}
-          alt="screenshot"
-          height={SCREENSHOT_HEIGHT}
-          loading="lazy"
-          sx={screenshotSx}
-        />
-      )}
-      <CardContent>
-        <SubmissionBadges submission={submission} />
-        <ScoreValue submission={submission} masked={masked} />
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          {formatDateTime(submission.createdAt)}
-        </Typography>
-      </CardContent>
-    </Card>
+      <Screenshot submission={submission} masked={masked} />
+      <Box sx={{ p: '10px 12px' }}>
+        <SubmissionSummary submission={submission} masked={masked} />
+      </Box>
+    </Paper>
   )
 
   if (!isLinkedToDetail) return <div style={unlinkedStyle}>{card}</div>
@@ -65,11 +60,23 @@ export default function SubmissionCard({ submission, compareMode, selected, onTo
   )
 }
 
-function cardSxFor({ compareMode, selected }) {
-  return {
-    height: '100%',
-    position: 'relative',
-    ...(compareMode && selected ? selectedOutlineSx : {}),
-    ...(compareMode ? compareCursorSx : {}),
+function Screenshot({ submission, masked }) {
+  if (!masked && submission.screenshotUrl) {
+    return <Box component="img" src={imageUrl(submission.thumbnailUrl ?? submission.screenshotUrl)} alt="screenshot" loading="lazy" sx={screenshotSx} />
   }
+  return (
+    <Box sx={noScreenshotSx}>
+      {masked && <LockIcon sx={{ fontSize: 16 }} />}
+      <Typography variant="caption">{masked ? 'Screenshot hidden' : 'No screenshot'}</Typography>
+    </Box>
+  )
+}
+
+function cardSxFor({ compareMode, selected, isLinkedToDetail }) {
+  return [
+    cardSx,
+    isLinkedToDetail && hoverableSx,
+    compareMode && compareCursorSx,
+    compareMode && selected && selectedSx,
+  ]
 }

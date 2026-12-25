@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../hooks/useRequireAuth', () => ({
@@ -46,11 +46,12 @@ vi.mock('../components/ui/GameIframePlayer', () => ({
 }))
 
 vi.mock('../components/SubmissionForm/SubmissionForm', () => ({
-  default: ({ gameId, initialScore, initialScreenshot }) => (
+  default: ({ gameId, initialScore, initialScreenshot, onSubmitted }) => (
     <div data-testid="form">
       <span data-testid="form-game">{String(gameId)}</span>
       <span data-testid="form-score">{initialScore}</span>
       <span data-testid="form-file">{initialScreenshot ? initialScreenshot.name : ''}</span>
+      <button onClick={() => onSubmitted({ submission: {}, xpGain: 60 })}>Send score</button>
     </div>
   ),
 }))
@@ -132,10 +133,37 @@ describe('DashboardPlay', () => {
     expect(screen.getByRole('heading', { name: 'Game B' })).toBeInTheDocument()
   })
 
-  it('shows "All done" after the last game', () => {
+  it('marks the current, landed and skipped games on the flight path', () => {
+    renderPage()
+    const stops = () => within(screen.getByRole('list', { name: 'Flight path' })).getAllByRole('listitem')
+    expect(stops()[0]).toHaveAttribute('aria-current', 'step')
+    expect(stops()[1]).toHaveTextContent('Up next')
+
+    simulateSuccessfulCapture('12345', 'a.webp')
+    fireEvent.click(screen.getByRole('button', { name: 'Send score' }))
+
+    expect(stops()[0]).toHaveTextContent('Landed')
+    expect(stops()[1]).toHaveAttribute('aria-current', 'step')
+  })
+
+  it('sums the flight up after the last game', () => {
+    renderPage()
+    simulateSuccessfulCapture('12345', 'a.webp')
+    fireEvent.click(screen.getByRole('button', { name: 'Send score' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+
+    const debrief = screen.getByRole('region', { name: 'Debrief' })
+    expect(within(debrief).getByText('1 of 2 landed')).toBeInTheDocument()
+    expect(within(debrief).getByText('You earned +60 XP on this flight.')).toBeInTheDocument()
+    expect(within(debrief).getAllByRole('listitem').map(row => row.textContent)).toEqual([expect.stringContaining('Game Alanded · +60 XP'), expect.stringContaining('Game Bskipped')])
+    expect(within(debrief).getByRole('link', { name: 'Back to Mission Control' })).toHaveAttribute('href', '/')
+  })
+
+  it('says so when every game was skipped', () => {
     renderPage()
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
-    expect(screen.getByText('All done')).toBeInTheDocument()
+
+    expect(screen.getByText(/^Nothing landed this time/)).toBeInTheDocument()
   })
 })

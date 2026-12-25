@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { getGames } from '../api/games'
 import { hasAdapterForUrl } from '../utils/adapters'
 import { onFavoriteChange } from '../utils/favoriteEvents'
+import { soonestResetFirst } from '../utils/scoringWindow'
 import useLatestRequest from './useLatestRequest'
 
 const EMPTY = Object.freeze({ total: 0, submittedCount: 0, pendingGames: [], playable: [] })
@@ -100,10 +101,8 @@ function splitFavorites(games) {
   }
 }
 
-/** The games the extension can capture, by id; a failed check counts as "no". */
+/** The games the extension can capture, the one that resets first first; a failed check counts as "no". */
 async function findPlayable(games) {
   const checks = await Promise.all(games.map(game => hasAdapterForUrl(game.url).then(Boolean, () => false)))
-  return games
-    .filter((_, index) => checks[index])
-    .sort((a, b) => Number(a.id) - Number(b.id))
+  return soonestResetFirst(games.filter((_, index) => checks[index]))
 }
