@@ -1,3 +1,75 @@
+## [1.32.0](https://github.com/thecaaz/daily-challenges-web/compare/v1.31.1...v1.32.0) (2026-12-04)
+
+### Features
+
+* **admin:** audit password resets and user deletions in the database ([c21a698](https://github.com/thecaaz/daily-challenges-web/commit/c21a69802da408429960c6f7f703fabe9e96799a))
+* **observability:** Daily Challenges dashboard ([30fbc57](https://github.com/thecaaz/daily-challenges-web/commit/30fbc57fe707b5dbc55b6528a64db31200cfafab))
+* **observability:** Grafana, Prometheus, Loki and Tempo in docker-compose ([d708a1c](https://github.com/thecaaz/daily-challenges-web/commit/d708a1cf8958d809319d4c1c53e9b6049e195c6f))
+* **observability:** health endpoints and OpenTelemetry logs, metrics and traces ([cfcc6a4](https://github.com/thecaaz/daily-challenges-web/commit/cfcc6a41a0b14d298a9218c4f367d8a6b7e6dc7a))
+* **observability:** name query spans by operation and table, database panels ([279835d](https://github.com/thecaaz/daily-challenges-web/commit/279835d8783a70f154303aaeb00eb50447777eb4))
+
+### Bug Fixes
+
+* **api:** replace axios with a fetch-based client ([67c1ef4](https://github.com/thecaaz/daily-challenges-web/commit/67c1ef4fabe028c4ec5c15aac55f792cbfab85d0))
+* **auth:** reject backslashes anywhere in login redirect targets ([452deb5](https://github.com/thecaaz/daily-challenges-web/commit/452deb5b78a2f320a7dc3c55a27e31a651a8fd38))
+* **deps:** update MUI and the date pickers to 9 ([bbdf282](https://github.com/thecaaz/daily-challenges-web/commit/bbdf282a194559a5cc636cd2b5704a79ef116821)), closes [#146](https://github.com/thecaaz/daily-challenges-web/issues/146)
+* **deps:** update MUI to 6 and the date pickers to 7 ([0396af2](https://github.com/thecaaz/daily-challenges-web/commit/0396af286ea52732e9ad3d22681da005fbdb7769)), closes [#146](https://github.com/thecaaz/daily-challenges-web/issues/146)
+* **deps:** update MUI to 7 and the date pickers to 8 ([5d97ba7](https://github.com/thecaaz/daily-challenges-web/commit/5d97ba7684c6ed68b2950043a775653e3d849083)), closes [#146](https://github.com/thecaaz/daily-challenges-web/issues/146)
+* **frontend:** resolve the backend per request instead of once at nginx startup ([7e5288d](https://github.com/thecaaz/daily-challenges-web/commit/7e5288de32917da111330dddb433305c84758777))
+* **logs:** keep user ids, names and token ids out of log lines ([a807f8b](https://github.com/thecaaz/daily-challenges-web/commit/a807f8bd892a3ce849f68455f4628bc2abcf989e))
+* **notifications:** show unread notifications in bold again on MUI 9 ([371d777](https://github.com/thecaaz/daily-challenges-web/commit/371d7779af94be597842d57ee9fe1db23a33a421))
+* **observability:** hide submission and notification ids in traces ([62f0f4a](https://github.com/thecaaz/daily-challenges-web/commit/62f0f4acaefc721fe9b96caef3d68720727de179))
+* **observability:** run the telemetry stack as the backend's uid ([fd33d03](https://github.com/thecaaz/daily-challenges-web/commit/fd33d0313e47be50d5adb54df42525b9f3cd6d22))
+* **theme:** keep the button colour styles on MUI 9 ([f4de9e6](https://github.com/thecaaz/daily-challenges-web/commit/f4de9e60ea3779c452b63674baa19348080dfabf))
+* **ui:** keep the spacing above the highscore cards on MUI 9 ([334c85c](https://github.com/thecaaz/daily-challenges-web/commit/334c85c20e3cd9533915982258499491e8ac5bed))
+
+### Performance Improvements
+
+* **observability:** turn off Grafana plugins the stack does not use ([b0ddaba](https://github.com/thecaaz/daily-challenges-web/commit/b0ddabaab33de06d0369cf66681d6867a355f5c1))
+
+## [1.31.1](https://github.com/thecaaz/daily-challenges-web/compare/v1.31.0...v1.31.1) (2026-12-01)
+
+### Bug Fixes
+
+* **deps:** update ASP.NET Core and EF Core to 10.0.15 ([89616ec](https://github.com/thecaaz/daily-challenges-web/commit/89616ec6de7426ceff752c7fe8ff312f4f129137))
+* **deps:** update BCrypt.Net-Next to 4.2.0 ([d346d76](https://github.com/thecaaz/daily-challenges-web/commit/d346d764fb59281a0fc009eb4bcdcd5ba09cd6ed))
+* **deps:** update react-markdown to 10 and remark-gfm to 4 ([1a347dc](https://github.com/thecaaz/daily-challenges-web/commit/1a347dc52a634f5f5c097b29c8820057ee20cf70))
+
+## [1.31.0](https://github.com/thecaaz/daily-challenges-web/compare/v1.30.0...v1.31.0) (2026-12-01)
+
+
+### Features
+
+* show head-to-head records between players ([de575f7](https://github.com/thecaaz/daily-challenges-web/commit/de575f761ad105ca576c0dfe9c1a61231ac97f5e))
+
+
+### Bug Fixes
+
+* **frontend:** drop the redundant allowfullscreen on the game iframe ([bc9ad22](https://github.com/thecaaz/daily-challenges-web/commit/bc9ad22eb334b45e945bf5666c2948d90a883b24))
+* **frontend:** fit the header on narrow screens ([448959e](https://github.com/thecaaz/daily-challenges-web/commit/448959e8af8637d1d9ada13f07d6a8e96eb168df))
+* **frontend:** show "Page not found" for unknown URLs ([acb7480](https://github.com/thecaaz/daily-challenges-web/commit/acb7480087941e59a1a21b8eed4af1e27b931098))
+* **frontend:** show the favorite button tooltip again ([dae239b](https://github.com/thecaaz/daily-challenges-web/commit/dae239bf6c887b8947bd3c0d89420c9b2a3b4ae1))
+* hide today's scores from admins outside moderation ([5c5633c](https://github.com/thecaaz/daily-challenges-web/commit/5c5633cdf81ba84f2b1d4ac82d68da76ca5477d0))
+* **middleware:** treat client-aborted requests as cancellations, not 500s ([472cd5e](https://github.com/thecaaz/daily-challenges-web/commit/472cd5eef19469ea098fae502459ace4f48c5ea1))
+
+
+### Performance Improvements
+
+* avoid a full table scan on the dashboard and needless loads ([67c2cff](https://github.com/thecaaz/daily-challenges-web/commit/67c2cff476a5e96a474b0b8e36674cdd85fb5a16))
+* compact a mostly-free database at startup and cap the WAL file ([e8eb067](https://github.com/thecaaz/daily-challenges-web/commit/e8eb067f7d9a18659281e32e00807305dfd05724))
+* empty the WAL at startup and hourly instead of per connection ([c25ea8d](https://github.com/thecaaz/daily-challenges-web/commit/c25ea8d8dda173b981205dc18942b9c413ee683b))
+* gzip text responses in nginx ([cc23d7e](https://github.com/thecaaz/daily-challenges-web/commit/cc23d7ec58f7c63f15723a696eb462792e3ec672))
+* let browsers cache screenshots and revalidate game images ([c8e1c82](https://github.com/thecaaz/daily-challenges-web/commit/c8e1c829ca3ef2fab3ffac16878889a2436e3152))
+* load pages on demand instead of in one bundle ([0eeedfc](https://github.com/thecaaz/daily-challenges-web/commit/0eeedfc307f6b69b1f4bdeaa8505dee3f245dce3))
+* load the changelog only when it is opened ([1ebf55b](https://github.com/thecaaz/daily-challenges-web/commit/1ebf55b42045e3f1a0fd4973e4a7b1de53a68e9e))
+* pause notification polling while the tab is hidden ([f714a7d](https://github.com/thecaaz/daily-challenges-web/commit/f714a7dbdea6d46a3eaff12bfab70c56060d9716))
+* rank each day's winner in memory without compiling expressions ([6aba024](https://github.com/thecaaz/daily-challenges-web/commit/6aba024cf6c329352a063d0055a09319821d6f0e))
+* set the WAL size limit once per pooled connection ([cf0abda](https://github.com/thecaaz/daily-challenges-web/commit/cf0abdaf7b7c9169d016766cc4e8f49ee4d38219))
+* show thumbnails instead of full screenshots in lists ([2d0fff3](https://github.com/thecaaz/daily-challenges-web/commit/2d0fff36b0f5456ccc937c5ae5429ea660fadad6))
+* store submission screenshots in their own table ([cb27251](https://github.com/thecaaz/daily-challenges-web/commit/cb272513e1e2a7a8a2c66ec084a97e5b4be3205c))
+* stream screenshots from the database instead of buffering them ([74b76a3](https://github.com/thecaaz/daily-challenges-web/commit/74b76a3584419ce22761e0ec9d639de4f4422de3))
+* take the signed-in user from the refresh and login responses ([f5edb23](https://github.com/thecaaz/daily-challenges-web/commit/f5edb237cbe7e57829bf4c783a0fcc30fd9ec936))
+
 ## [1.30.0](https://github.com/thecaaz/daily-challenges-web/compare/v1.29.0...v1.30.0) (2026-11-05)
 
 

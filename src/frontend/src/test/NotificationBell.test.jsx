@@ -123,6 +123,19 @@ describe('NotificationBell', () => {
     expect(mockGet).toHaveBeenCalledWith('/notifications/unread-count')
   })
 
+  it('names the bell with the unread count', async () => {
+    renderBell()
+
+    expect(await screen.findByRole('button', { name: 'Notifications, 1 unread' })).toHaveAttribute('aria-haspopup', 'dialog')
+  })
+
+  it('marks unread notifications in their time line', async () => {
+    renderBell()
+    await openBell()
+
+    expect(screen.getAllByText(/· unread$/)).toHaveLength(1)
+  })
+
   it('polls the unread count every 30 seconds', async () => {
     vi.useFakeTimers()
     try {

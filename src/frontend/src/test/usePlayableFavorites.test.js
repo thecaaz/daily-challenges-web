@@ -13,6 +13,8 @@ vi.mock('../utils/adapters', () => ({
 
 const aFavorite = (id, overrides) => ({ id, isFavorite: true, hasSubmittedForLatest: false, url: `https://g${id}.example/`, ...overrides })
 
+const resetsAt = isoTime => ({ currentScoringDayUtcStart: '2026-12-01T00:00:00Z', currentScoringDayUtcEnd: isoTime })
+
 const favoriteChanged = detail => act(() => {
   window.dispatchEvent(new CustomEvent('favorite-changed', { detail }))
 })
@@ -81,14 +83,19 @@ describe('usePlayableFavorites', () => {
     expect(result.current.total).toBe(0)
   })
 
-  it('lists the pending favourites the extension can capture, by id', async () => {
-    mockGet.mockResolvedValue({ data: [aFavorite(9), aFavorite(2), aFavorite(5), aFavorite(7, { url: null })] })
+  it('lists the pending favourites the extension can capture, soonest reset first', async () => {
+    mockGet.mockResolvedValue({ data: [
+      aFavorite(2, resetsAt('2026-12-02T09:00:00Z')),
+      aFavorite(9, resetsAt('2026-12-02T03:00:00Z')),
+      aFavorite(5),
+      aFavorite(7, { url: null }),
+    ] })
     mockHasAdapterForUrl.mockImplementation(url => (url.includes('g5') ? Promise.reject(new Error('x')) : Promise.resolve(true)))
 
     const { result } = await renderLoaded()
 
     await waitFor(() => expect(result.current.playableCount).toBe(2))
-    expect(result.current.playable.map(game => game.id)).toEqual([2, 9])
+    expect(result.current.playable.map(game => game.id)).toEqual([9, 2])
     expect(result.current.checkingPlayable).toBe(false)
     expect(mockHasAdapterForUrl).toHaveBeenCalledTimes(3)
   })

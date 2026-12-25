@@ -15,7 +15,7 @@ export default function GameSubmissionsList({ list, compare }) {
     <>
       {list.hasError && <ListLoadError onRetry={list.retry} />}
       {isEmpty && (
-        <Typography sx={{ color: 'text.secondary', mt: 2 }}>No submissions for this day yet.</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary', px: 1, py: 2 }}>No submissions for this day yet.</Typography>
       )}
       <SubmissionGrid
         submissions={list.submissions}
@@ -44,10 +44,10 @@ function ListLoadError({ onRetry }) {
 
 function LoadMoreButton({ isLoading, onClick }) {
   return (
-    <div style={{ marginTop: 16, textAlign: 'center' }}>
-      <AppButton onClick={onClick} disabled={isLoading}>
+    <Box sx={{ mt: 2, textAlign: 'center' }}>
+      <AppButton variant="outlined" onClick={onClick} disabled={isLoading}>
         {isLoading ? 'Loading…' : 'Load more'}
       </AppButton>
-    </div>
+    </Box>
   )
 }

@@ -3,15 +3,20 @@ import usePlayableFavorites from './usePlayableFavorites'
 import { useScoreCapture } from './useScoreCapture'
 import { isSafeHttpUrl } from '../utils/safeUrl'
 
+const SKIPPED = Object.freeze({ isLanded: false, xpGain: 0 })
+
 /**
  * Plays the user's pending, extension-capturable favorite games one after
  * another, capturing each score with the ScoreBridge extension.
  *
  * - The queue is computed once per user (no reload on `favorite-changed`),
  *   so it never reshuffles while playing.
- * - `advance()` leaves the current game: it abandons a capture still in
- *   flight (its late responses are ignored) and drops any captured
- *   score/screenshot so they can't be submitted for the next game.
+ * - `land(result)` after a submission and `skip()` both leave the current
+ *   game: they abandon a capture still in flight (its late responses are
+ *   ignored) and drop any captured score/screenshot so they can't be
+ *   submitted for the next game.
+ * - `outcomes[i]` is how the i-th game of the queue went; its length is
+ *   `currentIndex`.
  * - `currentUrl` is null when the game has no safe http(s) URL.
  *
  * @param {number|undefined} userId
@@ -20,7 +25,8 @@ import { isSafeHttpUrl } from '../utils/safeUrl'
 export default function useFavoritesPlayer(userId, { enabled }) {
   const favorites = usePlayableFavorites(userId, { enabled, subscribe: false })
   const queue = favorites.playable
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [outcomes, setOutcomes] = useState([])
+  const currentIndex = outcomes.length
   const current = queue[currentIndex]
   const currentUrl = current && isSafeHttpUrl(current.url) ? current.url : null
 
@@ -35,15 +41,19 @@ export default function useFavoritesPlayer(userId, { enabled }) {
     setScore('')
   }, [setScore, setCapturedFile, setShowSubmission])
 
-  const advance = useCallback(() => {
+  const leaveCurrentGame = useCallback(outcome => {
     cancelCapture()
     discardCapturedScore()
-    setCurrentIndex(index => index + 1)
+    setOutcomes(previous => [...previous, outcome])
   }, [cancelCapture, discardCapturedScore])
+
+  const land = useCallback(({ xpGain = 0 } = {}) => leaveCurrentGame({ isLanded: true, xpGain }), [leaveCurrentGame])
+  const skip = useCallback(() => leaveCurrentGame(SKIPPED), [leaveCurrentGame])
 
   return {
     favorites,
     queue,
+    outcomes,
     currentIndex,
     current,
     currentUrl,
@@ -52,7 +62,8 @@ export default function useFavoritesPlayer(userId, { enabled }) {
     isMaximized,
     setIsMaximized,
     capture,
-    advance,
+    land,
+    skip,
     cancelSubmission: discardCapturedScore,
   }
 }

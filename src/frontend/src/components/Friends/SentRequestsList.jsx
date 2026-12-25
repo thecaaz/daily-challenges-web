@@ -1,22 +1,31 @@
 import React from 'react'
-import { Typography, Button, Paper } from '@mui/material'
-import FriendListItem, { DividedList } from './FriendListItem'
+import { Box, Button, Chip } from '@mui/material'
+import SectionCard from '../ui/SectionCard'
+import timeAgo from '../../utils/timeAgo'
+import PersonRow from './PersonRow'
+import { RowList } from './ListRow'
 
 export default function SentRequestsList({ requests, actions }) {
   return (
-    <Paper sx={{ mb: 3 }}>
-      <Typography variant="h6" sx={{ p: 2, pb: 0 }}>Sent Requests</Typography>
-      <DividedList
-        items={requests}
-        getKey={friendRequest => friendRequest.id}
-        renderItem={friendRequest => (
-          <FriendListItem userId={friendRequest.receiverId} username={friendRequest.receiverUsername} secondary="Pending">
+    <SectionCard title="Sent Requests" isList={false}>
+      <RowList label="Sent friend requests">
+        {requests.map(friendRequest => (
+          <PersonRow key={friendRequest.id} userId={friendRequest.receiverId} username={friendRequest.receiverUsername} secondary={<SentState friendRequest={friendRequest} />}>
             <Button size="small" variant="outlined" onClick={() => actions.cancel(friendRequest)} disabled={actions.isRequestBusy(friendRequest)}>
               Cancel
             </Button>
-          </FriendListItem>
-        )}
-      />
-    </Paper>
+          </PersonRow>
+        ))}
+      </RowList>
+    </SectionCard>
+  )
+}
+
+function SentState({ friendRequest }) {
+  return (
+    <Box component="span" sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+      <Chip label="Pending" size="small" sx={{ height: 20, fontSize: '0.68rem' }} />
+      {friendRequest.createdAt && `sent ${timeAgo(friendRequest.createdAt)}`}
+    </Box>
   )
 }

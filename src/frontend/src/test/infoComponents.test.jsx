@@ -4,6 +4,7 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { ThemeProvider } from '@mui/material/styles'
 import createAppTheme from '../theme'
+import getTokens from '../styles/tokens'
 
 const mockGet = vi.fn()
 vi.mock('../api', () => ({
@@ -11,9 +12,16 @@ vi.mock('../api', () => ({
   getApiRoot: () => '',
 }))
 
+vi.mock('../hooks/useFavorite', () => ({
+  default: (gameId, initial) => ({ isFavorite: Boolean(initial), toggle: vi.fn(), loading: false }),
+}))
+vi.mock('../hooks/useAdapter', () => ({
+  default: () => null,
+  useHasAdapter: () => null,
+}))
+
 import VersionBadge from '../components/VersionBadge'
 import HiddenScoresCard from '../components/ui/HiddenScoresCard'
-import RankRow from '../components/dashboard/RankRow'
 import AuthForm from '../components/ui/AuthForm'
 import { LOGIN_CREDENTIALS } from '../utils/credentialRules'
 
@@ -138,29 +146,6 @@ describe('HiddenScoresCard', () => {
   })
 })
 
-describe('RankRow', () => {
-  const rank = { gameId: 2, gameName: 'Wordle', score: 3, totalSubmissions: 9 }
-  const renderRow = position => inRouter(<RankRow rank={{ ...rank, rank: position }} />)
-
-  it.each([
-    [1, '🥇 #1 / 9', 'MuiChip-colorWarning'],
-    [2, '🥈 #2 / 9', 'MuiChip-colorSuccess'],
-    [3, '🥉 #3 / 9', 'MuiChip-colorSuccess'],
-    [4, '#4 / 9', 'MuiChip-colorDefault'],
-  ])('labels rank %i as "%s" with %s', (position, label, colorClass) => {
-    renderRow(position)
-
-    expect(screen.getByText(label).closest('.MuiChip-root')).toHaveClass(colorClass)
-  })
-
-  it('links to the game and shows the score', () => {
-    renderRow(1)
-
-    expect(screen.getByRole('link', { name: 'Wordle' })).toHaveAttribute('href', '/games/2')
-    expect(screen.getByText('Score: 3')).toBeInTheDocument()
-  })
-})
-
 describe('AuthForm', () => {
   it.each(['light', 'dark'])('colours the alternative link with the accent in %s mode', mode => {
     render(
@@ -177,6 +162,6 @@ describe('AuthForm', () => {
 
     const link = screen.getByRole('link', { name: 'Register' })
     expect(link).toHaveAttribute('href', '/register')
-    expect(link).toHaveStyle({ color: '#ff7ab6', fontWeight: 600 })
+    expect(link).toHaveStyle({ color: getTokens(mode).accent, fontWeight: 600 })
   })
 })

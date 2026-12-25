@@ -16,6 +16,9 @@ vi.mock('../utils/adapters', () => ({
 import PlayButton from '../components/ui/PlayButton'
 import AppButton from '../components/ui/AppButton'
 import ChartTooltipLabel from '../components/ui/ChartTooltipLabel'
+import { ThemeProvider } from '@mui/material/styles'
+import createAppTheme from '../theme'
+import getTokens from '../styles/tokens'
 import Countdown from '../components/Countdown'
 import ImageUpload from '../components/ui/ImageUpload/ImageUpload'
 import SubmissionCard from '../components/SubmissionCard'
@@ -91,10 +94,11 @@ describe('PlayButton', () => {
 })
 
 describe('ChartTooltipLabel', () => {
-  it('shows white text on a translucent black label', () => {
-    render(<ChartTooltipLabel>Today: 3 plays</ChartTooltipLabel>)
+  it.each(['light', 'dark'])('shows the page colour on ink, like the app tooltips, in %s mode', mode => {
+    const { ink, bg1 } = getTokens(mode)
+    render(<ThemeProvider theme={createAppTheme(mode)}><ChartTooltipLabel>Today: 3 plays</ChartTooltipLabel></ThemeProvider>)
 
-    expect(screen.getByText('Today: 3 plays')).toHaveStyle({ background: 'rgba(0,0,0,0.75)', color: '#fff' })
+    expect(screen.getByText('Today: 3 plays')).toHaveStyle({ backgroundColor: ink, color: bg1 })
   })
 })
 
@@ -225,8 +229,8 @@ describe('SubmissionCard', () => {
     inRouter(<SubmissionCard submission={submission} />)
 
     expect(screen.getAllByRole('link').find(a => a.getAttribute('href') === '/submission/11')).toBeTruthy()
-    expect(screen.getByText('#2')).toBeInTheDocument()
-    expect(screen.getByText('You')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Rank 2' })).toHaveTextContent('2')
+    expect(screen.getAllByText('You').length).toBeGreaterThan(0)
     expect(screen.getByAltText('screenshot')).toBeInTheDocument()
   })
 

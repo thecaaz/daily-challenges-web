@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { InputAdornment, CircularProgress, TextField, Typography, Box } from '@mui/material'
+import { InputAdornment, CircularProgress, TextField, Box } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import useRequireAdmin from '../hooks/useRequireAdmin'
 import useConfirm from '../hooks/useConfirm'
@@ -11,6 +11,7 @@ import useDeleteUser from '../hooks/useDeleteUser'
 import AdminUserAuditModal from '../components/AdminUserAuditModal'
 import AdminUsersTable from '../components/AdminUsers/AdminUsersTable'
 import SetPasswordDialog from '../components/AdminUsers/SetPasswordDialog'
+import PageHeader from '../components/ui/PageHeader'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import PromptDialog from '../components/ui/PromptDialog'
 
@@ -38,17 +39,12 @@ export default function AdminUsers() {
 
   return (
     <>
-      <Typography variant="h5" sx={{ mb: 2 }}>Admin — Manage Users</Typography>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
-        <TextField
-          size="small"
-          label="Search username"
-          value={userList.searchInput}
-          onChange={event => userList.setSearchInput(event.target.value)}
-          slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
-        />
-        {userList.loading && <CircularProgress size={20} />}
-      </Box>
+      <PageHeader
+        eyebrow="Admin"
+        title="Manage Users"
+        subtitle="Adjust XP, audit XP events, reset passwords and remove accounts."
+        actions={<UserSearch userList={userList} />}
+      />
       <AdminUsersTable userList={userList} currentUserId={user?.id} xp={xp} actions={rowActions} />
 
       <SetPasswordDialog passwordDialog={passwordDialog} />
@@ -61,5 +57,20 @@ export default function AdminUsers() {
       <ConfirmDialog {...dialogProps} />
       <PromptDialog {...promptDialogProps} />
     </>
+  )
+}
+
+function UserSearch({ userList }) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: { xs: '100%', sm: 300 } }}>
+      <TextField
+        size="small"
+        label="Search username"
+        value={userList.searchInput}
+        onChange={event => userList.setSearchInput(event.target.value)}
+        slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }}
+      />
+      {userList.loading && <CircularProgress size={20} />}
+    </Box>
   )
 }

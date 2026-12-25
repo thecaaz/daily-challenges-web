@@ -1,7 +1,9 @@
-import { hexToRgb } from './modeColors'
+import { monoFont } from '../tokens'
 
 /**
- * MUI component style overrides, grouped by component.
+ * MUI component style overrides, grouped by component. They follow the
+ * Mission Control design: square console panels with hairline gold (night)
+ * or navy (day) lines, 4px buttons, monospace labels and a segmented gauge.
  *
  * @param {{ tokens: object, isDark: boolean, colors: object }} context
  *   design tokens, mode, and the mode colours from getModeColors
@@ -9,6 +11,7 @@ import { hexToRgb } from './modeColors'
 export default function createComponentOverrides(context) {
   return {
     ...buttonOverrides(context),
+    ...iconButtonOverrides(context),
     ...cardOverrides(context),
     ...paperOverrides(context),
     ...textFieldOverrides(context),
@@ -21,64 +24,49 @@ export default function createComponentOverrides(context) {
     ...appBarOverrides(context),
     ...linearProgressOverrides(context),
     ...alertOverrides(context),
+    ...tabsOverrides(context),
+    ...listOverrides(context),
+    ...drawerOverrides(context),
   }
 }
 
-/** Disabled primary buttons keep readable contrast while looking disabled. */
-function readableDisabledPrimary(tokens) {
-  return {
-    background: `linear-gradient(90deg, rgba(${hexToRgb(tokens.accent)},0.36), rgba(${hexToRgb(tokens.accent2)},0.36))`,
-    color: 'rgba(255,255,255,0.95)',
-    boxShadow: 'none',
-    textShadow: 'none',
-  }
-}
+const DISABLED_OPACITY = 0.45
 
 /** MUI 9 has no variant-plus-colour override keys (containedPrimary, …); these match on both props instead. */
-function buttonColorVariants({ tokens, isDark }) {
+function buttonColorVariants({ tokens }) {
   return [
     {
       props: { variant: 'contained', color: 'primary' },
       style: {
-        background: `linear-gradient(90deg, ${tokens.accent}, ${tokens.accent2})`,
-        color: '#fff',
-        boxShadow: '0 6px 18px rgba(255,122,182,0.22)',
-        '&:hover': {
-          background: 'linear-gradient(90deg, #ff90c4, #ffe080)',
-          boxShadow: '0 10px 24px rgba(255,122,182,0.30)',
-        },
-        textShadow: '0 1px 0 rgba(0,0,0,0.18)',
-        '&.Mui-disabled': readableDisabledPrimary(tokens),
+        background: tokens.accent,
+        color: tokens.onAccent,
+        '&:hover': { background: tokens.accentInk },
+        '&.Mui-disabled': { background: tokens.accent, color: tokens.onAccent, opacity: DISABLED_OPACITY },
       },
     },
     {
       props: { variant: 'contained', color: 'secondary' },
       style: {
         background: tokens.accent2,
-        color: '#222',
-        boxShadow: '0 6px 18px rgba(255,209,102,0.3)',
-        '&:hover': {
-          background: '#ffe080',
-          boxShadow: '0 10px 24px rgba(255,209,102,0.4)',
-        },
-        textShadow: '0 1px 0 rgba(0,0,0,0.08)',
-        '&.Mui-disabled': {
-          background: `linear-gradient(90deg, rgba(${hexToRgb(tokens.accent2)},0.36), rgba(${hexToRgb(tokens.accent)},0.18))`,
-          color: isDark ? 'rgba(0,0,0,0.85)' : 'rgba(34,34,34,0.9)',
-          boxShadow: 'none',
-          textShadow: 'none',
-        },
+        color: '#24192b',
+        '&:hover': { background: '#ffe080' },
+        '&.Mui-disabled': { background: tokens.accent2, color: '#24192b', opacity: DISABLED_OPACITY },
       },
     },
     {
       props: { variant: 'outlined', color: 'primary' },
       style: {
-        borderColor: tokens.accent,
-        color: tokens.accent,
-        '&:hover': {
-          background: 'rgba(255,122,182,0.06)',
-          borderColor: '#e05090',
-        },
+        border: `1px solid ${tokens.lineStrong}`,
+        color: tokens.ink,
+        '&:hover': { border: `1px solid ${tokens.gold}`, background: tokens.panelHead },
+        '&.Mui-disabled': { border: `1px solid ${tokens.line}`, color: tokens.muted },
+      },
+    },
+    {
+      props: { variant: 'text', color: 'primary' },
+      style: {
+        color: tokens.accentInk,
+        '&:hover': { background: tokens.accentSoft },
       },
     },
   ]
@@ -90,41 +78,41 @@ function buttonOverrides(context) {
       defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
-          borderRadius: 999,
-          padding: '9px 22px',
-          transition: 'transform 150ms ease, box-shadow 150ms ease',
-          '&:hover': {
-            transform: 'translateY(-2px)',
-          },
-          '&:active': {
-            transform: 'translateY(1px) scale(0.997)',
-          },
+          borderRadius: 4,
+          minHeight: 40,
+          padding: '0 18px',
+          fontWeight: 600,
+          whiteSpace: 'nowrap',
           variants: buttonColorVariants(context),
         },
-        text: {
-          '&:hover': {
-            background: 'rgba(255,122,182,0.06)',
-          },
-        },
+        sizeSmall: { minHeight: 34, padding: '0 14px', fontSize: '0.8125rem' },
+        sizeLarge: { minHeight: 48, padding: '0 24px' },
       },
     },
   }
 }
 
-function cardOverrides({ tokens, isDark, colors }) {
+function iconButtonOverrides({ tokens }) {
+  return {
+    MuiIconButton: {
+      styleOverrides: {
+        root: { borderRadius: 4, '&:hover': { background: tokens.panelHead } },
+      },
+    },
+  }
+}
+
+function cardOverrides({ tokens }) {
   return {
     MuiCard: {
       styleOverrides: {
         root: {
-          background: colors.cardBg,
-          borderRadius: 18,
-          boxShadow: tokens.shadowCard,
-          border: isDark ? '1px solid rgba(255,255,255,0.02)' : '1px solid rgba(0,0,0,0.04)',
-          transition: 'transform 180ms cubic-bezier(.2,.9,.2,1), box-shadow 180ms',
-          '&:hover': {
-            transform: 'translateY(-6px)',
-            boxShadow: isDark ? '0 16px 32px rgba(0,0,0,0.6)' : '0 16px 32px rgba(34,34,34,0.13)',
-          },
+          background: tokens.surface,
+          borderRadius: 0,
+          boxShadow: 'none',
+          border: `1px solid ${tokens.line}`,
+          transition: 'border-color 150ms ease',
+          '&:hover': { borderColor: tokens.lineStrong },
         },
       },
     },
@@ -132,35 +120,41 @@ function cardOverrides({ tokens, isDark, colors }) {
     MuiCardActionArea: {
       styleOverrides: {
         root: {
-          borderRadius: 18,
-          '&:hover .MuiCardActionArea-focusHighlight': {
-            opacity: 0,
-          },
+          borderRadius: 0,
+          '&:hover .MuiCardActionArea-focusHighlight': { opacity: 0 },
         },
       },
     },
   }
 }
 
-function paperOverrides({ isDark, colors }) {
+function paperOverrides({ tokens }) {
   return {
     MuiPaper: {
       styleOverrides: {
         root: {
-          borderRadius: 18,
-          background: colors.paperBg,
-          boxShadow: isDark ? '0 8px 24px rgba(0,0,0,0.6)' : '0 8px 24px rgba(34,34,34,0.08)',
+          borderRadius: 0,
+          background: tokens.surface,
+          backgroundImage: 'none',
+          boxShadow: 'none',
         },
-        elevation0: { boxShadow: 'none' },
+        elevation0: { boxShadow: 'none', border: `1px solid ${tokens.line}` },
+        outlined: { borderColor: tokens.line },
+      },
+    },
+
+    MuiPopover: {
+      styleOverrides: {
+        paper: { borderRadius: 4, border: `1px solid ${tokens.lineStrong}`, boxShadow: tokens.shadowPop },
       },
     },
   }
 }
 
-function outlinedInputRoot({ tokens, isDark, colors }) {
+function outlinedInputRoot({ tokens, colors }) {
   return {
-    borderRadius: 12,
-    background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.9)',
+    borderRadius: 4,
+    background: tokens.surface,
     '& fieldset': { borderColor: colors.inputBorder },
     '&:hover fieldset': { borderColor: tokens.accent },
     '&.Mui-focused fieldset': { borderColor: tokens.accent, borderWidth: 2 },
@@ -174,7 +168,7 @@ function textFieldOverrides(context) {
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': outlinedInputRoot(context),
-          '& .MuiInputLabel-root.Mui-focused': { color: context.tokens.accent },
+          '& .MuiInputLabel-root.Mui-focused': { color: context.tokens.accentInk },
         },
       },
     },
@@ -187,41 +181,57 @@ function textFieldOverrides(context) {
   }
 }
 
-function chipOverrides() {
+function chipOverrides({ tokens }) {
   return {
     MuiChip: {
       styleOverrides: {
         root: {
-          borderRadius: 999,
-          fontWeight: 600,
+          borderRadius: 4,
+          fontWeight: 400,
+          fontFamily: monoFont,
+          fontSize: '0.72rem',
+          letterSpacing: '0.04em',
+          variants: [
+            {
+              props: { variant: 'filled', color: 'default' },
+              style: { background: 'transparent', boxShadow: `inset 0 0 0 1px ${tokens.line}`, color: tokens.muted },
+            },
+          ],
         },
+        outlined: { borderColor: tokens.lineStrong },
       },
     },
   }
 }
 
-function dialogOverrides({ isDark }) {
+function dialogOverrides({ tokens }) {
   return {
     MuiDialog: {
       styleOverrides: {
-        paper: {
-          borderRadius: 20,
-          boxShadow: isDark ? '0 24px 60px rgba(0,0,0,0.6)' : '0 24px 60px rgba(34,34,34,0.18)',
-        },
+        paper: { borderRadius: 4, border: `1px solid ${tokens.lineStrong}`, background: tokens.surface, boxShadow: tokens.shadowPop },
+      },
+    },
+
+    MuiBackdrop: {
+      styleOverrides: {
+        root: { '&:not(.MuiBackdrop-invisible)': { backgroundColor: 'rgba(3,3,10,0.7)' } },
+      },
+    },
+
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: { fontFamily: "'Baloo 2', 'Poppins', sans-serif", fontWeight: 800, fontSize: '1.5rem', lineHeight: 1.2 },
       },
     },
   }
 }
 
-function tooltipOverrides() {
+function tooltipOverrides({ tokens }) {
   return {
     MuiTooltip: {
       styleOverrides: {
-        tooltip: {
-          borderRadius: 8,
-          fontSize: '0.78rem',
-          background: '#333',
-        },
+        tooltip: { borderRadius: 2, fontFamily: monoFont, fontSize: '0.72rem', fontWeight: 400, background: tokens.ink, color: tokens.bg1 },
+        arrow: { color: tokens.ink },
       },
     },
   }
@@ -231,57 +241,50 @@ function selectOverrides() {
   return {
     MuiSelect: {
       styleOverrides: {
-        root: {
-          borderRadius: 12,
-        },
+        root: { borderRadius: 4 },
       },
     },
   }
 }
 
-function menuOverrides({ tokens, isDark, colors }) {
+function menuOverrides({ tokens }) {
   return {
     MuiMenu: {
       styleOverrides: {
-        paper: {
-          borderRadius: 12,
-          background: isDark ? tokens.bg1 : colors.paperBg,
-          boxShadow: isDark ? '0 12px 36px rgba(0,0,0,0.6)' : undefined,
-          color: colors.textPrimary,
-          padding: '6px 0',
-        },
+        paper: { borderRadius: 4, background: tokens.surface, border: `1px solid ${tokens.lineStrong}`, boxShadow: tokens.shadowPop, padding: '4px 0' },
       },
     },
 
     MuiMenuItem: {
       styleOverrides: {
         root: {
-          color: colors.textPrimary,
-          borderRadius: 8,
+          color: tokens.ink,
+          borderRadius: 2,
+          margin: '0 4px',
           paddingTop: 8,
           paddingBottom: 8,
-          '&.Mui-selected': {
-            backgroundColor: 'rgba(255,122,182,0.08)'
-          },
-          '&:hover': {
-            backgroundColor: 'rgba(255,122,182,0.06)'
-          }
-        }
-      }
+          '&.Mui-selected': { backgroundColor: tokens.goldSoft },
+          '&:hover': { backgroundColor: tokens.panelHead },
+        },
+      },
     },
   }
 }
 
-function tableOverrides({ isDark, colors }) {
+function tableOverrides({ tokens }) {
   return {
-    MuiTableHead: {
+    MuiTableCell: {
       styleOverrides: {
-        root: {
-          '& .MuiTableCell-head': {
-            fontWeight: 700,
-            color: colors.tableHeadColor,
-            background: isDark ? 'rgba(255,122,182,0.10)' : 'rgba(255,122,182,0.06)',
-          },
+        root: { borderBottom: `1px dashed ${tokens.line}` },
+        head: {
+          fontFamily: monoFont,
+          fontWeight: 400,
+          fontSize: '0.6875rem',
+          letterSpacing: '0.12em',
+          borderBottom: `1px solid ${tokens.line}`,
+          textTransform: 'uppercase',
+          color: tokens.muted,
+          background: 'transparent',
         },
       },
     },
@@ -290,8 +293,9 @@ function tableOverrides({ isDark, colors }) {
       styleOverrides: {
         root: {
           '&:last-child td, &:last-child th': { border: 0 },
-          '&:hover': { background: 'rgba(255,122,182,0.04)' },
+          '&:hover': { background: tokens.panelHead },
         },
+        head: { '&:hover': { background: 'transparent' } },
       },
     },
   }
@@ -303,9 +307,10 @@ function appBarOverrides({ colors }) {
       styleOverrides: {
         root: {
           background: colors.appBarBg,
-          backdropFilter: 'blur(16px)',
+          backdropFilter: 'blur(8px)',
           borderBottom: colors.appBarBorder,
-          boxShadow: '0 2px 12px rgba(34,34,34,0.06)',
+          borderRadius: 0,
+          boxShadow: 'none',
           color: colors.appBarColor,
         },
       },
@@ -313,20 +318,12 @@ function appBarOverrides({ colors }) {
   }
 }
 
-function linearProgressOverrides({ tokens, isDark }) {
+function linearProgressOverrides({ tokens }) {
   return {
     MuiLinearProgress: {
       styleOverrides: {
-        root: {
-          borderRadius: 999,
-          height: 10,
-          background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
-        },
-        bar: {
-          borderRadius: 999,
-          background: `linear-gradient(90deg, ${tokens.accent2}, ${tokens.accent})`,
-          boxShadow: isDark ? `0 6px 18px rgba(${hexToRgb(tokens.accent)},0.14)` : undefined,
-        },
+        root: { borderRadius: 0, height: 10, background: `repeating-linear-gradient(90deg, ${tokens.track} 0 7px, transparent 7px 9px)` },
+        bar: { borderRadius: 0, background: `repeating-linear-gradient(90deg, ${tokens.goldBar} 0 7px, transparent 7px 9px)` },
       },
     },
   }
@@ -336,10 +333,56 @@ function alertOverrides() {
   return {
     MuiAlert: {
       styleOverrides: {
+        root: { borderRadius: 2, fontWeight: 500, boxShadow: 'none', border: '1px solid currentColor' },
+      },
+    },
+  }
+}
+
+function tabsOverrides({ tokens }) {
+  return {
+    MuiTabs: {
+      styleOverrides: {
+        indicator: { height: 2, borderRadius: 0, background: tokens.gold },
+      },
+    },
+
+    MuiTab: {
+      styleOverrides: {
         root: {
-          borderRadius: 12,
-          fontWeight: 500,
+          textTransform: 'uppercase',
+          fontFamily: monoFont,
+          fontWeight: 400,
+          fontSize: '0.75rem',
+          letterSpacing: '0.08em',
+          minHeight: 44,
+          color: tokens.muted,
+          '&.Mui-selected': { color: tokens.ink },
         },
+      },
+    },
+  }
+}
+
+function listOverrides({ tokens }) {
+  return {
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          '&:hover': { background: tokens.panelHead },
+          '&.Mui-selected, &.Mui-selected:hover': { background: tokens.goldSoft, color: tokens.ink, boxShadow: `inset 2px 0 0 ${tokens.gold}` },
+        },
+      },
+    },
+  }
+}
+
+function drawerOverrides({ tokens }) {
+  return {
+    MuiDrawer: {
+      styleOverrides: {
+        paper: { borderRadius: 0, border: 0, borderRight: `1px solid ${tokens.lineStrong}`, background: tokens.surface },
       },
     },
   }

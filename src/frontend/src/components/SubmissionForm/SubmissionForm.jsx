@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { Stack, TextField, Alert, Box, Card, Typography } from '@mui/material'
+import { Stack, TextField, Alert, Box, Typography } from '@mui/material'
 import AppButton from '../ui/AppButton'
+import SectionCard from '../ui/SectionCard'
 import ImageUpload from '../ui/ImageUpload/ImageUpload'
 import useImageUpload from '../../hooks/useImageUpload'
 import { useSnackbar } from '../../contexts/SnackbarContext'
@@ -11,7 +12,7 @@ import ConfirmDialog from '../ui/ConfirmDialog'
 import { NON_NUMERIC_SCORE_WARNING, findSubmissionProblem, trimScore } from './submissionRules'
 import { isNonNumericScore } from '../../utils/parseScore'
 
-const FORM_MAX_WIDTH = 480
+const FORM_MAX_WIDTH = 560
 const NON_NUMERIC_CONFIRMATION = {
   title: 'Non-numeric score',
   message: `${NON_NUMERIC_SCORE_WARNING} Submit anyway?`,
@@ -66,8 +67,8 @@ export default function SubmissionForm({ gameId, initialScore = '', initialScree
   }
 
   return (
-    <Card sx={{ p: 2 }}>
-      <Typography variant="h6">Submit</Typography>
+    <SectionCard title="Your result" isList={false} sx={{ height: 'auto' }}>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>Enter the score and attach a screenshot that shows it.</Typography>
       <form onSubmit={handleSubmit}>
         <Stack spacing={2} sx={{ maxWidth: FORM_MAX_WIDTH, mt: 2 }}>
           <TextField label="Score" value={score} onChange={e => setScore(e.target.value)} required />
@@ -77,11 +78,11 @@ export default function SubmissionForm({ gameId, initialScore = '', initialScree
           <ImageUpload onFileChange={onFileChange} previewUrl={previewUrl} onRemove={clear} />
           <Box sx={{ display: 'flex', gap: 1 }}>
             <AppButton type="submit" disabled={isSubmitting || hasSubmitted}>Submit</AppButton>
-            {onCancel && <AppButton color="inherit" variant="outlined" onClick={handleCancel}>Cancel</AppButton>}
+            {onCancel && <AppButton variant="outlined" onClick={handleCancel}>Cancel</AppButton>}
           </Box>
         </Stack>
       </form>
       <ConfirmDialog {...dialogProps} />
-    </Card>
+    </SectionCard>
   )
 }
